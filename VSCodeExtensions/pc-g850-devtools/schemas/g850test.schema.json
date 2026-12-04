@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Copied from pc-e500_tools/VSCodeExtensions/pc-e500-devtools/schemas/e500test.schema.json (2026-12-01) and made over for the PC-G850 (Z80).",
+  "title": "PC-G850 エミュレータのテスト",
+  "type": "object",
+  "required": ["program", "tests"],
+  "allowTrailingCommas": true,
+  "allowComments": true,
+  "definitions": {
+    "variables": {
+      "type": "object",
+      "description": "BASIC の変数。A、XY、P(1) は数、B$、XY$、R$(1) は文字列",
+      "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9]*[$]?(\\([0-9]+(,[0-9]+)?\\))?$" },
+      "additionalProperties": { "type": ["number", "string"] }
+    },
+    "value": {
+      "description": "数値、または &H100・$100・0x100・100h・ラベル・式",
+      "type": ["number", "string"]
+    },
+    "registers": {
+      "type": "object",
+      "description": "Z80 のレジスタ A, F, B, C, D, E, H, L, AF, BC, DE, HL, IX, IY, SP, AF', BC', DE', HL', I, R, IXH, IXL, IYH, IYL とフラグ CY, Z, S, PV",
+      "propertyNames": { "pattern": "^([AaFfBbCcDdEeHhLlIiRr]|[Aa][Ff]'?|[Bb][Cc]'?|[Dd][Ee]'?|[Hh][Ll]'?|[Ii][XxYy][HhLl]?|[Ss][Pp]?|[Pp][Cc]|[Cc][Yy]|[Zz]|[Pp][Vv])$" },
+      "additionalProperties": { "$ref": "#/definitions/value" }
+    },
+    "memory": {
+      "type": "object",
+      "description": "アドレス（ラベル・式・数値）→ バイトの配列、または文字列（文字コード）",
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": -128, "maximum": 255 } },
+          { "type": "string" }
+        ]
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "program": { "type": "string", "description": "テストする .asm か .bas のソース、C のソース（.c。z88dk の zcc でビルドする。zcc がなければ飛ばす。本体の C と決まったものは TEXT と RAM ディスクに入れて G で動かす）、または機械語の Intel HEX（.hex、.ihx。z88dk などが作ったもの）。このファイルからの相対パス" },
+    "assembler": { "enum": ["g850asm", "builtin"], "description": "アセンブリのソースを組むアセンブラ。g850asm（省略時。g850asm のバイトを書き込む）か builtin（ソースを TEXT に入れ、本体のアセンブラで組んでからテストする。ソースは内蔵アセンブラの書式で読む）" },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "description": "テストの名前（ファイルの中で重ならないもの）" },
+          "call": { "type": ["string", "integer"], "description": "呼び出すルーチン（ラベルまたはアドレス。RET で戻る）。省略時は START、MAIN、先頭。BASIC ではサブルーチンの行番号か *ラベル" },
+          "basic": { "type": "string", "description": "ルーチンを呼ぶ代わりに、BASIC のプロンプトで打つ行（改行で複数行。プロンプトでは 1 行に 1 つの文）" },
+          "keys": {
+            "type": "array",
+            "description": "BASIC の行を打った後に 1 つずつ押すキー（SPACE、ENTER、UP、DOWN、LEFT、RIGHT、ON/BRK、A など。wait:1 は 1 秒待つ）",
+            "items": { "type": "string" }
+          },
+          "type": { "type": "string", "description": "行を打った後に打つ文字（INPUT への答え。\\n は ENTER）" },
+          "variables": { "$ref": "#/definitions/variables", "description": "始める前に入れる BASIC の変数" },
+          "registers": { "$ref": "#/definitions/registers", "description": "呼び出す前に設定するレジスタ" },
+          "memory": { "$ref": "#/definitions/memory", "description": "呼び出す前に書き込むメモリ" },
+          "expect": {
+            "type": "object",
+            "properties": {
+              "registers": { "$ref": "#/definitions/registers", "description": "戻ったときのレジスタ" },
+              "memory": { "$ref": "#/definitions/memory", "description": "終わったときのメモリ" },
+              "screen": {
+                "description": "LCD に出ているはずの文字（配列ならすべて）",
+                "oneOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string" } }]
+              },
+              "variables": { "$ref": "#/definitions/variables", "description": "終わったときの BASIC の変数" },
+              "state": { "enum": ["ended", "running", "error"], "description": "BASIC の終わり方：プロンプトに戻った、動き続けている、エラー（本体の C は *EXIT、動き続けている、実行中のエラー）" },
+              "error": { "type": "string", "description": "BASIC のエラー（ERROR 21、ERROR 21 IN 20、BREAK IN 10 など。一部でよい）。本体の C は実行中のエラーの文（DIVISION BY 0 など）" },
+              "picture": { "type": "string", "description": "LCD の全ドットが同じはずの .lcd か .pixels のファイル（このファイルからの相対パス）" }
+            },
+            "additionalProperties": false
+          },
+          "maxCycles": { "type": "integer", "minimum": 1, "default": 40000000, "description": "使ってよい CPU サイクル（PC-G850 シリーズは 1 秒 = 8000000、PC-E220・G815 などは 4000000。既定は 5 秒）" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

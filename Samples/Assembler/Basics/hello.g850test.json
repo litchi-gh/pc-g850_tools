@@ -1,0 +1,7 @@
+{
+  "program": "hello.asm",
+  "tests": [
+    { "name": "4 行目に HELLO G850!", "call": "START", "expect": { "screen": "HELLO G850!" } },
+    { "name": "BASIC の CALL から", "basic": "CALL &H100", "expect": { "screen": ["CALL &H100", ">", "HELLO G850!"] } }
+  ]
+}

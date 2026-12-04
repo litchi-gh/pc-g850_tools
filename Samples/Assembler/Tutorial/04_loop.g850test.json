@@ -1,0 +1,10 @@
+{
+  "program": "04_loop.asm",
+  "tests": [
+    {
+      "name": "1 から 14 まで足すと 105（69h）",
+      "call": "START",
+      "expect": { "screen": "0E 0069", "registers": { "B": 14, "HL": 105 } }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# 個人の環境（PC のパスを含む）
+/.claude/*
+/.vscode/
+
+# 作業用一時ファイル
+/Assembler/tmp/
+/DisAssembler/tmp/
+/Assembler/tests/output/
+
+# ビルド生成物
+bin/
+!/VSCodeExtensions/pc-g850-devtools/bin/
+obj/
+*.user
+.vs/
+
+# .NET 製の自己完結型 EXE（各 70〜120 MB）は GitHub の 1 ファイル上限を超えるため同梱しない
+/Assembler/app/*.exe
+/DisAssembler/app/*.exe
+/Assembler/app/*.pdb
+/DisAssembler/app/*.pdb
+/Transfer/app/*.exe
+/Transfer/app/*.pdb
+
+# Linux / macOS 用の実行ファイル（build.sh や build.ps1 -Runtime で生成する）
+/Assembler/app/g850asm
+/DisAssembler/app/g850dasm
+/Assembler/app/*/
+/DisAssembler/app/*/
+
+# 配布用の zip と tar.gz（scripts/package-tools.ps1 が作る）
+/dist/

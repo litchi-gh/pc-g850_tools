@@ -1,0 +1,19 @@
+{
+  "program": "screendemo_test.asm",
+  "tests": [
+    { "name": "1 コマ目の場（make_data.py の計算と全ドット同じ）", "call": "t_frames", "registers": { "B": 1 }, "expect": { "picture": "test/frames1.lcd" } },
+    { "name": "15 コマ目: 玉が上の端で跳ね返る", "call": "t_frames", "registers": { "B": 15 }, "expect": { "picture": "test/frames15.lcd", "memory": { "frames": [15, 0], "balls+4": [70, 11, 2, 1] } } },
+    { "name": "50 コマ目: 白と黒が入れ替わる", "call": "t_frames", "registers": { "B": 50 }, "expect": { "picture": "test/frames50.lcd" } },
+    { "name": "move: 右の端（x = 136）で向きを変える", "call": "move", "registers": { "IX": "balls" }, "memory": { "balls": [136, 20, 2, 1] }, "expect": { "memory": { "balls": [134, 21, 254, 1] } } },
+    { "name": "move: 上の端（y = 8）で向きを変える", "call": "move", "registers": { "IX": "balls" }, "memory": { "balls": [0, 8, 255, 255] }, "expect": { "memory": { "balls": [1, 9, 1, 1] } } },
+    { "name": "text.inc の字は ROM の PRINT と同じ", "call": "t_text", "expect": { "registers": { "A": 0 } } },
+    { "name": "screen_part は選んだ四角だけを送る", "call": "t_part", "expect": { "picture": "test/part.lcd" } },
+    { "name": "random_below(10) は 0〜9 を全部出す", "call": "t_random", "maxCycles": 8000000, "expect": { "registers": { "A": 0 } } },
+    { "name": "add_ball: 玉を 1 つ足す", "call": "add_ball", "memory": { "nballs": [4] }, "expect": { "memory": { "nballs": [5] } } },
+    { "name": "add_ball: 8 つより多くはしない", "call": "add_ball", "memory": { "nballs": [8] }, "expect": { "memory": { "nballs": [8] } } },
+    { "name": "game_wait: 10 回で約 0.1 秒", "call": "game_wait", "registers": { "A": 10 }, "maxCycles": 910000 },
+    { "name": "動き続け、BREAK で戻る", "basic": "CALL &H100", "keys": ["wait:1", "ON/BRK"], "expect": { "state": "ended", "memory": { "nballs": [4] } } },
+    { "name": "SPACE で玉が増える", "basic": "CALL &H100", "keys": ["wait:0.5", "SPACE", "SPACE", "ON/BRK"], "expect": { "state": "ended", "memory": { "nballs": [6] } } },
+    { "name": "BREAK を押すまで動き続ける", "basic": "CALL &H100", "maxCycles": 8000000, "expect": { "state": "running", "screen": "BALLS    4" } }
+  ]
+}

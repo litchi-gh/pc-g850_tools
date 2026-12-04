@@ -1,0 +1,16 @@
+{
+  "program": "05_memory.asm",
+  "tests": [
+    {
+      "name": "小文字を大文字に直す",
+      "call": "START",
+      "expect": { "screen": ["Hello, g850 world!", "HELLO, G850 WORLD!"], "memory": { "MSG": "HELLO, G850 WORLD!" } }
+    },
+    {
+      "name": "数字と記号は変えない",
+      "call": "START",
+      "memory": { "MSG": "a1-z9[]\u0000" },
+      "expect": { "memory": { "MSG": "A1-Z9[]" } }
+    }
+  ]
+}

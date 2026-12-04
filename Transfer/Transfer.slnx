@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/G850Transfer.Core/G850Transfer.Core.csproj" />
+  <Project Path="src/G850Transfer.Gui/G850Transfer.Gui.csproj" />
+  <Project Path="tests/G850Transfer.Tests/G850Transfer.Tests.csproj" />
+</Solution>

@@ -1,0 +1,9 @@
+{
+  "program": "14_speed.asm",
+  "tests": [
+    { "name": "3 通りとも 1 << 7 = 80h", "call": "START", "expect": { "screen": "80 80 80" } },
+    { "name": "MASK1: ずらして 1 << 3", "call": "MASK1", "registers": { "A": 3 }, "expect": { "registers": { "A": 8 } } },
+    { "name": "MASK2: 表を引いて 1 << 0", "call": "MASK2", "registers": { "A": 0 }, "expect": { "registers": { "A": 1 } } },
+    { "name": "MASK3: 境目の表で 1 << 5", "call": "MASK3", "registers": { "A": 5 }, "expect": { "registers": { "A": 32, "H": "HIGH(BITTB2)" } } }
+  ]
+}

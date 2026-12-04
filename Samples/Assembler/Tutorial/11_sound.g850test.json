@@ -1,0 +1,19 @@
+{
+  "program": "11_sound.asm",
+  "tests": [
+    {
+      // 440 Hz の 220 波 = 0.5 秒（8 MHz で約 4,000,000 サイクル）。0.55 秒以内に戻る
+      "name": "ラを 0.5 秒鳴らして戻る",
+      "call": "START",
+      "maxCycles": 4400000,
+      "expect": { "registers": { "DE": 0 } }
+    },
+    {
+      "name": "TONE: 3 つの波",
+      "call": "TONE",
+      "registers": { "HL": 10, "DE": 3 },
+      "maxCycles": 5000,
+      "expect": { "registers": { "DE": 0 }, "memory": { "HALF": [10, 0] } }
+    }
+  ]
+}

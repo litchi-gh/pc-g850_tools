@@ -1,0 +1,7 @@
+{
+  "program": "hello.s",
+  "tests": [
+    { "name": "4 行目に HELLO SDAS!", "call": "start", "expect": { "screen": "HELLO SDAS!" } },
+    { "name": "BASIC の CALL から", "basic": "CALL &H100", "expect": { "screen": ["CALL &H100", ">", "HELLO SDAS!"] } }
+  ]
+}

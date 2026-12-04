@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 472" width="980" height="472" role="img" aria-labelledby="t d">
+  <title id="t">pc-g850_tools の全体像</title>
+  <desc id="d">ソースを g850asm で機械語にし、エミュレータと実機で動かす流れと、g850dasm で戻して確かめる流れ、5 つの文書。</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; font-size: 14px; fill: #1F2933; }
+    .b { font-weight: 700; }
+    .h { font-weight: 700; font-size: 18px; }
+    .sub { font-size: 13px; fill: #52606D; }
+    .s { font-size: 12px; fill: #52606D; }
+    .m { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 13px; }
+    .ms { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 11px; }
+    .lbl { font-size: 12px; fill: #52606D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs><marker id="a52606D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#52606D"/></marker></defs>
+  <rect x="0.5" y="0.5" width="979" height="471" rx="14" fill="#FFFFFF" stroke="#D9E0E8"/>
+  <text x="24" y="34" class="h">全体像</text>
+  <text x="24" y="55" class="sub">PC でソースを書き、g850asm で機械語にして動かす。g850dasm で ASM に戻して確かめる</text>
+  <rect x="24" y="76" width="220" height="344" rx="8" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1.5"/>
+  <text x="134" y="110.5" class="b" xml:space="preserve" text-anchor="middle">docs/  文書</text>
+  <text x="134" y="129.5" class="s" text-anchor="middle"></text>
+  <text x="134" y="148.5" text-anchor="middle">マニュアル</text>
+  <text x="134" y="167.5" class="s" text-anchor="middle">本体の使い方</text>
+  <text x="134" y="186.5" class="s" text-anchor="middle"></text>
+  <text x="134" y="205.5" text-anchor="middle">講座</text>
+  <text x="134" y="224.5" class="s" text-anchor="middle">Z80 アセンブラを 15 回で</text>
+  <text x="134" y="243.5" class="s" text-anchor="middle"></text>
+  <text x="134" y="262.5" text-anchor="middle">ツール</text>
+  <text x="134" y="281.5" class="s" text-anchor="middle">g850asm、g850dasm の使い方</text>
+  <text x="134" y="300.5" class="s" text-anchor="middle"></text>
+  <text x="134" y="319.5" text-anchor="middle">解析</text>
+  <text x="134" y="338.5" class="s" text-anchor="middle">CPU、メモリ、ROM、液晶、キー</text>
+  <text x="134" y="357.5" class="s" text-anchor="middle"></text>
+  <text x="134" y="376.5" text-anchor="middle">設計</text>
+  <text x="134" y="395.5" class="s" text-anchor="middle">ツールのソースの作り</text>
+  <rect x="270" y="100" width="118" height="104" rx="8" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.5"/>
+  <text x="329" y="139" class="b" text-anchor="middle">ソース</text>
+  <text x="329" y="157" class="m" text-anchor="middle">name.asm</text>
+  <text x="329" y="175" class="s" text-anchor="middle">エディタで書く</text>
+  <rect x="412" y="100" width="118" height="104" rx="8" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.5"/>
+  <text x="471" y="139" class="b" text-anchor="middle">g850asm</text>
+  <text x="471" y="157" class="s" text-anchor="middle">アセンブラ</text>
+  <text x="471" y="175" class="s" text-anchor="middle">Z80 の全命令</text>
+  <rect x="554" y="100" width="118" height="104" rx="8" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.5"/>
+  <text x="613" y="139" class="b" text-anchor="middle">BIN / HEX</text>
+  <text x="613" y="157" class="s" text-anchor="middle">機械語</text>
+  <text x="613" y="175" class="s" text-anchor="middle">.lst .sym も</text>
+  <rect x="696" y="100" width="118" height="104" rx="8" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.5"/>
+  <text x="755" y="139" class="b" text-anchor="middle">エミュレータ</text>
+  <text x="755" y="157" class="ms" text-anchor="middle">PC-G850.exe</text>
+  <text x="755" y="175" class="s" text-anchor="middle">POKE、CALL</text>
+  <rect x="838" y="100" width="118" height="104" rx="8" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.5"/>
+  <text x="897" y="139" class="b" text-anchor="middle">実機</text>
+  <text x="897" y="157" class="s" text-anchor="middle">PC-G850 系</text>
+  <text x="897" y="175" class="s" text-anchor="middle">S、POKE、SIO</text>
+  <polyline points="388,152 412,152" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="530,152 554,152" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="672,152 696,152" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="814,152 838,152" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <text x="270" y="88" class="b">作って動かす</text>
+  <text x="270" y="252" class="b">読んで確かめる</text>
+  <rect x="380" y="264" width="150" height="104" rx="8" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.5"/>
+  <text x="455" y="294" class="b" text-anchor="middle">ROM イメージ</text>
+  <text x="455" y="312" class="s" text-anchor="middle">16 KB × 22 頁</text>
+  <text x="455" y="330" class="ms" text-anchor="middle">G850RomDump</text>
+  <text x="455" y="348" class="s" text-anchor="middle">で吸い出す</text>
+  <rect x="560" y="264" width="160" height="104" rx="8" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.5"/>
+  <text x="640" y="294" class="b" text-anchor="middle">g850dasm</text>
+  <text x="640" y="312" class="s" text-anchor="middle">逆アセンブラ</text>
+  <text x="640" y="330" class="ms" text-anchor="middle">G850Disassembler</text>
+  <text x="640" y="348" class="s" text-anchor="middle">（画面版）</text>
+  <rect x="750" y="264" width="206" height="104" rx="8" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.5"/>
+  <text x="853" y="303" class="b" text-anchor="middle">戻した .asm</text>
+  <text x="853" y="321" class="s" text-anchor="middle">アセンブルし直すと</text>
+  <text x="853" y="339" class="s" text-anchor="middle">元と 1 バイトも違わない</text>
+  <polyline points="613,204 613,264" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <text x="621" y="238" class="lbl">BIN、HEX</text>
+  <polyline points="530,316 560,316" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="720,316 750,316" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <text x="270" y="396" class="s">エミュレータと ROM はこのリポジトリに入っていない。ROM は自分の本体から吸い出す</text>
+  <rect x="24" y="440" width="14" height="14" rx="3" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1.2"/>
+  <text x="44" y="451" class="s">文書</text>
+  <rect x="94" y="440" width="14" height="14" rx="3" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="114" y="451" class="s">ツール</text>
+  <rect x="176" y="440" width="14" height="14" rx="3" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.2"/>
+  <text x="196" y="451" class="s">ファイル</text>
+  <rect x="270" y="440" width="14" height="14" rx="3" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.2"/>
+  <text x="290" y="451" class="s">動かす所</text>
+</svg>

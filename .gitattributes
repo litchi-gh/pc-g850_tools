@@ -1,0 +1,4 @@
+# Shell scripts must keep LF, or they fail on Linux and macOS
+*.sh text eol=lf
+# cmd.exe can misread labels and goto in LF batch files.
+*.cmd text eol=crlf

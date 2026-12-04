@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 660" width="980" height="660" role="img" aria-labelledby="t d">
+  <title id="t">頁をまたぐ呼び出し</title>
+  <desc id="d">CALL 93CBh の後ろに頁と番地を置く 6 バイトの形と、頁 0 の 93CBh、93F1h を通って別の頁を呼んで戻る流れ。</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; font-size: 14px; fill: #1F2933; }
+    .b { font-weight: 700; }
+    .h { font-weight: 700; font-size: 18px; }
+    .sub { font-size: 13px; fill: #52606D; }
+    .s { font-size: 12px; fill: #52606D; }
+    .m { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 13px; }
+    .ms { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 11px; }
+    .lbl { font-size: 12px; fill: #52606D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs><marker id="a52606D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#52606D"/></marker></defs>
+  <rect x="0.5" y="0.5" width="979" height="659" rx="14" fill="#FFFFFF" stroke="#D9E0E8"/>
+  <text x="24" y="34" class="h">頁をまたぐ呼び出し（93CBh、BB3Bh）</text>
+  <text x="24" y="55" class="sub">CALL の後ろに頁と番地の 3 バイトを置く。頁 0 の処理が頁を切り替えて飛び、戻るときに元の頁へ戻す</text>
+  <text x="24" y="92" class="b">6 バイトの形（呼び出し口の表の 120 個と同じ）</text>
+  <rect x="40" y="120" width="60" height="34" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="70" y="142" class="m" text-anchor="middle">CD</text>
+  <text x="70" y="114" class="ms" text-anchor="middle">+0</text>
+  <rect x="100" y="120" width="60" height="34" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="130" y="142" class="m" text-anchor="middle">CB</text>
+  <text x="130" y="114" class="ms" text-anchor="middle">+1</text>
+  <rect x="160" y="120" width="60" height="34" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="190" y="142" class="m" text-anchor="middle">93</text>
+  <text x="190" y="114" class="ms" text-anchor="middle">+2</text>
+  <rect x="220" y="120" width="60" height="34" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.2"/>
+  <text x="250" y="142" text-anchor="middle">頁</text>
+  <text x="250" y="114" class="ms" text-anchor="middle">+3</text>
+  <rect x="280" y="120" width="60" height="34" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.2"/>
+  <text x="310" y="142" text-anchor="middle">下位</text>
+  <text x="310" y="114" class="ms" text-anchor="middle">+4</text>
+  <rect x="340" y="120" width="60" height="34" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.2"/>
+  <text x="370" y="142" text-anchor="middle">上位</text>
+  <text x="370" y="114" class="ms" text-anchor="middle">+5</text>
+  <polyline points="43,160 43,166 217,166 217,160" fill="none" stroke="#52606D" stroke-width="1.2"/>
+  <text x="130" y="182" class="s" text-anchor="middle">CALL 93CBh</text>
+  <polyline points="223,160 223,166 277,166 277,160" fill="none" stroke="#52606D" stroke-width="1.2"/>
+  <text x="250" y="182" class="s" text-anchor="middle">頁番号</text>
+  <polyline points="283,160 283,166 397,166 397,160" fill="none" stroke="#52606D" stroke-width="1.2"/>
+  <text x="340" y="182" class="s" text-anchor="middle">番地（下位が先）</text>
+  <text x="24" y="212" class="s">ほかの頁から使う形（17.1.1 の例。頁 2 の FF2Bh を呼ぶ）</text>
+  <rect x="24" y="220" width="420" height="66" rx="6" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="36" y="240" class="ms" xml:space="preserve">FARSUB: CALL  0BB3Bh   ; BB3Bh は JP BAF0h</text>
+  <text x="36" y="258" class="ms" xml:space="preserve">        DB    2        ; 頁 2</text>
+  <text x="36" y="276" class="ms" xml:space="preserve">        DW    0FF2Bh   ; 頁 2 の FF2Bh</text>
+  <text x="24" y="306" class="s">データの後ろへは戻らない。FARSUB を CALL した所の次へ戻る</text>
+  <text x="500" y="92" class="b">4 つの形</text>
+  <text x="500" y="116" class="s">番地</text>
+  <text x="560" y="116" class="s">名前</text>
+  <text x="650" y="116" class="s">使う所</text>
+  <text x="880" y="116" class="s">頁の控え</text>
+  <rect x="496" y="124" width="460" height="26" rx="4" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="504" y="142" class="m">93CBh</text>
+  <text x="560" y="142" class="ms">FARCALL</text>
+  <text x="650" y="142" class="s">頁 0 の表の 6 バイト形</text>
+  <text x="880" y="142" class="ms">7900h</text>
+  <rect x="496" y="154" width="460" height="26" rx="4" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="504" y="172" class="m">BAF0h</text>
+  <text x="560" y="172" class="ms">FARCALL0</text>
+  <text x="650" y="172" class="s">頁 0 の中（頁 19、21 を呼ぶ）</text>
+  <text x="880" y="172" class="ms">7900h</text>
+  <rect x="496" y="184" width="460" height="26" rx="4" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="504" y="202" class="m">BB3Bh</text>
+  <text x="560" y="202" class="ms">FARCALLX</text>
+  <text x="650" y="202" class="s">頁 1〜21 から（JP BAF0h）</text>
+  <text x="880" y="202" class="ms">7900h</text>
+  <rect x="496" y="214" width="460" height="26" rx="4" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="504" y="232" class="m">BC85h</text>
+  <text x="560" y="232" class="ms">CFARCALL</text>
+  <text x="650" y="232" class="s">C の頁（中身は B1B9h）</text>
+  <text x="880" y="232" class="s">ポート 69h</text>
+  <text x="500" y="266" class="s">どれも AF、BC、DE、HL、IX、IY をそのまま渡して返す</text>
+  <text x="500" y="284" class="s">行き先の処理の間、スタックを 4 バイト余分に使う</text>
+  <text x="24" y="344" class="b">93CBh の流れ（9.2 節）</text>
+  <rect x="30" y="356" width="160" height="30" rx="6" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.2"/>
+  <text x="110" y="376" class="s" text-anchor="middle">呼んだプログラム</text>
+  <polyline points="110,386 110,646" fill="none" stroke="#9AA5B1" stroke-width="1" stroke-dasharray="3 3"/>
+  <rect x="220" y="356" width="160" height="30" rx="6" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="300" y="376" class="s" text-anchor="middle">エントリ（頁 0）</text>
+  <polyline points="300,386 300,646" fill="none" stroke="#9AA5B1" stroke-width="1" stroke-dasharray="3 3"/>
+  <rect x="410" y="356" width="160" height="30" rx="6" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="490" y="376" class="s" text-anchor="middle">93CBh（頁 0）</text>
+  <polyline points="490,386 490,646" fill="none" stroke="#9AA5B1" stroke-width="1" stroke-dasharray="3 3"/>
+  <rect x="600" y="356" width="160" height="30" rx="6" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.2"/>
+  <text x="680" y="376" class="s" text-anchor="middle">行き先（頁 n）</text>
+  <polyline points="680,386 680,646" fill="none" stroke="#9AA5B1" stroke-width="1" stroke-dasharray="3 3"/>
+  <rect x="790" y="356" width="160" height="30" rx="6" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="870" y="376" class="s" text-anchor="middle">93F1h（頁 0）</text>
+  <polyline points="870,386 870,646" fill="none" stroke="#9AA5B1" stroke-width="1" stroke-dasharray="3 3"/>
+  <polyline points="110,414 300,414" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <text x="205" y="408" class="lbl" text-anchor="middle">CALL エントリ</text>
+  <polyline points="300,444 490,444" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <text x="395" y="438" class="lbl" text-anchor="middle">CALL 93CBh</text>
+  <rect x="390" y="456" width="200" height="58" rx="6" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="490" y="474" class="s" text-anchor="middle">7900h の頁をスタックに控える</text>
+  <text x="490" y="490" class="s" text-anchor="middle">7900h とポート 69h を頁 n に</text>
+  <text x="490" y="506" class="s" text-anchor="middle">戻り先を 93F1h に差し替える</text>
+  <polyline points="490,544 680,544" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <text x="585" y="538" class="lbl" text-anchor="middle">RET で行き先へ</text>
+  <polyline points="680,574 870,574" fill="none" stroke="#52606D" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#a52606D)"/>
+  <text x="775" y="568" class="lbl" text-anchor="middle">RET（93F1h へ）</text>
+  <rect x="782" y="586" width="176" height="44" rx="6" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="870" y="605" class="s" text-anchor="middle">控えた頁を 7900h と</text>
+  <text x="870" y="621" class="s" text-anchor="middle">ポート 69h に戻す</text>
+  <polyline points="870,642 110,642" fill="none" stroke="#52606D" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#a52606D)"/>
+  <text x="400" y="636" class="lbl" text-anchor="middle">RET（エントリを呼んだ所の次へ）</text>
+</svg>

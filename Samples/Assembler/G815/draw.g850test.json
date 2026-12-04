@@ -1,0 +1,8 @@
+{
+  "program": "draw.asm",
+  "tests": [
+    { "name": "枠と玉（make_data.py の計算と全ドット同じ）", "call": "BOX", "expect": { "picture": "frame.lcd" } },
+    { "name": "行 1 の桁 10 に G815", "call": "START", "expect": { "screen": "G815" } },
+    { "name": "BASIC の CALL から", "basic": "CALL &H100", "expect": { "screen": "G815" } }
+  ]
+}

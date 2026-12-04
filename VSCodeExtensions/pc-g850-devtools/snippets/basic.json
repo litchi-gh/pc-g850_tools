@@ -1,0 +1,100 @@
+{
+  "FOR": {
+    "prefix": "for",
+    "description": "FOR … NEXT",
+    "body": [
+      "${1:100} FOR ${2:I}=${3:1} TO ${4:10}",
+      "${5:110} ${6:PRINT ${2:I}}",
+      "${7:120} NEXT ${2:I}",
+      "$0"
+    ]
+  },
+  "IF block": {
+    "prefix": "ifblock",
+    "description": "IF … THEN / ELSE / ENDIF（複数行 / over lines）",
+    "body": [
+      "${1:100} IF ${2:A=1} THEN",
+      "${3:110} ${4:PRINT \"YES\"}",
+      "${5:120} ELSE",
+      "${6:130} ${7:PRINT \"NO\"}",
+      "${8:140} ENDIF",
+      "$0"
+    ]
+  },
+  "WHILE": {
+    "prefix": "while",
+    "description": "WHILE … WEND",
+    "body": [
+      "${1:100} WHILE ${2:A<10}",
+      "${3:110} ${4:A=A+1}",
+      "${5:120} WEND",
+      "$0"
+    ]
+  },
+  "REPEAT": {
+    "prefix": "repeat",
+    "description": "REPEAT … UNTIL",
+    "body": [
+      "${1:100} REPEAT",
+      "${2:110} ${3:A=A+1}",
+      "${4:120} UNTIL ${5:A>=10}",
+      "$0"
+    ]
+  },
+  "SWITCH": {
+    "prefix": "switch",
+    "description": "SWITCH … CASE … ENDSWITCH",
+    "body": [
+      "${1:100} SWITCH ${2:K}",
+      "${3:110} CASE ${4:1}:${5:PRINT \"ONE\"}",
+      "${6:120} DEFAULT:${7:PRINT \"OTHER\"}",
+      "${8:130} ENDSWITCH",
+      "$0"
+    ]
+  },
+  "GOSUB": {
+    "prefix": "gosub",
+    "description": "GOSUB … RETURN",
+    "body": [
+      "${1:100} GOSUB ${2:*SUB}",
+      "${3:110} END",
+      "${4:200} ${2:*SUB}:${5:PRINT \"SUB\"}",
+      "${6:210} RETURN",
+      "$0"
+    ]
+  },
+  "Wait for a key": {
+    "prefix": "waitkey",
+    "description": "キーを待つ（INKEY$） / Wait for a key (INKEY$)",
+    "body": [
+      "${1:100} ${2:K\\$}=INKEY\\$:IF ${2:K\\$}=\"\" THEN ${1:100}",
+      "$0"
+    ]
+  },
+  "LOCATE PRINT": {
+    "prefix": "locate",
+    "description": "位置を決めて表示 / Show at a place",
+    "body": [
+      "${1:100} LOCATE ${2:0},${3:0}:PRINT ${4:\"HELLO\"};",
+      "$0"
+    ]
+  },
+  "Draw": {
+    "prefix": "draw",
+    "description": "点と線（144×48 ドット） / Dots and lines (144 x 48 dots)",
+    "body": [
+      "${1:100} CLS",
+      "${2:110} PSET (${3:0},${4:0})",
+      "${5:120} LINE (${6:0},${7:0})-(${8:143},${9:47})",
+      "$0"
+    ]
+  },
+  "Machine code": {
+    "prefix": "callmc",
+    "description": "機械語を呼ぶ（CALL &H100） / Call machine code (CALL &H100)",
+    "body": [
+      "${1:100} CALL &H${2:100}",
+      "$0"
+    ]
+  }
+}

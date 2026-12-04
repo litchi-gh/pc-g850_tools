@@ -1,0 +1,101 @@
+{
+  "Program": {
+    "prefix": "program",
+    "description": "機械語のひな形（BASIC の CALL &H100 で呼び、RET で戻る） / A machine-code program (CALL &H100 from BASIC, RET goes back)",
+    "body": [
+      "        INCLUDE \"g850.inc\"",
+      "        ORG     ${1:0100h}",
+      "",
+      "start:  $0",
+      "        RET",
+      "",
+      "        END     start"
+    ]
+  },
+  "PUTCHR": {
+    "prefix": "putchr",
+    "description": "1 文字表示（g850.inc） / Show a character (g850.inc)",
+    "body": [
+      "LD      A,${1:'A'}",
+      "LD      D,${2:0}           ; 行 0-5 / row 0-5",
+      "LD      E,${3:0}           ; 桁 0-23 / column 0-23",
+      "CALL    PUTCHR",
+      "$0"
+    ]
+  },
+  "PRINT": {
+    "prefix": "print",
+    "description": "文字列を表示（g850.inc） / Show a string (g850.inc)",
+    "body": [
+      "LD      HL,${1:message}",
+      "LD      B,${2:length}",
+      "LD      DE,${3:0000h}       ; D = 行 / row, E = 桁 / column",
+      "CALL    PRINT",
+      "$0"
+    ]
+  },
+  "GETCHR": {
+    "prefix": "getchr",
+    "description": "キーを待って読む（A = キーコード。g850.inc） / Wait for a key (A = key code, g850.inc)",
+    "body": [
+      "CALL    GETCHR",
+      "$0"
+    ]
+  },
+  "INKEY": {
+    "prefix": "inkey",
+    "description": "キーを 1 回調べる（待たない。g850.inc） / Look at the keys once, without waiting (g850.inc)",
+    "body": [
+      "CALL    INKEY",
+      "JR      NC,${1:nokey}      ; キャリー = 0: キーなし / carry 0: no key",
+      "$0"
+    ]
+  },
+  "DJNZ loop": {
+    "prefix": "djnz",
+    "description": "B 回の繰り返し / Repeat B times",
+    "body": [
+      "LD      B,${1:10}",
+      "${2:loop}:  $0",
+      "DJNZ    ${2:loop}"
+    ]
+  },
+  "LDIR": {
+    "prefix": "ldir",
+    "description": "メモリの転送 / Copy memory",
+    "body": [
+      "LD      HL,${1:source}",
+      "LD      DE,${2:target}",
+      "LD      BC,${3:length}",
+      "LDIR",
+      "$0"
+    ]
+  },
+  "Push all": {
+    "prefix": "pushall",
+    "description": "レジスタを保存して戻す / Keep the registers and restore them",
+    "body": [
+      "PUSH    AF",
+      "PUSH    BC",
+      "PUSH    DE",
+      "PUSH    HL",
+      "$0",
+      "POP     HL",
+      "POP     DE",
+      "POP     BC",
+      "POP     AF"
+    ]
+  },
+  "Far call": {
+    "prefix": "farcall",
+    "description": "頁 1〜21 のルーチンを呼ぶ（g850.inc の 4 の部） / Call a routine of pages 1-21 (part 4 of g850.inc)",
+    "body": [
+      "CALL    ${1:farsub}",
+      "$0",
+      "",
+      "${1:farsub}: CALL FARCALLX",
+      "DB      ${2:2}             ; 頁 / page",
+      "DW      ${3:0FF2Bh}        ; 番地 / address"
+    ]
+  }
+}

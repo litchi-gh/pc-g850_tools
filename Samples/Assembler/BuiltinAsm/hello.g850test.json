@@ -1,0 +1,8 @@
+{
+  "program": "hello.asm",
+  "assembler": "builtin",
+  "tests": [
+    { "name": "画面を消して 2 行目に HELLO, BUILT-IN!", "call": "START", "expect": { "screen": "HELLO, BUILT-IN!" } },
+    { "name": "BASIC の CALL から", "basic": "CALL &H100", "expect": { "screen": ["HELLO, BUILT-IN!", ">"], "state": "ended" } }
+  ]
+}

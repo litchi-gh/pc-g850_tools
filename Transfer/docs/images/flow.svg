@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" width="900" height="250" font-family="'Yu Gothic UI','Meiryo','Hiragino Sans',sans-serif">
+  <title>BASIC を送って動かす流れ</title>
+  <rect width="900" height="250" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
+  </defs>
+  <g font-size="13" fill="#333" text-anchor="middle">
+    <!-- 1 -->
+    <rect x="10" y="40" width="160" height="150" rx="10" fill="#F2F4F7" stroke="#98A2B3" stroke-width="1.5"/>
+    <circle cx="90" cy="40" r="16" fill="#2F6DB5"/><text x="90" y="45" font-size="15" font-weight="bold" fill="#fff">1</text>
+    <text x="90" y="80" font-size="16" font-weight="bold">準備</text>
+    <text x="90" y="108">ケーブルでつなぐ</text>
+    <text x="90" y="130">本体の通信の設定</text>
+    <text x="90" y="152">アプリで［接続］</text>
+    <text x="90" y="178" fill="#667085" font-size="12">最初の 1 回だけ</text>
+    <line x1="172" y1="115" x2="192" y2="115" stroke="#888" stroke-width="2" marker-end="url(#a)"/>
+    <!-- 2 -->
+    <rect x="195" y="40" width="160" height="150" rx="10" fill="#F2F4F7" stroke="#98A2B3" stroke-width="1.5"/>
+    <circle cx="275" cy="40" r="16" fill="#2F6DB5"/><text x="275" y="45" font-size="15" font-weight="bold" fill="#fff">2</text>
+    <text x="275" y="80" font-size="16" font-weight="bold">アプリで選ぶ</text>
+    <text x="275" y="110">「BASIC を送る」</text>
+    <text x="275" y="133">送る .bas の</text>
+    <text x="275" y="153">ファイル</text>
+    <line x1="357" y1="115" x2="377" y2="115" stroke="#888" stroke-width="2" marker-end="url(#a)"/>
+    <!-- 3 -->
+    <rect x="380" y="40" width="160" height="150" rx="10" fill="#F2F4F7" stroke="#98A2B3" stroke-width="1.5"/>
+    <circle cx="460" cy="40" r="16" fill="#2F6DB5"/><text x="460" y="45" font-size="15" font-weight="bold" fill="#fff">3</text>
+    <text x="460" y="80" font-size="16" font-weight="bold">本体で待つ</text>
+    <text x="460" y="110" font-family="Consolas,monospace" font-size="15">TEXT → S → L</text>
+    <text x="460" y="138">RECEIVING が</text>
+    <text x="460" y="158">出れば OK</text>
+    <line x1="542" y1="115" x2="562" y2="115" stroke="#888" stroke-width="2" marker-end="url(#a)"/>
+    <!-- 4 -->
+    <rect x="565" y="40" width="160" height="150" rx="10" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.5"/>
+    <circle cx="645" cy="40" r="16" fill="#B7791F"/><text x="645" y="45" font-size="15" font-weight="bold" fill="#fff">4</text>
+    <text x="645" y="80" font-size="16" font-weight="bold">アプリで送る</text>
+    <text x="645" y="112">［送る］を押す</text>
+    <text x="645" y="140">終わると本体は</text>
+    <text x="645" y="160">Sio のメニューに戻る</text>
+    <line x1="727" y1="115" x2="747" y2="115" stroke="#888" stroke-width="2" marker-end="url(#a)"/>
+    <!-- 5 -->
+    <rect x="750" y="40" width="140" height="150" rx="10" fill="#ECFDF3" stroke="#12B76A" stroke-width="1.5"/>
+    <circle cx="820" cy="40" r="16" fill="#12B76A"/><text x="820" y="45" font-size="15" font-weight="bold" fill="#fff">5</text>
+    <text x="820" y="80" font-size="16" font-weight="bold">動かす</text>
+    <text x="820" y="110" font-family="Consolas,monospace" font-size="14">BREAK → B → B</text>
+    <text x="820" y="136" font-family="Consolas,monospace" font-size="14">BASIC</text>
+    <text x="820" y="160" font-family="Consolas,monospace" font-size="14">RUN ↵</text>
+  </g>
+  <text x="450" y="228" font-size="13" fill="#667085" text-anchor="middle">機械語は、本体で MON ↵ → USER… ↵ → R ↵ と打ってからアプリで［送る］。打つものはアプリの黄色い欄に出ます</text>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "program": "sum.c",
+  "tests": [
+    { "name": "3+1+4+1+5 = 14、いちばん大きいのは 5", "basic": "CALL &H200", "expect": { "memory": { "answer": [14, 0, 5, 196, 0, 0, 0], "calls": [5, 0] }, "screen": "SUM=14 MAX=5" } },
+    { "name": "表を変えると 10+20+30+40+50 = 150", "basic": "CALL &H200", "memory": { "table": [10, 20, 30, 40, 50] }, "expect": { "memory": { "answer": [150, 0, 50, 228, 87, 0, 0] }, "screen": "SUM=150 MAX=50" } }
+  ]
+}

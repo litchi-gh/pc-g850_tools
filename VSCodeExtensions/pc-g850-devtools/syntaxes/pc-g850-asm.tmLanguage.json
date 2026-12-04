@@ -1,0 +1,110 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "PC-G850 Assembly",
+  "scopeName": "source.pc-g850-asm",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#af-prime" },
+    { "include": "#strings" },
+    { "include": "#label-definitions" },
+    { "include": "#constant-definitions" },
+    { "include": "#line-numbers" },
+    { "include": "#directives" },
+    { "include": "#branch-mnemonics" },
+    { "include": "#mnemonics" },
+    { "include": "#functions" },
+    { "include": "#registers" },
+    { "include": "#conditions" },
+    { "include": "#numbers" },
+    { "include": "#location-counter" },
+    { "include": "#operators" },
+    { "include": "#identifiers" }
+  ],
+  "repository": {
+    "comments": {
+      "name": "comment.line.semicolon.pc-g850-asm",
+      "match": ";.*$"
+    },
+    "af-prime": {
+      "name": "variable.language.register.pc-g850-asm",
+      "match": "(?i)(?<![A-Za-z0-9_.])AF'"
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.pc-g850-asm",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [{ "name": "constant.character.escape.pc-g850-asm", "match": "\\\\(?:x[0-9A-Fa-f]{2}|.)" }]
+        },
+        {
+          "name": "string.quoted.single.pc-g850-asm",
+          "begin": "'",
+          "end": "'",
+          "patterns": [{ "name": "constant.character.escape.pc-g850-asm", "match": "\\\\(?:x[0-9A-Fa-f]{2}|.)" }]
+        }
+      ]
+    },
+    "label-definitions": {
+      "comment": "A label; in a source for the built-in assembler a line number comes first (20START:), and a label may have @ ? [ ].",
+      "match": "^([0-9]+)?\\s*([A-Za-z_.@?\\[\\]][A-Za-z0-9_.@?\\[\\]]*)\\s*(:)",
+      "captures": {
+        "1": { "name": "constant.numeric.line-number.pc-g850-asm" },
+        "2": { "name": "entity.name.function.label.pc-g850-asm" },
+        "3": { "name": "punctuation.separator.label.pc-g850-asm" }
+      }
+    },
+    "constant-definitions": {
+      "match": "(?i)^([0-9]+)?\\s*([A-Za-z_.@?\\[\\]][A-Za-z0-9_.@?\\[\\]]*)\\s+(?=\\.?EQU\\b|=)",
+      "captures": {
+        "1": { "name": "constant.numeric.line-number.pc-g850-asm" },
+        "2": { "name": "entity.name.constant.pc-g850-asm" }
+      }
+    },
+    "line-numbers": {
+      "comment": "The line number of a source for the built-in assembler (10 ORG 0100H).",
+      "name": "constant.numeric.line-number.pc-g850-asm",
+      "match": "^[0-9]+"
+    },
+    "directives": {
+      "name": "keyword.control.directive.pc-g850-asm",
+      "match": "(?i)(?<![A-Za-z0-9_])\\.?(?:ORG|EQU|DB|DEFB|DEFM|BYTE|DW|DEFW|WORD|DS|DEFS|SPACE|ALIGN|INCLUDE|INCBIN|ASSERT|END)\\b"
+    },
+    "branch-mnemonics": {
+      "name": "keyword.control.branch.pc-g850-asm",
+      "match": "(?i)\\b(?:JP|JR|DJNZ|CALL|RET|RETI|RETN|RST)\\b"
+    },
+    "mnemonics": {
+      "name": "keyword.other.instruction.pc-g850-asm",
+      "match": "(?i)\\b(?:LD|PUSH|POP|EX|EXX|LDI|LDIR|LDD|LDDR|CPI|CPIR|CPD|CPDR|ADD|ADC|SUB|SBC|AND|OR|XOR|CP|INC|DEC|DAA|CPL|NEG|CCF|SCF|NOP|HALT|DI|EI|IM|RLCA|RLA|RRCA|RRA|RLC|RL|RRC|RR|SLA|SRA|SLL|SL1|SRL|RLD|RRD|BIT|SET|RES|IN|INI|INIR|IND|INDR|OUT|OUTI|OTIR|OUTD|OTDR)\\b"
+    },
+    "functions": {
+      "name": "support.function.pc-g850-asm",
+      "match": "(?i)\\b(?:LOW|HIGH)(?=\\s*\\()"
+    },
+    "registers": {
+      "name": "variable.language.register.pc-g850-asm",
+      "match": "(?i)\\b(?:A|B|C|D|E|H|L|F|I|R|AF|BC|DE|HL|SP|IX|IY|IXH|IXL|IYH|IYL)\\b"
+    },
+    "conditions": {
+      "name": "support.constant.condition.pc-g850-asm",
+      "match": "(?i)\\b(?:NZ|Z|NC|PO|PE|P|M)\\b"
+    },
+    "numbers": {
+      "name": "constant.numeric.pc-g850-asm",
+      "match": "(?i)(?<![A-Za-z0-9_.])(?:\\$[0-9A-F]+|&H?[0-9A-F]+|0X[0-9A-F]+|0B[01]+|[0-9][0-9A-F]*H|[01]+B|[0-9]+)\\b"
+    },
+    "location-counter": {
+      "name": "variable.language.location-counter.pc-g850-asm",
+      "match": "(?<![A-Za-z0-9_.])[$*](?![0-9A-Fa-f])"
+    },
+    "operators": {
+      "name": "keyword.operator.pc-g850-asm",
+      "match": "<<|>>|[-+*/%&|^~=#]"
+    },
+    "identifiers": {
+      "name": "variable.other.symbol.pc-g850-asm",
+      "match": "[A-Za-z_.][A-Za-z0-9_.]*"
+    }
+  }
+}

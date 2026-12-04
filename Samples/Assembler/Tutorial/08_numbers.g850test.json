@@ -1,0 +1,9 @@
+{
+  "program": "08_numbers.asm",
+  "tests": [
+    { "name": "0、1234、65535 を右寄せ 5 桁で", "call": "START", "expect": { "screen": ["    0", " 1234", "65535"] } },
+    { "name": "UTOA: 40000", "call": "UTOA", "registers": { "HL": 40000 }, "expect": { "memory": { "BUF": "40000" } } },
+    { "name": "UTOA: 7 は上の 0 を空白に", "call": "UTOA", "registers": { "HL": 7 }, "expect": { "memory": { "BUF": "    7" } } },
+    { "name": "UTOA: 10000 は途中の 0 を残す", "call": "UTOA", "registers": { "HL": 10000 }, "expect": { "memory": { "BUF": "10000" } } }
+  ]
+}

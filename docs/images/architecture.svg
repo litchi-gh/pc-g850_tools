@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" role="img" aria-labelledby="t d">
+  <title id="t">ソースのプロジェクトと依存の向き</title>
+  <desc id="d">アセンブラと逆アセンブラの CLI、GUI、テスト、Core の 7 つのプロジェクトと、参照の向き。</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; font-size: 14px; fill: #1F2933; }
+    .b { font-weight: 700; }
+    .h { font-weight: 700; font-size: 18px; }
+    .sub { font-size: 13px; fill: #52606D; }
+    .s { font-size: 12px; fill: #52606D; }
+    .m { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 13px; }
+    .ms { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 11px; }
+    .lbl { font-size: 12px; fill: #52606D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs><marker id="a2F6DB5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6DB5"/></marker><marker id="a52606D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#52606D"/></marker></defs>
+  <rect x="0.5" y="0.5" width="979" height="469" rx="14" fill="#FFFFFF" stroke="#D9E0E8"/>
+  <text x="24" y="34" class="h">プロジェクトと依存の向き</text>
+  <text x="24" y="55" class="sub">矢印は「使う」の向き。逆アセンブラは自分の出力をアセンブラで照合する。アセンブラは逆アセンブラを使わない</text>
+  <rect x="16" y="74" width="372" height="316" rx="12" fill="#FFFFFF" stroke="#7B8794" stroke-width="1" stroke-dasharray="5 4"/>
+  <rect x="400" y="74" width="564" height="316" rx="12" fill="#FFFFFF" stroke="#7B8794" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="28" y="94" class="m b">Assembler/</text>
+  <text x="412" y="94" class="m b">DisAssembler/</text>
+  <rect x="30" y="106" width="170" height="82" rx="8" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.5"/>
+  <text x="115" y="134" class="b" text-anchor="middle">g850asm</text>
+  <text x="115" y="152" class="ms" text-anchor="middle">G850Assembler.Cli</text>
+  <text x="115" y="170" class="s" text-anchor="middle">コマンド</text>
+  <rect x="206" y="106" width="170" height="82" rx="8" fill="#F3F5F8" stroke="#7B8794" stroke-width="1.5"/>
+  <text x="291" y="143" class="b" text-anchor="middle">テスト</text>
+  <text x="291" y="161" class="ms" text-anchor="middle">G850Assembler.Tests</text>
+  <rect x="414" y="106" width="170" height="82" rx="8" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.5"/>
+  <text x="499" y="134" class="b" text-anchor="middle">g850dasm</text>
+  <text x="499" y="152" class="ms" text-anchor="middle">G850Disassembler.Cli</text>
+  <text x="499" y="170" class="s" text-anchor="middle">コマンド</text>
+  <rect x="596" y="106" width="170" height="82" rx="8" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.5"/>
+  <text x="681" y="134" class="b" text-anchor="middle">G850Disassembler</text>
+  <text x="681" y="152" class="ms" text-anchor="middle">G850Disassembler.Gui</text>
+  <text x="681" y="170" class="s" text-anchor="middle">画面。Windows だけ</text>
+  <rect x="778" y="106" width="176" height="82" rx="8" fill="#F3F5F8" stroke="#7B8794" stroke-width="1.5"/>
+  <text x="866" y="134" class="b" text-anchor="middle">テスト</text>
+  <text x="866" y="152" class="ms" text-anchor="middle">G850Disassembler.Tests</text>
+  <text x="866" y="170" class="s" text-anchor="middle">出力をアセンブルし直す</text>
+  <rect x="30" y="270" width="346" height="104" rx="8" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.5"/>
+  <text x="203" y="300" class="b" text-anchor="middle">G850Assembler.Core</text>
+  <text x="203" y="318" class="ms" text-anchor="middle">Assembler.cs、InstructionEncoder.cs</text>
+  <text x="203" y="336" class="ms" text-anchor="middle">Expression.cs</text>
+  <text x="203" y="354" class="s" text-anchor="middle">外から: EncodeInstruction、ParseAddress</text>
+  <rect x="470" y="270" width="480" height="104" rx="8" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.5"/>
+  <text x="710" y="309" class="b" text-anchor="middle">G850Disassembler.Core</text>
+  <text x="710" y="327" class="ms" text-anchor="middle">InputImage.cs、Decoder.cs、Disassembler.cs</text>
+  <text x="710" y="345" class="s" text-anchor="middle">RAW、Intel HEX、ROM の頁を読んで .asm にする</text>
+  <polyline points="115,188 115,270" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="291,188 291,270" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="499,188 499,270" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="681,188 681,270" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="866,188 866,270" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="470,322 376,322" fill="none" stroke="#2F6DB5" stroke-width="2.2" marker-end="url(#a2F6DB5)"/>
+  <text x="423" y="312" class="lbl" text-anchor="middle">照合</text>
+  <text x="24" y="416" class="s">g850dasm と G850Disassembler は、--org や開始アドレスを Assembler.ParseAddress で読む（Core を通して見える）。</text>
+  <text x="24" y="436" class="s">逆アセンブラのテストは出力を Assembler.AssembleText でアセンブルし直すので、DisAssembler の build はアセンブラのテストも動かす。</text>
+</svg>

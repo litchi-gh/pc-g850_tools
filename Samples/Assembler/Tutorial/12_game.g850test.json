@@ -1,0 +1,59 @@
+{
+  "program": "12_game.asm",
+  "tests": [
+    {
+      "name": "題の画面で SPACE を待つ",
+      "basic": "CALL &H100",
+      "maxCycles": 4500000,
+      "expect": { "screen": ["IWAYOKE", "SPACE:START", "BREAK:END"], "state": "running" }
+    },
+    {
+      "name": "題の画面で BREAK を押すと戻る",
+      "basic": "CALL &H100",
+      "keys": ["ON/BRK"],
+      "expect": { "state": "ended" }
+    },
+    {
+      "name": "SPACE で始めて、2 秒後に BREAK で戻る",
+      "basic": "CALL &H100",
+      "keys": ["SPACE", "wait:2", "ON/BRK"],
+      "expect": { "state": "ended" }
+    },
+    {
+      "name": "HIT: 自分のますに岩があれば当たり",
+      "call": "HIT",
+      "memory": { "PX": [3], "FIELD+78": [1] },
+      "expect": { "registers": { "CY": 1 } }
+    },
+    {
+      "name": "HIT: 岩がなければ当たらない",
+      "call": "HIT",
+      "memory": { "PX": [3], "FIELD+77": [1], "FIELD+63": [1] },
+      "expect": { "registers": { "CY": 0 } }
+    },
+    {
+      "name": "FALL: 岩が 1 行下へずれる",
+      "call": "FALL",
+      "memory": { "FIELD": [1, 0, 1], "FIELD+60": [0, 0, 0, 1] },
+      "expect": { "memory": { "FIELD+15": [1, 0, 1], "FIELD+75": [0, 0, 0, 1] } }
+    },
+    {
+      "name": "UP1: 16 点で速くなる",
+      "call": "UP1",
+      "memory": { "SCORE": [15, 0], "SPEED": [6] },
+      "expect": { "memory": { "SCORE": [16, 0], "SPEED": [5] } }
+    },
+    {
+      "name": "UP1: 2 コマより速くはならない",
+      "call": "UP1",
+      "memory": { "SCORE": [31, 0], "SPEED": [2] },
+      "expect": { "memory": { "SCORE": [32, 0], "SPEED": [2] } }
+    },
+    {
+      "name": "RND8: 種 1234h から LFSR を 8 回",
+      "call": "RND8",
+      "memory": { "SEED": [52, 18] },
+      "expect": { "registers": { "A": 50 }, "memory": { "SEED": [50, 62] } }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 452" width="980" height="452" role="img" aria-labelledby="t d">
+  <title id="t">機械語を作って動かす流れ</title>
+  <desc id="d">書く、アセンブルする、エミュレータで試す、直す、実機へ入れるの 5 段と、もどる道。</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; font-size: 14px; fill: #1F2933; }
+    .b { font-weight: 700; }
+    .h { font-weight: 700; font-size: 18px; }
+    .sub { font-size: 13px; fill: #52606D; }
+    .s { font-size: 12px; fill: #52606D; }
+    .m { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 13px; }
+    .ms { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 11px; }
+    .lbl { font-size: 12px; fill: #52606D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs><marker id="a52606D" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#52606D"/></marker><marker id="aC0392B" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker></defs>
+  <rect x="0.5" y="0.5" width="979" height="451" rx="14" fill="#FFFFFF" stroke="#D9E0E8"/>
+  <text x="24" y="34" class="h">機械語を作って動かす流れ</text>
+  <text x="24" y="55" class="sub">PC で書いてアセンブルし、エミュレータで試してから実機へ。おかしければ直して戻る</text>
+  <rect x="24" y="100" width="200" height="120" rx="8" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.5"/>
+  <text x="124" y="138" class="b" text-anchor="middle">1. 書く</text>
+  <text x="124" y="156" class="m" text-anchor="middle">名前.asm</text>
+  <text x="124" y="174" class="ms" text-anchor="middle">ORG 0100H</text>
+  <text x="124" y="192" class="s" text-anchor="middle">ROM の番地は EQU か INCLUDE</text>
+  <rect x="268" y="100" width="200" height="120" rx="8" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.5"/>
+  <text x="368" y="138" class="b" text-anchor="middle">2. アセンブルする</text>
+  <text x="368" y="156" class="ms" text-anchor="middle">g850asm 名前.asm -l 名前.lst</text>
+  <text x="368" y="174" class="s" text-anchor="middle">.bin、.lst（-f hex で .hex）</text>
+  <text x="368" y="192" class="s" text-anchor="middle">リストで大きさと番地を見る</text>
+  <rect x="512" y="100" width="200" height="120" rx="8" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.5"/>
+  <text x="612" y="138" class="b" text-anchor="middle">3. エミュレータで試す</text>
+  <text x="612" y="156" class="ms" text-anchor="middle">MON → USER01FF</text>
+  <text x="612" y="174" class="s" text-anchor="middle">POKE か「BIN書込み」</text>
+  <text x="612" y="192" class="ms" text-anchor="middle">CLS → CALL &amp;H100</text>
+  <rect x="756" y="100" width="200" height="120" rx="8" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.5"/>
+  <text x="856" y="131" class="b" text-anchor="middle">5. 実機へ入れる</text>
+  <text x="856" y="148" class="s" text-anchor="middle">モニタの S で打つ</text>
+  <text x="856" y="165" class="s" text-anchor="middle">POKE の BASIC</text>
+  <text x="856" y="182" class="s" text-anchor="middle">SIO で HEX を R で受ける</text>
+  <text x="856" y="199" class="s" text-anchor="middle">（SIO は確かめていない）</text>
+  <polyline points="224,160 268,160" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="468,160 512,160" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <polyline points="712,160 756,160" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <text x="734" y="150" class="lbl" text-anchor="middle">動いた</text>
+  <polyline points="368,100 368,78 124,78 124,100" fill="none" stroke="#C0392B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#aC0392B)"/>
+  <text x="246" y="74" class="lbl" text-anchor="middle">エラー</text>
+  <rect x="268" y="284" width="444" height="112" rx="8" fill="#F3F5F8" stroke="#7B8794" stroke-width="1.5"/>
+  <text x="490" y="318" class="b" text-anchor="middle">4. 直す</text>
+  <text x="490" y="336" class="s" text-anchor="middle">MON → BP 番地 → G0100 で止めて、レジスタを見る</text>
+  <text x="490" y="354" class="ms" text-anchor="middle">g850dasm 名前.bin --org 100 -o 名前_dis.asm</text>
+  <text x="490" y="372" class="s" text-anchor="middle">アセンブルし直して fc /b（cmp）で比べる</text>
+  <polyline points="612,220 612,284" fill="none" stroke="#C0392B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#aC0392B)"/>
+  <text x="620" y="256" class="lbl">おかしい</text>
+  <polyline points="268,340 124,340 124,220" fill="none" stroke="#52606D" stroke-width="1.8" marker-end="url(#a52606D)"/>
+  <text x="130" y="330" class="lbl">ソースを直す</text>
+  <rect x="24" y="420" width="14" height="14" rx="3" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.2"/>
+  <text x="44" y="431" class="s">ファイル</text>
+  <rect x="118" y="420" width="14" height="14" rx="3" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="138" y="431" class="s">PC のツール</text>
+  <rect x="233.6" y="420" width="14" height="14" rx="3" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.2"/>
+  <text x="253.6" y="431" class="s">本体（エミュレータ、実機）</text>
+  <rect x="435.6" y="420" width="14" height="14" rx="3" fill="#F3F5F8" stroke="#7B8794" stroke-width="1.2"/>
+  <text x="455.6" y="431" class="s">調べる</text>
+</svg>

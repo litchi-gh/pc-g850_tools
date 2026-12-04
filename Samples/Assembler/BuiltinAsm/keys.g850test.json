@@ -1,0 +1,9 @@
+{
+  "program": "keys.asm",
+  "assembler": "builtin",
+  "tests": [
+    { "name": "キーを待つ", "basic": "CALL &H100", "expect": { "screen": "PRESS 3 KEYS", "state": "running" } },
+    { "name": "A B C と押すと ABC と出て BUF に入る", "basic": "CALL &H100", "keys": ["wait:0.5", "A", "B", "C"], "expect": { "screen": ["PRESS 3 KEYS", "ABC", ">"], "memory": { "BUF": "ABC" }, "state": "ended" } },
+    { "name": "数字のキーも文字で入る", "basic": "CALL &H100", "keys": ["wait:0.5", "1", "2", "3"], "expect": { "screen": "123", "memory": { "BUF": "123" }, "state": "ended" } }
+  ]
+}

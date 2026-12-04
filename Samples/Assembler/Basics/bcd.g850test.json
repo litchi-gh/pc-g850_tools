@@ -1,0 +1,9 @@
+{
+  "program": "bcd.asm",
+  "tests": [
+    { "name": "1234 + 5678 = 6912", "call": "START", "memory": { "NUMA": [52, 18], "NUMB": [120, 86] }, "expect": { "memory": { "SUM": [18, 105], "CARRY": [0] } } },
+    { "name": "9999 + 1 = 1 0000（5 桁目へ繰り上がる）", "call": "START", "memory": { "NUMA": [153, 153], "NUMB": [1, 0] }, "expect": { "memory": { "SUM": [0, 0], "CARRY": [1] } } },
+    { "name": "0049 + 0051 = 0100", "call": "START", "memory": { "NUMA": [73, 0], "NUMB": [81, 0] }, "expect": { "memory": { "SUM": [0, 1], "CARRY": [0] } } },
+    { "name": "BASIC から", "basic": "POKE &H100,&H34,&H12,&H78,&H56\nCALL &H107\nPRINT HEX$ PEEK &H105;HEX$ PEEK &H104", "expect": { "screen": "6912" } }
+  ]
+}
