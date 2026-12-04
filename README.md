@@ -1,8 +1,12 @@
 # pc-g850_tools
 
-SHARP PC-G850 シリーズ（PC-G850・G850S・G850V・G850VS、CPU は Z80）の機械語を PC で作り、読むためのツールです。[pc-e500_tools](../../PockeCom_PC-E500/pc-e500_tools) と同じ作りです。
+SHARP PC-G850 シリーズ（PC-G850・G850S・G850V・G850VS、CPU は Z80）の機械語を PC で作り、読むためのツールです。[pc-e500_tools](https://github.com/litchi-gh/pc-e500_tools) と同じ作りです。シャープ株式会社とは関係のない、個人が作った非公式のツールです。
+
+**初めての方は[クイックスタート](docs/tools/04_QUICKSTART.md)から読んでください。** VS Code でゲームを作ってエミュレータで動かし、実機へ送るまでを、Windows、Linux、macOS ごとに書いています。
 
 ![全体像: ソース、g850asm、BIN と HEX、エミュレータと実機、g850dasm、文書](docs/images/overview.svg)
+
+![VS Code で動かしているところ](docs/images/quickstart/r_run.png)
 
 | ツール | 内容 |
 |---|---|
@@ -33,7 +37,14 @@ C で書くときは、別に入れた z88dk の `zcc +g800` が書き出す `.i
 
 ## 入れ方
 
-ツールを使うだけなら、OS に合う配布物（配布元の「Releases」の `pc-g850-tools-<版>-<種類>`）を展開して PATH に足します。.NET も Git も要りません。手順は [Windows](docs/tools/05_INSTALL_WINDOWS.md)、[Linux](docs/tools/06_INSTALL_LINUX.md)、[macOS](docs/tools/07_INSTALL_MACOS.md) の章にあります。
+| 使うもの | 入れ方 |
+|---|---|
+| VS Code 拡張「PC-G850 開発ツール」 | Visual Studio Marketplace と Open VSX にあります（`litchi-gh.pc-g850-devtools`）。VSIX は [Releases](https://github.com/litchi-gh/pc-g850_tools/releases) にもあります。手順はクイックスタートの 4.2 です。アセンブラと逆アセンブラも入っていて、ターミナルでは `g850 asm`、`g850 dis` で使えます |
+| コマンド `g850` だけ | npm の `pc-g850-tools`（[コマンド g850 と AI](docs/tools/19_COMMAND_LINE_G850.md)） |
+| `G850Transfer`、`G850RomDump`（Windows） | [Releases](https://github.com/litchi-gh/pc-g850_tools/releases) の `G850Transfer-win-x64.zip`、`G850RomDump-win-x64.zip` を展開します。手順は [送り受けのアプリ 29.1](docs/tools/29_TRANSFER_APP.md#291-入れ方と起動) と [G850RomDump の README](RomDump/README.md#入れ方) にあります |
+| `g850asm`、`g850dasm`、`G850Disassembler` だけ | OS に合う配布物（[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) の `pc-g850-tools-<種類>`）を展開して PATH に足します。.NET も Git も要りません。手順は [Windows](docs/tools/05_INSTALL_WINDOWS.md)、[Linux](docs/tools/06_INSTALL_LINUX.md)、[macOS](docs/tools/07_INSTALL_MACOS.md) の章にあります |
+
+ROM はどれにも入っていません。エミュレータで動かすときは、自分の本体から吸い出したものを使います。
 
 ## ソースから作る
 
@@ -60,6 +71,16 @@ VSIX は `npm run package`、コマンド `g850` だけの npm のパッケー�
 
 ## エミュレータで動かす
 
-[PC-G850 エミュレータ](../Emulator) のデバッグ画面（Ctrl+D）で、`g850asm` が作った BIN をメモリに読み込めます。VS Code 拡張は、エミュレータのコア（`g850core.dll`）と ROM を使って、ソースから直接動かします。
+PC-G850 エミュレータ（別に配っているもの）のデバッグ画面（Ctrl+D）で、`g850asm` が作った BIN をメモリに読み込めます。VS Code 拡張は、エミュレータのコア（`g850core.dll`）と ROM を使って、ソースから直接動かします。
 
-ライセンスは [MIT](LICENSE) です。エミュレータのコア `g850core.dll` は GPL-2.0-or-later の別のプログラムで、拡張には入っていません。`g850dbg` が実行するときに利用者のものを読み込みます。
+## ライセンス
+
+[MIT License](LICENSE) です（`VSCodeExtensions/pc-g850-devtools` も同じ MIT で、著作権表示は同じフォルダの [LICENSE](VSCodeExtensions/pc-g850-devtools/LICENSE) のとおりです）。
+
+次のものはこのライセンスの対象ではありません。
+
+- ROM と操作説明書: ROM の中身とシャープの資料の権利は、それぞれの権利者のものです。このリポジトリに ROM のイメージは入れていません。吸い出した ROM は公開や配布をしないでください。
+- 参考資料の内容: [解析](docs/analysis/README.md)は、ユーザーガイド、解析資料、実験などを根拠にしています（出典は各文書にあります）。元の資料の権利はそれぞれの権利者のものです。
+- 製品名: SHARP、PC-G850 などの名前は、それぞれの権利者の商標または製品名です。
+- エミュレータのコア: `g850core.dll` は GPL-2.0-or-later の別のプログラムで、拡張には入っていません。`g850dbg` が実行するときに利用者のものを読み込みます。
+- 配布物の実行ファイル: .NET のランタイムを中に持ち、.NET のライセンス（MIT）とその第三者通知に従います（配布物の `third_party/dotnet/`）。

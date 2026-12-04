@@ -17,7 +17,7 @@ macOS ではプログラムと絵を VS Code で作り、動かすのはエミ�
 |---|---|
 | Mac | Apple シリコンか Intel |
 | [VS Code](https://code.visualstudio.com/) | エディタ |
-| 拡張機能「PC-G850 開発ツール」 | 配布元の「Releases」にある `pc-g850-devtools-<版>.vsix` |
+| 拡張機能「PC-G850 開発ツール」 | VS Code の Marketplace から入れる（発行者 `litchi-gh`） |
 | PC-G850 エミュレータ | macOS 版。端末のコマンド `pokecom-g850` が付いている |
 | 自分の ROM | 自分の本体から吸い出したもの。ツールにもエミュレータにも入っていない |
 
@@ -27,14 +27,17 @@ macOS ではプログラムと絵を VS Code で作り、動かすのはエミ�
 
 1. [VS Code](https://code.visualstudio.com/) のページから macOS 版を取り、「アプリケーション」フォルダへ移します。
 2. VS Code を開き、`Cmd+Shift+P` で「シェル コマンド: PATH 内に 'code' コマンドをインストールします」を実行します。「ターミナル」で `code` と打てるようになります。
-3. 配布元の「Releases」から `pc-g850-devtools-<版>.vsix` を取り、「ターミナル」（「アプリケーション」→「ユーティリティ」）で次を打ちます。拡張機能は VS Code の Marketplace にはありません。
+3. 「ターミナル」（「アプリケーション」→「ユーティリティ」）で次を打ちます。
 
    ```sh
-   cd ~/Downloads
-   code --install-extension pc-g850-devtools-<版>.vsix
+   code --install-extension litchi-gh.pc-g850-devtools
    ```
 
-   `code --install-extension` は、ファイルから VS Code に拡張機能を入れるコマンドです。`<版>` は取ったファイルの版（例 `0.1.0`）に替えます。
+   `code --install-extension 名前` は、Marketplace からその名前の拡張機能を取って VS Code に入れるコマンドです。`successfully installed` と出れば入りました。
+
+拡張機能は Visual Studio Marketplace から入ります。VS Code の画面で入れるときは、拡張機能の画面（`Cmd+Shift+X`）の検索欄に「PC-G850」と打ち、「PC-G850 開発ツール」（発行者 `litchi-gh`）の「インストール」を押します。
+
+インターネットにつながらない PC や、前の版を使うときは、[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) から `pc-g850-devtools-<版>.vsix` を取り、`code --install-extension pc-g850-devtools-<版>.vsix` と打つか、拡張機能の画面の「…」→「VSIX からのインストール…」でそのファイルを選びます。`<版>` は `0.1.0` のような版の番号です。Cursor、VSCodium など、VS Code から作られたエディタの多くは Open VSX から拡張機能を取ります。拡張機能の画面で「PC-G850」を探して入れます。
 
 VS Code の表示言語が英語のときは、拡張機能の画面（`Cmd+Shift+X`）で `Japanese` を探し、「Japanese Language Pack」を入れます。
 
@@ -120,7 +123,7 @@ VS Code を使わずに、ターミナルのコマンドだけでも作れます
 | 症状 | 見るところ |
 |---|---|
 | `code` が見つからない | 4.2 の 2 の「シェル コマンド」を実行したか。ターミナルを開き直したか |
-| 「新しいプログラムを作成」が出ない | 拡張機能が入っているか（`code --list-extensions` に `.pc-g850-devtools` で終わる名前があるか）。フォルダを開いているか |
+| 「新しいプログラムを作成」が出ない | 拡張機能が入っているか（`code --list-extensions` に `litchi-gh.pc-g850-devtools` があるか）。フォルダを開いているか |
 | `F5` を押しても動かない | `F5` は Windows 専用。「BIN を作成」と `pokecom-g850` を使う |
 | `pokecom-g850` が見つからない、開けない | エミュレータのマニュアルの 1 章（macOS）を見る |
 | メッセージが英語 | コマンドの後ろに `--lang ja` を付ける |

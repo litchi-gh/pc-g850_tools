@@ -68,6 +68,7 @@ g850: PC-G850 シリーズのプログラムを、書く、確かめる、動か
 | ほかのターミナル | 拡張の `bin` を PATH に足すか、パスを付けて打つ（`…\pc-g850-devtools\bin\g850.cmd`） |
 | Windows | `bin\g850.cmd`。PATH に `node.exe` がなければ、VS Code の `Code.exe` を Node.js の代わりに使う |
 | Linux、macOS、Git Bash | `bin/g850`（`node` が要る） |
+| VS Code を使わない | npm のパッケージ `pc-g850-tools` を `npm install -g pc-g850-tools` で入れる（Node.js 18 以降。新しくするときも同じ）。下の「npm のパッケージ」 |
 
 ソースから入れたときは、先にコンパイル（`out/`）と `npm run build:server`（`out/server/g850dbg.exe`）が要ります（[17.1](17_VSCODE_EXTENSION.md#171-ソースから入れる)）。
 
@@ -359,11 +360,11 @@ AI 用のスキルの**入口**を、ホームフォルダの `.claude/skills/pc
 | 別のスキル（入口でない `SKILL.md`）がある | 残して「残しました」と出す。`--force` で置き換え、古い `references/` と `scripts/` を消す |
 | フォルダを書いた | 終了コード 2（フォルダに置くのは `g850 skill`） |
 
-`--home フォルダ` でホームの代わりのフォルダを選べます（テストで使う）。npm の `npx` で使う形は、パッケージを公開してから使えるもので、まだ公開していません。
+`--home フォルダ` でホームの代わりのフォルダを選べます（テストで使う）。`g850` を入れていない PC では、`npx -y pc-g850-tools@latest setup` で npm のパッケージを取って同じことをします。
 
 ### npm のパッケージ
 
-拡張のフォルダで `npm run package:npm` を打つと、コマンド `g850` とスキル、INCLUDE ファイル、`g850dbg` だけを集めた npm のパッケージ `npm-dist/pc-g850-tools-0.1.0.tgz` ができます（[17.1](17_VSCODE_EXTENSION.md#171-ソースから入れる)）。`npm install -g` で入れると、VS Code なしで `g850` が使えます。作った tgz を空のフォルダに入れ、`g850 --version`、`g850 guide`、`g850 asm` が動くことを確かめました（2026-12-02、実験）。エミュレータを使う命令には、別にエミュレータのコアと ROM、.NET 10 のランタイムが要ります。
+npm の `pc-g850-tools` は、コマンド `g850` とスキル、INCLUDE ファイル、`g850dbg` だけを集めたパッケージです。`npm install -g pc-g850-tools` で入れると、VS Code なしで `g850` が使えます。版の番号は拡張と同じです。拡張のフォルダで `npm run package:npm` を打つと、同じものが `npm-dist/pc-g850-tools-0.1.0.tgz` にできます（[17.1](17_VSCODE_EXTENSION.md#171-ソースから入れる)）。作った tgz を空のフォルダに入れ、`g850 --version`、`g850 guide`、`g850 asm` が動くことを確かめました（2026-12-02、実験）。エミュレータを使う命令には、別にエミュレータのコアと ROM、.NET 10 のランタイムが要ります。
 
 ## 19.5 終了コードと JSON
 

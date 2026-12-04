@@ -99,4 +99,4 @@ L0103:
 | `tests/` | 自動テスト（全ページの全命令と乱数データの往復、Intel HEX、ROM の頁） |
 | `build.cmd`、`build.sh` | ビルド（`-TestOnly` / `--test-only` でテストだけ） |
 
-ビルドには .NET 10 SDK が要ります。`build.cmd` と `build.sh` は、逆アセンブラとアセンブラの自動テストを動かし、通れば実行ファイルを `app/` に作ります。Windows x64 用の実行ファイルは 1 つ 70〜120 MB あるため、リポジトリに入れていません。使うだけの人は、作ってあるもの（配布元の「Releases」の `pc-g850-tools-<版>-<種類>`。アセンブラといっしょに入っている）を展開して使います（[docs/tools/05](../docs/tools/05_INSTALL_WINDOWS.md)〜07 のインストールの章）。
+ビルドには .NET 10 SDK が要ります。`build.cmd` と `build.sh` は、逆アセンブラとアセンブラの自動テストを動かし、通れば実行ファイルを `app/` に作ります。Windows x64 用の実行ファイルは 1 つ 70〜120 MB あるため、リポジトリに入れていません。使うだけの人は、作ってあるもの（[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) の `pc-g850-tools-<種類>`。アセンブラといっしょに入っている）を展開して使います（[docs/tools/05](../docs/tools/05_INSTALL_WINDOWS.md)〜07 のインストールの章）。

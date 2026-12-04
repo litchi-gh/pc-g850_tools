@@ -1,7 +1,7 @@
 {
   "untrusted": "In an untrusted folder, the places of the assembler, zcc and the emulator in its settings are not used.",
   "displayName": "PC-G850 Development Tools",
-  "description": "PC-G850 series BASIC and Z80 assembly (g850asm) syntax checking, completion and help.",
+  "description": "PC-G850 series BASIC and Z80 assembly (g850asm) syntax checking, and running, debugging and testing in the PC-G850 emulator (also C).",
   "command.openAsBasic": "Open as PC-G850 BASIC",
   "command.openAsAsm": "Open as PC-G850 Assembly",
   "command.assemble": "Assemble",

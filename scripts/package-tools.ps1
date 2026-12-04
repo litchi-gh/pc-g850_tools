@@ -1,14 +1,17 @@
 ﻿# Packages g850asm and g850dasm (and, on Windows, G850Disassembler) so that they run without the repository, Git
 # or .NET: one archive per system in dist/. Each program is a self-contained single file.
-#   powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 [-Version 0.1.0] [-Runtimes win-x64,linux-x64] [-SkipTests]
+#   powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 [-Version 0.1.0] [-Runtimes win-x64,linux-x64] [-SkipTests] [-SkipApps]
+# With win-x64 it also makes G850Transfer-win-x64.zip and G850RomDump-win-x64.zip (the Windows apps; -SkipApps leaves them out).
 # Windows gets a .zip; Linux and macOS get a .tar.gz, written here with the programs' mode 755 (a zip made on
 # Windows loses the mode, and the programs would not run). Needs the .NET 10 SDK. Works in Windows PowerShell 5.1.
 # リポジトリも Git も .NET もなしに動く g850asm と g850dasm（Windows では G850Disassembler も）を、OS ごとの 1 つのファイルにまとめて dist/ に置く。
-# Windows は .zip、Linux と macOS は実行の権限（755）を付けた .tar.gz。docs/tools/05〜07 の「ダウンロードして使う」。
+# Windows は .zip、Linux と macOS は実行の権限（755）を付けた .tar.gz。名前に版を入れない。SHA256.txt も書く。docs/tools/05〜07 の「ダウンロードして使う」。
+# win-x64 のときは、Windows のアプリ G850Transfer と G850RomDump の zip も作る（docs/tools/29、RomDump/README.md）。
 param(
     [string]$Version = '0.1.0',
     [string[]]$Runtimes = @('win-x64', 'linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64'),
-    [switch]$SkipTests
+    [switch]$SkipTests,
+    [switch]$SkipApps
 )
 $ErrorActionPreference = 'Stop'
 # With -File, "-Runtimes a,b" arrives as one string: split it.
@@ -87,11 +90,76 @@ function Get-Readme([string]$Rid) {
     }
     $lines += @(
         '■ もっと詳しく',
-        '  配布元のリポジトリの docs/tools（使い方、インストール、レシピ）',
+        '  https://github.com/litchi-gh/pc-g850_tools の docs/tools（使い方、インストール、レシピ）',
         '  VS Code で書くなら、拡張「PC-G850 開発ツール」にも同じアセンブラが入っています。'
     )
     $nl = if ($win) { "`r`n" } else { "`n" }
     return ($lines -join $nl) + $nl
+}
+
+# The README in the zip of a Windows app (G850Transfer, G850RomDump), with the state of the checks on real machines.
+function Get-AppReadme([string]$App) {
+    $repo = 'https://github.com/litchi-gh/pc-g850_tools'
+    if ($App -eq 'G850Transfer') {
+        $lines = @(
+            "G850Transfer（pc-g850_tools $Version、win-x64）",
+            '',
+            'PC と SHARP のポケコン（PC-G850 シリーズ、PC-E200 / E220、PC-G815 シリーズ）の間で、BASIC と機械語を',
+            '11 ピンの SIO で送り受けする Windows のアプリです。USB シリアルのケーブルでつないで使います。',
+            '',
+            '■ 実機で確かめたこと',
+            '  PC-G850VS の実機で転送が動きました（利用者の確認）。ほかの機種は実機で試していません。',
+            '',
+            '■ 使い方',
+            '  G850Transfer.exe をダブルクリックして開きます。機種、COM ポートを選んで［接続］し、',
+            '  「すること」を選んで、黄色い欄と左の手順のとおりに本体と PC を操作します。',
+            "  はじめての人向けのガイド（画面の写真つき）: $repo/blob/main/Transfer/docs/GUIDE.md",
+            "  くわしい使い方: $repo/blob/main/docs/tools/29_TRANSFER_APP.md"
+        )
+    } else {
+        $lines = @(
+            "G850RomDump（pc-g850_tools $Version、win-x64）",
+            '',
+            'PC-G850 系・PC-E200 系・PC-G800 系のポケコンの内蔵 ROM を 11 ピンの SIO で PC に取り出し、',
+            'PC-G850 エミュレータで使える ROM ファイルにする Windows のアプリです。',
+            '',
+            '■ 実機で確かめたこと',
+            '  11 ピンでの送受信は、実機で試していません。確かめたことは次の README にあります。',
+            "  $repo/blob/main/RomDump/README.md",
+            '',
+            '■ 使い方',
+            '  G850RomDump.exe をダブルクリックして開きます。本体で打つのは MON、USER0400、R、G100 の 4 つです。',
+            "  手順書（画面の写真つき）: $repo/blob/main/RomDump/docs/GUIDE.md",
+            '  吸い出した ROM は、公開や配布をしないでください。'
+        )
+    }
+    $lines += @(
+        '',
+        '■ 入っているもの',
+        "  $App.exe             アプリ（.NET を中に持った 1 つのファイル。.NET を入れなくても動きます）",
+        '  LICENSE               このアプリのライセンス（MIT）',
+        '  third_party/dotnet/   中に含む .NET のライセンス',
+        '',
+        '■ 初めて動かすとき',
+        '  インターネットから取ったファイルなので、「Windows によって PC が保護されました」と出ることがあります。',
+        '  「詳細情報」→「実行」で動かせます。先に、展開する前の zip を右クリック →「プロパティ」→「許可する」に',
+        '  チェックを入れてから展開すると出ません。'
+    )
+    return ($lines -join "`r`n") + "`r`n"
+}
+
+# A zip whose entries are '<top>/<path>', written entry by entry with '/' (CreateFromDirectory in Windows
+# PowerShell 5.1 writes '\' into the names, and the folders would not come apart elsewhere).
+function Write-Zip([string]$Out, [string]$Stage, [string]$Top) {
+    if (Test-Path -LiteralPath $Out) { Remove-Item -LiteralPath $Out -Force }
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::Open($Out, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        Get-ChildItem -LiteralPath $Stage -Recurse -File | ForEach-Object {
+            $rel = "$Top/" + $_.FullName.Substring($Stage.Length + 1).Replace('\', '/')
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal)
+        }
+    } finally { $zip.Dispose() }
 }
 
 # tar (ustar) with gzip, so that the modes are kept. Entries: @{ Name = 'dir/file'; Path = 'C:\...'; Mode = 493 }
@@ -144,7 +212,8 @@ try {
     New-Item -ItemType Directory -Force $dist | Out-Null
     foreach ($rid in $Runtimes) {
         $win = $rid -like 'win-*'
-        $name = "pc-g850-tools-$Version-$rid"
+        # No version in the name, so that releases/latest/download/<name> always gives the newest (as in pc-e500_tools).
+        $name = "pc-g850-tools-$rid"
         $stage = Join-Path $work $name
         if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
         New-Item -ItemType Directory -Force $stage | Out-Null
@@ -164,16 +233,7 @@ try {
 
         if ($win) {
             $out = Join-Path $dist "$name.zip"
-            if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Force }
-            # Entry by entry with '/': CreateFromDirectory in Windows PowerShell 5.1 writes '\' into the names.
-            Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-            $zip = [System.IO.Compression.ZipFile]::Open($out, [System.IO.Compression.ZipArchiveMode]::Create)
-            try {
-                Get-ChildItem -LiteralPath $stage -Recurse -File | ForEach-Object {
-                    $rel = "$top/" + $_.FullName.Substring($stage.Length + 1).Replace('\', '/')
-                    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal)
-                }
-            } finally { $zip.Dispose() }
+            Write-Zip $out $stage $top
         } else {
             $out = Join-Path $dist "$name.tar.gz"
             $entries = Get-ChildItem -LiteralPath $stage -Recurse -File | ForEach-Object {
@@ -185,5 +245,32 @@ try {
         }
         '{0}  {1:N1} MB' -f $out, ((Get-Item -LiteralPath $out).Length / 1MB)
     }
+    # The Windows apps: one zip each, with the folder of the app's name inside.
+    if (($Runtimes -contains 'win-x64') -and -not $SkipApps) {
+        $apps = @(
+            @{ Name = 'G850Transfer'; Project = 'Transfer/src/G850Transfer.Gui'; Tests = 'Transfer/tests/G850Transfer.Tests' },
+            @{ Name = 'G850RomDump'; Project = 'RomDump/src/G850RomDump.Gui'; Tests = 'RomDump/tests/G850RomDump.Tests' }
+        )
+        foreach ($app in $apps) {
+            if (-not $SkipTests) { Invoke-Dotnet @('run', '--project', $app.Tests, '-c', 'Release') }
+            $stage = Join-Path $work "$($app.Name)-win-x64"
+            if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+            New-Item -ItemType Directory -Force $stage, (Join-Path $stage 'third_party/dotnet') | Out-Null
+            Invoke-Dotnet @('publish', $app.Project, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:DebugType=None', '-o', $stage)
+            Get-ChildItem -LiteralPath $stage -File | Where-Object { $_.Name -ne "$($app.Name).exe" } | Remove-Item -Force
+            Copy-Item 'LICENSE' $stage
+            Copy-Item 'third_party/dotnet/DOTNET-LICENSE.txt', 'third_party/dotnet/DOTNET-THIRD-PARTY-NOTICES.txt', 'third_party/dotnet/WINDOWSDESKTOP-LICENSE.txt' (Join-Path $stage 'third_party/dotnet')
+            [System.IO.File]::WriteAllText((Join-Path $stage 'README.txt'), (Get-AppReadme $app.Name), $utf8)
+            $out = Join-Path $dist "$($app.Name)-win-x64.zip"
+            Write-Zip $out $stage $app.Name
+            '{0}  {1:N1} MB' -f $out, ((Get-Item -LiteralPath $out).Length / 1MB)
+        }
+    }
     Remove-Item -LiteralPath $work -Recurse -Force
+    # SHA256.txt for every archive in dist/ (the sha256sum format), to attach to the release.
+    $sums = Get-ChildItem -LiteralPath $dist -File | Where-Object { $_.Name -like 'pc-g850-tools-*' -or $_.Name -like 'G850*-win-x64.zip' } | Sort-Object Name | ForEach-Object {
+        '{0}  {1}' -f (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant(), $_.Name
+    }
+    [System.IO.File]::WriteAllText((Join-Path $dist 'SHA256.txt'), (($sums -join "`n") + "`n"), $utf8)
+    Join-Path $dist 'SHA256.txt'
 } finally { Pop-Location }

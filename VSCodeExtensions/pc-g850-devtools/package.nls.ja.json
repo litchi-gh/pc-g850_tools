@@ -1,7 +1,7 @@
 {
   "untrusted": "信頼していないフォルダでは、そのフォルダの設定にあるアセンブラ、zcc、エミュレータの場所を使いません。",
   "displayName": "PC-G850 開発ツール",
-  "description": "PC-G850 シリーズの BASIC と Z80 アセンブリ（g850asm）の文法チェック、補完、説明。",
+  "description": "PC-G850 シリーズの BASIC と Z80 アセンブリ（g850asm）の文法チェック、PC-G850 エミュレータでの実行・デバッグ・テスト（C も）。",
   "command.openAsBasic": "PC-G850 BASIC として開く",
   "command.openAsAsm": "PC-G850 アセンブリとして開く",
   "command.assemble": "アセンブル",

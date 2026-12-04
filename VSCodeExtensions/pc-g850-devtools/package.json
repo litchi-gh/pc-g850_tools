@@ -23,7 +23,9 @@
   },
   "categories": [
     "Programming Languages",
-    "Linters"
+    "Linters",
+    "Debuggers",
+    "Testing"
   ],
   "activationEvents": [
     "workspaceContains:**/*.g850test.json",

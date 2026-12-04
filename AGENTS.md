@@ -24,7 +24,7 @@ SHARP PC-G850 シリーズ（CPU は Z80）のプログラムを PC で作るツ
 - 拡張の中のアセンブラ・逆アセンブラ（`src/asm/`）は C# のものの移植。C# 側を直したら拡張の側も直し、テスト「parity with g850asm」を通す。
 - 拡張は [pc-e500_tools](../../PockeCom_PC-E500/pc-e500_tools) の `pc-e500-devtools` を写して作り直したもの。ファイルの 1 行目の「Copied from …」を消さない。
 - 拡張とツールは MIT。エミュレータのコアと ROM は拡張にも VSIX にも入れない。VSIX と npm の tgz（`npm-dist/`）はリポジトリに入れない。
-- 配る zip と tar.gz（`g850asm`、`g850dasm`、Windows は `G850Disassembler` も。.NET を中に持つ 1 つのファイル）は `scripts/package-tools.ps1` が `dist/` に作る。`dist/` はリポジトリに入れない。中に入れる .NET のライセンスは `third_party/dotnet/`。使い方は `docs/tools/05`〜`07` の「ダウンロードして使う」。
+- 配る zip と tar.gz（`g850asm`、`g850dasm`、Windows は `G850Disassembler` も。.NET を中に持つ 1 つのファイル）と、Windows のアプリの zip（`G850Transfer-win-x64.zip`、`G850RomDump-win-x64.zip`）は `scripts/package-tools.ps1` が `dist/` に作る。名前に版を入れない（`releases/latest/download/` で取るため）。`dist/` はリポジトリに入れない。中に入れる .NET のライセンスは `third_party/dotnet/`。使い方は `docs/tools/05`〜`07` の「ダウンロードして使う」。
 - G850RomDump と G850Transfer のアイコン（各 `src/*.Gui/app.ico`。exe とウィンドウの両方に使う）は `scripts/app-icons.js` が作る（`node scripts/app-icons.js`）。絵を変えるときはこのスクリプトを直して作り直す。
 - INCLUDE ファイルを足したり変えたりしたら、`docs/design/10` と `docs/tools/26` と、拡張のテスト「include files」「e200.inc and g815.inc」「examples and samples」を見る。
 - sdasz80 の書式は C# の `g850asm` に入れていない（sdasz80 そのものを使う）。拡張の `src/asm/sdasSyntax.ts` を直したら、テスト「sdas: parity with sdasz80 and sdldz80」（SDCC があるとき）を通す。SDCC と、その出力（`.rel`、`.lst`、`.rst`、`.ihx` など）はリポジトリに入れない。
