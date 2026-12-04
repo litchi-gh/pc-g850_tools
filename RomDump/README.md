@@ -38,7 +38,29 @@ PC-G850・G850S（V でないもの）、PC-E200、PC-G800 系の ROM では試�
 ## 用意するもの
 
 - ポケコンと、11 ピンを PC につなぐ USB シリアルのケーブル（[11 ピンの端子](../docs/manual/14_11PIN.md)）
-- Windows 10 / 11 の PC と `app\G850RomDump.exe`（[ビルド](#ビルド)で作ります）
+- Windows 10 / 11 の PC と `G850RomDump.exe`（下の「入れ方」。[ビルド](#ビルド)で作ることもできます）
+
+## 入れ方
+
+PowerShell に 1 行ずつ打ちます。.NET などは要りません。
+
+```powershell
+New-Item -ItemType Directory -Force C:\PockeCom
+cd C:\PockeCom
+curl.exe -LO https://github.com/litchi-gh/pc-g850_tools/releases/latest/download/G850RomDump-win-x64.zip
+Expand-Archive G850RomDump-win-x64.zip -DestinationPath . -Force
+.\G850RomDump\G850RomDump.exe
+```
+
+| コマンド | 何をするか |
+|---|---|
+| `New-Item -ItemType Directory -Force C:\PockeCom` | 置き場所のフォルダを作る（既にあればそのまま） |
+| `cd C:\PockeCom` | そのフォルダへ移る |
+| `curl.exe -LO アドレス` | 最新のリリースの zip を、今のフォルダに取る |
+| `Expand-Archive … -DestinationPath . -Force` | zip を展開する。`C:\PockeCom\G850RomDump` ができる。`-Force` は、前の版があれば上書きする |
+| `.\G850RomDump\G850RomDump.exe` | アプリを開く。次からは、エクスプローラーで `G850RomDump.exe` をダブルクリックして開ける |
+
+ブラウザで取るときは、[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) の最新のリリースから `G850RomDump-win-x64.zip` を取り、右クリック →「プロパティ」→「許可する」にチェックを入れてから展開します。入れないと、開くときに「Windows によって PC が保護されました」と出ます（「詳細情報」→「実行」で開けます）。新しくするときも同じ手順です。
 
 ## 使い方（おまかせ）
 

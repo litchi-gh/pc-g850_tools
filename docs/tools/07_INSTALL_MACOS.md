@@ -41,23 +41,25 @@ Windows の人は [5 章](05_INSTALL_WINDOWS.md)、Linux の人は [6 章](06_IN
 | `G850Disassembler`（画面版の逆アセンブラ） | ない。Windows Forms で作っているので Windows だけ |
 | PC-G850 エミュレータ | Mac ではまだ確かめていない（[7.5](#75-エミュレータ)） |
 
-コマンドはターミナル（「アプリケーション」→「ユーティリティ」→「ターミナル」）に打ちます。枠の中の `<版>` は `0.1.0` のような版の番号に、`<種類>` は下の表の `osx-arm64` か `osx-x64` に読み替えます。
+コマンドはターミナル（「アプリケーション」→「ユーティリティ」→「ターミナル」）に打ちます。枠の中の `<種類>` は下の表の `osx-arm64` か `osx-x64` に読み替えます。
 
 ## 7.2 取って展開する
 
-配布元の「Releases」のページから、自分の Mac に合うものを取ります。
+自分の Mac に合う種類を選びます。
 
-| Mac | 取るもの |
+| Mac | 種類 |
 |---|---|
-| Apple シリコン（`uname -m` が `arm64`） | `pc-g850-tools-<版>-osx-arm64.tar.gz` |
-| Intel（`uname -m` が `x86_64`） | `pc-g850-tools-<版>-osx-x64.tar.gz` |
+| Apple シリコン（`uname -m` が `arm64`） | `osx-arm64` |
+| Intel（`uname -m` が `x86_64`） | `osx-x64` |
 
-「ダウンロード」のフォルダに入ったとして、次を打ちます。
+次を打ちます。
 
 ```sh
 mkdir -p ~/pockecom
-tar -xzf ~/Downloads/pc-g850-tools-<版>-<種類>.tar.gz -C ~/pockecom
-cd ~/pockecom/pc-g850-tools
+cd ~/pockecom
+curl -LO https://github.com/litchi-gh/pc-g850_tools/releases/latest/download/pc-g850-tools-<種類>.tar.gz
+tar -xzf pc-g850-tools-<種類>.tar.gz
+cd pc-g850-tools
 xattr -dr com.apple.quarantine .
 codesign --force --sign - g850asm g850dasm
 ```
@@ -65,10 +67,14 @@ codesign --force --sign - g850asm g850dasm
 | コマンド | 何をするか |
 |---|---|
 | `mkdir -p ~/pockecom` | 置き場所のフォルダを作る。`-p` は、既にあってもエラーにしない |
-| `tar -xzf ファイル -C ~/pockecom` | tar.gz を `~/pockecom` に展開する。`~/pockecom/pc-g850-tools` ができる |
-| `cd ~/pockecom/pc-g850-tools` | できたフォルダに入る |
+| `cd ~/pockecom` | そのフォルダへ移る |
+| `curl -LO アドレス` | 最新のリリースの tar.gz を、今のフォルダに取る |
+| `tar -xzf ファイル` | tar.gz を今のフォルダに展開する。`~/pockecom/pc-g850-tools` ができる |
+| `cd pc-g850-tools` | できたフォルダに入る |
 | `xattr -dr com.apple.quarantine .` | インターネットから取った印を、フォルダの中のファイル全部から消す。消さないと、開発元を確かめられないと言って止められる |
 | `codesign --force --sign - g850asm g850dasm` | この Mac の中だけで通る署名を付ける。Apple シリコンの Mac は、署名のないプログラムを動かさない |
+
+ブラウザで取るときは、[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) の最新のリリースから `pc-g850-tools-<種類>.tar.gz` を取り、`~/pockecom` に移してから `tar` の行から打ちます。
 
 中には `g850asm`、`g850dasm`、`include/`（INCLUDE ファイル 18 個。[INCLUDE ファイル](26_INCLUDE_FILES.md)）、`examples/sum.asm`、`README.txt`、ライセンス（`LICENSE`、`third_party/dotnet/`）が入ります。
 
@@ -108,12 +114,14 @@ PC-G850 エミュレータの macOS 版は、配布物を作るスクリプト�
 
 ## 7.6 新しくする、消す
 
-新しくするときは、新しい tar.gz を取り、古いフォルダを消してから、7.2 と同じように展開して 2 行を打ちます。PATH は同じフォルダなので、そのままで新しいものが動きます。
+新しくするときは、古いフォルダを消してから、7.2 と同じように取って展開し、2 行を打ちます（`curl -LO` は前に取った tar.gz に上書きします）。PATH は同じフォルダなので、そのままで新しいものが動きます。
 
 ```sh
-rm -rf ~/pockecom/pc-g850-tools
-tar -xzf ~/Downloads/pc-g850-tools-<版>-<種類>.tar.gz -C ~/pockecom
-cd ~/pockecom/pc-g850-tools
+cd ~/pockecom
+rm -rf pc-g850-tools
+curl -LO https://github.com/litchi-gh/pc-g850_tools/releases/latest/download/pc-g850-tools-<種類>.tar.gz
+tar -xzf pc-g850-tools-<種類>.tar.gz
+cd pc-g850-tools
 xattr -dr com.apple.quarantine .
 codesign --force --sign - g850asm g850dasm
 ```

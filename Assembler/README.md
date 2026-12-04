@@ -152,4 +152,4 @@ COUNT   EQU     10
 | `examples/` | `sum.asm` と生成結果 |
 | `build.cmd`、`build.sh` | ビルド（`-TestOnly` / `--test-only` でテストだけ） |
 
-ビルドには .NET 10 SDK が要ります。`build.cmd` と `build.sh` は、自動テストを動かし、通れば、.NET を中に持った 1 つの実行ファイルを `app/` に作ります。Windows x64 用の `g850asm.exe` は約 70 MB あるため、リポジトリに入れていません。使うだけの人は、作ってあるもの（配布元の「Releases」の `pc-g850-tools-<版>-<種類>`）を展開して使います（[docs/tools/05](../docs/tools/05_INSTALL_WINDOWS.md)〜07 のインストールの章）。配布物は `scripts/package-tools.ps1` が作ります。
+ビルドには .NET 10 SDK が要ります。`build.cmd` と `build.sh` は、自動テストを動かし、通れば、.NET を中に持った 1 つの実行ファイルを `app/` に作ります。Windows x64 用の `g850asm.exe` は約 70 MB あるため、リポジトリに入れていません。使うだけの人は、作ってあるもの（[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) の `pc-g850-tools-<種類>`）を展開して使います（[docs/tools/05](../docs/tools/05_INSTALL_WINDOWS.md)〜07 のインストールの章）。配布物は `scripts/package-tools.ps1` が作ります。

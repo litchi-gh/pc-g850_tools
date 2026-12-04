@@ -30,7 +30,7 @@
 
 ## 17.1 ソースから入れる
 
-使うだけなら、配布元の「Releases」の VSIX を入れます。手順はクイックスタートの [Windows](04_QUICKSTART_WINDOWS.md#42-vs-code-と拡張機能を入れる)、[Linux](04_QUICKSTART_LINUX.md#42-vs-code-と拡張機能を入れる)、[macOS](04_QUICKSTART_MACOS.md#42-vs-code-と拡張機能を入れる) にあります。この節は、ソースから作って入れる手順です。
+使うだけなら、VS Code の Marketplace から入れます（VSIX と Open VSX のことも同じ所に書いてあります）。手順はクイックスタートの [Windows](04_QUICKSTART_WINDOWS.md#42-vs-code-と拡張機能を入れる)、[Linux](04_QUICKSTART_LINUX.md#42-vs-code-と拡張機能を入れる)、[macOS](04_QUICKSTART_MACOS.md#42-vs-code-と拡張機能を入れる) にあります。この節は、ソースから作って入れる手順です。
 
 拡張はリポジトリの `VSCodeExtensions/pc-g850-devtools` にあります。ソースから作るので、リポジトリを手元に取ったうえで、次を入れます。ソースの取り方と .NET 10 SDK の入れ方は [設計 5.1](../design/05_BUILD_TEST_RELEASE.md#51-必要なもの) にあります。
 
@@ -77,7 +77,7 @@ code --install-extension pc-g850-devtools-0.1.0.vsix
 
 `npm run package` は、コンパイル、`g850dbg` のビルド、AI 用のスキルの写し（`skills/pc-g850` の全部。`references` と `scripts` も）、`vsce package` を順に行います（`package.json`）。VS Code の画面からは、拡張機能のビューの「…」→「VSIX からのインストール…」で同じことができます。
 
-`npx @vscode/vsce package` で VSIX ができ、124 個のファイル（約 530 KB）が入ることを確かめました（2026-12-02、実験）。入るのは、コンパイルした拡張、`g850dbg`（`.pdb` を除く）、INCLUDE ファイル、スキル、アイコン、`examples` などで、ROM とエミュレータのコアは入りません。できた VSIX を VS Code に入れる手順は試していません。
+`npm run package` で 0.1.0 の VSIX ができ、152 個のファイル（約 720 KB）が入りました。入るのは、コンパイルした拡張、`g850dbg`（`.pdb` を除く）、INCLUDE ファイル、スキル、アイコン、`examples` などで、ROM とエミュレータのコアは入りません。できた VSIX を新しいプロファイルの VS Code に `code --install-extension` で入れ、「環境を確認」と `F5` が動くことを確かめました（2026-12-05、実験）。
 
 ### コマンド g850 だけを npm のパッケージにする
 
@@ -85,7 +85,7 @@ code --install-extension pc-g850-devtools-0.1.0.vsix
 npm run package:npm
 ```
 
-コンパイル、`g850dbg` のビルド、スキルの写しのあと、`scripts/npm-package.js` が `npm-dist/pc-g850-tools-0.1.0.tgz` を作ります（`node scripts/npm-package.js フォルダ` で置き場所を変えられる）。中身はコマンド `g850`（`out/`。テストと `.map`、`.pdb` を除く）、`inc`、`skills`、`schemas` です。作った tgz を空のフォルダに `npm install` して、`g850 --version`、`g850 guide`、`g850 asm` が動くことを確かめました（実験）。`g850 setup` は、AI 用のスキルの入口をホームの `.claude/skills/pc-g850` と `.agents/skills/pc-g850` に置きます（本文は `g850 guide` が出す）。npm への公開は別の手順で、まだしていません。`npm-dist/` と VSIX はリポジトリに入れません（拡張の `.gitignore`）。
+コンパイル、`g850dbg` のビルド、スキルの写しのあと、`scripts/npm-package.js` が `npm-dist/pc-g850-tools-0.1.0.tgz` を作ります（`node scripts/npm-package.js フォルダ` で置き場所を変えられる）。中身はコマンド `g850`（`out/`。テストと `.map`、`.pdb` を除く）、`inc`、`skills`、`schemas` です。作った tgz を空のフォルダに `npm install` して、`g850 --version`、`g850 guide`、`g850 asm` が動くことを確かめました（実験）。`g850 setup` は、AI 用のスキルの入口をホームの `.claude/skills/pc-g850` と `.agents/skills/pc-g850` に置きます（本文は `g850 guide` が出す）。npm に出したものは `npm install -g pc-g850-tools` で入ります（[19.4](19_COMMAND_LINE_G850.md#npm-のパッケージ)）。`npm-dist/` と VSIX はリポジトリに入れません（拡張の `.gitignore`）。
 
 ## 17.2 エミュレータとつなぐ
 

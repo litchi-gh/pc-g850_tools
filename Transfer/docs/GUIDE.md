@@ -15,7 +15,7 @@ PC で書いた BASIC や機械語を、ケーブル 1 本でポケコン（PC-G
 |---|---|
 | ポケコン | PC-G850・G850S・G850V・G850VS、PC-E200・E220、PC-G815・G813・G802 |
 | ケーブル | ポケコンの 11 ピン端子と PC の USB をつなぐ、ポケコン用の USB シリアルケーブル |
-| PC | Windows 10 / 11。アプリは `Transfer\app\G850Transfer.exe`（ないときは `Transfer\build.cmd` で作ります。[README](../README.md)） |
+| PC | Windows 10 / 11。アプリは `G850Transfer.exe`（入れ方は [送り受けのアプリ 29.1](../../docs/tools/29_TRANSFER_APP.md#291-入れ方と起動)） |
 | 送るもの | PC で書いた BASIC（`.bas`）や機械語（`.asm`、`.ihx`、`.hex`、`.bin`） |
 
 ## 2. つなぐ

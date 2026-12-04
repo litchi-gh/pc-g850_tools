@@ -190,9 +190,10 @@ VSIX の中に、エミュレータのコア、ROM、.NET のランタイム、`
 2. エミュレータと ROM のある Windows で `node --test "out/test/**/*.test.js"` を動かし、飛ばしたテストがないことを確かめる（最後の `ℹ skipped 0`）。
 3. `CHANGELOG.md` と `package.json` の `version` をそろえる。
 4. `npx @vscode/vsce ls` で、ROM や個人のファイルが入っていないことを確かめる。
-5. `npm run package` で VSIX を作り、新しい VS Code に入れて「環境を確認」を通す。
+5. `npm run package` で VSIX を、`npm run package:npm` で npm の tgz を作り、新しい VS Code に入れて「環境を確認」を通す。
+6. VSIX、tgz、`dist/` の配布物（[設計 5.7](05_BUILD_TEST_RELEASE.md#配布物)）の中に、PC のユーザーの名前や作った PC のフォルダのパス（`.pdb` の場所など）が残っていないことを確かめる（中身を展開して文字列を探す）。
 
-手順 1〜4 と、手順 5 の VSIX の作成（`npx @vscode/vsce package -o 一時フォルダ`）は試しました。VSIX を VS Code に入れ直すところは試していません（2026-12-02）。
+手順 1〜4 と、手順 5 の VSIX の作成（`npx @vscode/vsce package -o 一時フォルダ`）は試しました（2026-12-02）。0.1.0 の VSIX（152 個のファイル、約 720 KB）は、設定も拡張もない新しいプロファイル（`code --user-data-dir … --extensions-dir …`）に入れ、「環境を確認」が全部通ること（インストールしたエミュレータと ROM を設定なしで見つける）と、`.bas` が `F5` で動くことを確かめました。npm の tgz は空のフォルダに入れ、`g850 --version`、`g850 guide`、パッケージの `inc` を使う `g850 asm` と `g850 lint` が動きました（2026-12-05、実験）。
 
 ### npm のパッケージ（コマンド g850）
 
@@ -202,7 +203,25 @@ VSIX の中に、エミュレータのコア、ROM、.NET のランタイム、`
 |---|---|
 | `out/`、`out/server/`、`inc/`、`skills/`、`schemas/`、`LICENSE`、`ThirdPartyNotices.txt` | `out/test/`、`*.map`、`*.pdb`、`media/`、`examples/` |
 
-`out/cli/main.js`、`out/server`、`skills/pc-g850/SKILL.md`、`inc` のどれかがなければ、何も作らず終了コード 2 です。作った tgz（93 個のファイル）を空のフォルダに `npm install` して、`g850 --version`、`g850 guide`、パッケージの `inc` を使う `g850 asm` が動くことを確かめました（実験）。`g850 setup` は、スキルの入口（名前と説明と「`npx -y pc-g850-tools@latest guide` を読む」だけの `SKILL.md`）をホームの `.claude/skills/pc-g850` と `.agents/skills/pc-g850` に置きます（`src/cli/skill.ts` の `installStub`）。npm への公開はしていません。
+`out/cli/main.js`、`out/server`、`skills/pc-g850/SKILL.md`、`inc` のどれかがなければ、何も作らず終了コード 2 です。作った tgz（93 個のファイル）を空のフォルダに `npm install` して、`g850 --version`、`g850 guide`、パッケージの `inc` を使う `g850 asm` が動くことを確かめました（実験）。`g850 setup` は、スキルの入口（名前と説明と「`npx -y pc-g850-tools@latest guide` を読む」だけの `SKILL.md`）をホームの `.claude/skills/pc-g850` と `.agents/skills/pc-g850` に置きます（`src/cli/skill.ts` の `installStub`）。npm に出す手順は次の「公開する」にあります。
+
+### 公開する
+
+拡張は Visual Studio Marketplace と Open VSX に同じ VSIX を出し、npm には同じ番号のパッケージを出します。README と設定画面のリンクは GitHub の `main` を指すので、先に `main` に入れます。
+
+| 順番 | 出す先 | 出し方 | 要るもの |
+|---|---|---|---|
+| 1 | GitHub の `main` | ブランチを `main` に入れて push する | − |
+| 2 | GitHub Releases | タグ `v<版>` を付け、VSIX と `dist/` の 7 つ（`pc-g850-tools-*` の 5 つと `G850Transfer-win-x64.zip`、`G850RomDump-win-x64.zip`）と `SHA256.txt` を付けて出す | − |
+| 3 | Visual Studio Marketplace | 発行者の管理ページに VSIX を上げる。コマンドなら `npx @vscode/vsce publish --packagePath pc-g850-devtools-<版>.vsix` | 発行者 `litchi-gh` のアクセストークン（環境変数 `VSCE_PAT`） |
+| 4 | Open VSX | `npx ovsx publish pc-g850-devtools-<版>.vsix` | 名前空間 `litchi-gh` のアクセストークン（環境変数 `OVSX_PAT`） |
+| 5 | npm | `npm publish npm-dist/pc-g850-tools-<版>.tgz` | `npm login` |
+
+- 拡張の ID は `litchi-gh.pc-g850-devtools` です。変えると別の拡張になり、入れている人に更新が届きません。
+- アクセストークンはリポジトリやファイルに書かず、そのときだけ環境変数で渡します。
+- ツールの章（[5](../tools/05_INSTALL_WINDOWS.md)〜[7](../tools/07_INSTALL_MACOS.md)）は、`https://github.com/litchi-gh/pc-g850_tools/releases/latest/download/pc-g850-tools-<種類>` から取ります。29 章と RomDump の README も、同じ形で `G850Transfer-win-x64.zip`、`G850RomDump-win-x64.zip` を取ります。配布物の名前に版がないので、リリースのたびに 7 つを付けます。付け忘れると、そのリリースが最新になったときにこのアドレスが切れます。VSIX も 1 つのリリースに 1 つ付けます。
+- 出したら、`code --install-extension litchi-gh.pc-g850-devtools` と `npx -y pc-g850-tools@latest guide` で、出した版が入ることを確かめます。npm は出した直後、しばらく前の状態を返すことがあります。
+- 同じ版の番号は二度と出せません。直すときは番号を上げます。
 
 ## 12.6 よくある失敗
 

@@ -32,23 +32,27 @@ Linux の人は [6 章](06_INSTALL_LINUX.md)、macOS の人は [7 章](07_INSTAL
 | OS | Windows 10 / 11（64 ビット、x64）。この章は Windows 11 で確かめた |
 | ディスク | 約 270 MB（`g850asm.exe` 約 74 MB、`g850dasm.exe` 約 74 MB、`G850Disassembler.exe` 約 116 MB）。どれも .NET を中に持った 1 つのファイルなので大きい |
 
-コマンドは PowerShell に打ちます。スタートボタンを右クリックして「ターミナル」を選び、`PS C:\…>` のような表示（プロンプト）の右に打って `Enter` を押します。プロンプトは打ちません。枠の中の `<版>` は `0.1.0` のような版の番号に読み替えます。
+コマンドは PowerShell に打ちます。スタートボタンを右クリックして「ターミナル」を選び、`PS C:\…>` のような表示（プロンプト）の右に打って `Enter` を押します。プロンプトは打ちません。
 
 ## 5.2 取って展開する
 
-配布元の「Releases」のページから `pc-g850-tools-<版>-win-x64.zip` を取ります。「ダウンロード」のフォルダに入ったとして、PowerShell で次を打ちます。
+PowerShell で次を打ちます。
 
 ```powershell
 cd $HOME\Downloads
-Unblock-File pc-g850-tools-<版>-win-x64.zip
-Expand-Archive pc-g850-tools-<版>-win-x64.zip -DestinationPath C:\PockeCom
+curl.exe -LO https://github.com/litchi-gh/pc-g850_tools/releases/latest/download/pc-g850-tools-win-x64.zip
+Unblock-File pc-g850-tools-win-x64.zip
+Expand-Archive pc-g850-tools-win-x64.zip -DestinationPath C:\PockeCom
 ```
 
 | コマンド | 何をするか |
 |---|---|
 | `cd $HOME\Downloads` | 「ダウンロード」のフォルダへ移る |
+| `curl.exe -LO アドレス` | 最新のリリースの zip を、今のフォルダに取る |
 | `Unblock-File …zip` | インターネットから取った印を消す。消さないと、動かすときに「Windows によって PC が保護されました」と止められる |
 | `Expand-Archive …zip -DestinationPath C:\PockeCom` | zip を `C:\PockeCom` に展開する。`C:\PockeCom` がなければ作る |
+
+ブラウザで取るときは、[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) の最新のリリースから `pc-g850-tools-win-x64.zip` を「ダウンロード」のフォルダに取り、`Unblock-File` から打ちます。
 
 `C:\PockeCom\pc-g850-tools` ができ、中に次のものが入ります（実験、2026-12-05）。
 
@@ -97,13 +101,14 @@ PC-G850 エミュレータは別に配っています。入れ方はエミュレ
 
 ## 5.6 新しくする、消す
 
-新しくするときは、新しい zip を取り、古いフォルダを消してから、5.2 と同じように展開します。PATH は同じフォルダなので、そのままで新しいものが動きます。
+新しくするときは、古いフォルダを消してから、5.2 と同じように取って展開します（`curl.exe -LO` は前に取った zip に上書きします）。PATH は同じフォルダなので、そのままで新しいものが動きます。
 
 ```powershell
 cd $HOME\Downloads
 Remove-Item -Recurse -Force C:\PockeCom\pc-g850-tools
-Unblock-File pc-g850-tools-<版>-win-x64.zip
-Expand-Archive pc-g850-tools-<版>-win-x64.zip -DestinationPath C:\PockeCom
+curl.exe -LO https://github.com/litchi-gh/pc-g850_tools/releases/latest/download/pc-g850-tools-win-x64.zip
+Unblock-File pc-g850-tools-win-x64.zip
+Expand-Archive pc-g850-tools-win-x64.zip -DestinationPath C:\PockeCom
 ```
 
 `Remove-Item -Recurse -Force フォルダ` は、フォルダを中身ごと消すコマンドです。画面版の逆アセンブラを開いたままだと消せないので、閉じてから打ちます。
@@ -123,7 +128,7 @@ Expand-Archive pc-g850-tools-<版>-win-x64.zip -DestinationPath C:\PockeCom
 
 ## まとめ
 
-- `pc-g850-tools-<版>-win-x64.zip` を `Unblock-File` してから `C:\PockeCom` に展開する。
+- `pc-g850-tools-win-x64.zip` を取り、`Unblock-File` してから `C:\PockeCom` に展開する。
 - `C:\PockeCom\pc-g850-tools` を PATH に足し、ターミナルを開き直す。
 - エミュレータは別に入れる（エミュレータのマニュアルの 1 章と 2 章）。ROM は自分の本体のものを使う。
 

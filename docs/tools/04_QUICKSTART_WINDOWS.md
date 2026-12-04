@@ -17,7 +17,7 @@
 | Windows 11（x64）の PC | プログラムを作り、エミュレータで動かす |
 | [VS Code](https://code.visualstudio.com/) | エディタ |
 | .NET 10 のランタイム | エミュレータを VS Code から動かすために使う |
-| 拡張機能「PC-G850 開発ツール」 | 配布元の「Releases」にある `pc-g850-devtools-<版>.vsix` |
+| 拡張機能「PC-G850 開発ツール」 | VS Code の Marketplace から入れる（発行者 `litchi-gh`） |
 | PC-G850 エミュレータ | `g850core.dll` の入ったもの |
 | 自分の ROM | 自分の本体から吸い出したもの。ツールにもエミュレータにも入っていない |
 
@@ -34,16 +34,17 @@
 
    `winget install` は Windows に付いている、ソフトを入れるコマンドです。`--id` の後がソフトの名前で、`-e` は名前が完全に一致するものだけを入れるという意味です。「変更を加えることを許可しますか」と聞かれたら「はい」を押します。
 
-2. 配布元の「Releases」から `pc-g850-devtools-<版>.vsix` を取ります。拡張機能は VS Code の Marketplace にはありません。
-
-3. PowerShell を開き直し（VS Code を入れたあとの `code` コマンドは、新しく開いた PowerShell で使えます）、VSIX のあるフォルダに移って次を打ちます。
+2. PowerShell を開き直し（VS Code を入れたあとの `code` コマンドは、新しく開いた PowerShell で使えます）、次を打ちます。
 
    ```powershell
-   cd $HOME\Downloads
-   code --install-extension pc-g850-devtools-<版>.vsix
+   code --install-extension litchi-gh.pc-g850-devtools
    ```
 
-   `code --install-extension` は、ファイルから VS Code に拡張機能を入れるコマンドです。`<版>` は取ったファイルの版（例 `0.1.0`）に替えます。VS Code の画面で入れるときは、拡張機能の画面（`Ctrl+Shift+X`）の「…」→「VSIX からのインストール…」で同じファイルを選びます。
+   `code --install-extension 名前` は、Marketplace からその名前の拡張機能を取って VS Code に入れるコマンドです。`successfully installed` と出れば入りました。
+
+拡張機能は Visual Studio Marketplace から入ります。VS Code の画面で入れるときは、拡張機能の画面（`Ctrl+Shift+X`）の検索欄に「PC-G850」と打ち、「PC-G850 開発ツール」（発行者 `litchi-gh`）の「インストール」を押します。
+
+インターネットにつながらない PC や、前の版を使うときは、[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) から `pc-g850-devtools-<版>.vsix` を取り、`code --install-extension pc-g850-devtools-<版>.vsix` と打つか、拡張機能の画面の「…」→「VSIX からのインストール…」でそのファイルを選びます。`<版>` は `0.1.0` のような版の番号です。Cursor、VSCodium など、VS Code から作られたエディタの多くは Open VSX から拡張機能を取ります。拡張機能の画面で「PC-G850」を探して入れます。
 
 VS Code の表示言語が日本語なら、メニューやメッセージも日本語になります。英語のときは、拡張機能の画面で「Japanese Language Pack」を探して入れます。
 
@@ -192,7 +193,7 @@ VS Code を使わずに、PowerShell のコマンドだけでも作れます。�
 
 | 症状 | 見るところ |
 |---|---|
-| 「新しいプログラムを作成」が出ない | 拡張機能が入っているか（`code --list-extensions` に `.pc-g850-devtools` で終わる名前があるか）。フォルダを開いているか |
+| 「新しいプログラムを作成」が出ない | 拡張機能が入っているか（`code --list-extensions` に `litchi-gh.pc-g850-devtools` があるか）。フォルダを開いているか |
 | `F5` で、足りないものとボタン（「フォルダを選択」など）を書いた知らせが出る | エミュレータの場所が決まっていない（[4.3](#43-エミュレータの場所を決める)） |
 | 「環境を確認」で ROM が「要対応」 | ROM を置いていない。エミュレータのマニュアルの 2 章のとおりに置くか、「ファイルを選択」で選ぶ |
 | `F5` でほかのデバッガーを選ぶ画面になる | 右下の言語が「PC-G850 Assembly」か |

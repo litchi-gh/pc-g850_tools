@@ -41,28 +41,34 @@ Windows の人は [5 章](05_INSTALL_WINDOWS.md)、macOS の人は [7 章](07_IN
 | `G850Disassembler`（画面版の逆アセンブラ） | ない。Windows Forms で作っているので Windows だけ |
 | PC-G850 エミュレータ | Ubuntu 24.04 以降（x86-64）の版がある（[6.5](#65-エミュレータ)） |
 
-コマンドは端末に打ちます。枠の中の `<版>` は `0.1.0` のような版の番号に、`<種類>` は下の表の `linux-x64` か `linux-arm64` に読み替えます。
+コマンドは端末に打ちます。枠の中の `<種類>` は下の表の `linux-x64` か `linux-arm64` に読み替えます。
 
 ## 6.2 取って展開する
 
-配布元の「Releases」のページから、自分の PC に合うものを取ります。
+自分の PC に合う種類を選びます。
 
-| PC | 取るもの |
+| PC | 種類 |
 |---|---|
-| x64（`uname -m` が `x86_64`） | `pc-g850-tools-<版>-linux-x64.tar.gz` |
-| arm64（`uname -m` が `aarch64`） | `pc-g850-tools-<版>-linux-arm64.tar.gz` |
+| x64（`uname -m` が `x86_64`） | `linux-x64` |
+| arm64（`uname -m` が `aarch64`） | `linux-arm64` |
 
-`~/Downloads` に入ったとして、次を打ちます。
+次を打ちます。
 
 ```sh
 mkdir -p ~/pockecom
-tar -xzf ~/Downloads/pc-g850-tools-<版>-<種類>.tar.gz -C ~/pockecom
+cd ~/pockecom
+wget https://github.com/litchi-gh/pc-g850_tools/releases/latest/download/pc-g850-tools-<種類>.tar.gz
+tar -xzf pc-g850-tools-<種類>.tar.gz
 ```
 
 | コマンド | 何をするか |
 |---|---|
 | `mkdir -p ~/pockecom` | 置き場所のフォルダを作る。`-p` は、既にあってもエラーにしない |
-| `tar -xzf ファイル -C ~/pockecom` | tar.gz を `~/pockecom` に展開する |
+| `cd ~/pockecom` | そのフォルダへ移る |
+| `wget アドレス` | 最新のリリースの tar.gz を、今のフォルダに取る |
+| `tar -xzf ファイル` | tar.gz を今のフォルダに展開する |
+
+ブラウザで取るときは、[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) の最新のリリースから `pc-g850-tools-<種類>.tar.gz` を取り、`~/pockecom` に移してから `tar` の行を打ちます。
 
 `~/pockecom/pc-g850-tools` ができ、中に `g850asm`、`g850dasm`、`include/`（INCLUDE ファイル 18 個。[INCLUDE ファイル](26_INCLUDE_FILES.md)）、`examples/sum.asm`、`README.txt`、ライセンス（`LICENSE`、`third_party/dotnet/`）が入ります。`g850asm` と `g850dasm` には、実行してよい印が付いたまま展開されます（実験、2026-12-05）。
 
@@ -109,12 +115,16 @@ PC-G850 エミュレータは別に配っています。Ubuntu 24.04 以降（x8
 
 ## 6.6 新しくする、消す
 
-新しくするときは、新しい tar.gz を取り、古いフォルダを消してから展開します。リンク（6.3）は同じ場所を指すので、そのままで新しいものが動きます。
+新しくするときは、古いフォルダと前に取った tar.gz を消してから、6.2 と同じように取って展開します。リンク（6.3）は同じ場所を指すので、そのままで新しいものが動きます。
 
 ```sh
-rm -rf ~/pockecom/pc-g850-tools
-tar -xzf ~/Downloads/pc-g850-tools-<版>-<種類>.tar.gz -C ~/pockecom
+cd ~/pockecom
+rm -rf pc-g850-tools pc-g850-tools-<種類>.tar.gz
+wget https://github.com/litchi-gh/pc-g850_tools/releases/latest/download/pc-g850-tools-<種類>.tar.gz
+tar -xzf pc-g850-tools-<種類>.tar.gz
 ```
+
+`wget` は同じ名前のファイルがあると別の名前（`.1` を付けたもの）で取るので、前の tar.gz も消します。
 
 消すときは、`~/pockecom/pc-g850-tools` と、`~/.local/bin/g850asm`、`~/.local/bin/g850dasm` を消します。6.4 で `~/.bashrc` に行を足したときは、その行も消します。
 

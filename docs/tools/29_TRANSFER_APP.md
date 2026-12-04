@@ -19,12 +19,27 @@
 
 ## 29.1 入れ方と起動
 
-.NET 10 SDK を入れ、リポジトリの `Transfer\build.cmd` を動かすと、テストのあとに `Transfer\app\G850Transfer.exe` ができます。Windows 専用です。
+Windows 専用です。PowerShell に 1 行ずつ打ちます。.NET などは要りません。
 
 ```powershell
-.\Transfer\build.cmd
-.\Transfer\app\G850Transfer.exe
+New-Item -ItemType Directory -Force C:\PockeCom
+cd C:\PockeCom
+curl.exe -LO https://github.com/litchi-gh/pc-g850_tools/releases/latest/download/G850Transfer-win-x64.zip
+Expand-Archive G850Transfer-win-x64.zip -DestinationPath . -Force
+.\G850Transfer\G850Transfer.exe
 ```
+
+| コマンド | 何をするか |
+|---|---|
+| `New-Item -ItemType Directory -Force C:\PockeCom` | 置き場所のフォルダを作る（既にあればそのまま） |
+| `cd C:\PockeCom` | そのフォルダへ移る |
+| `curl.exe -LO アドレス` | 最新のリリースの zip を、今のフォルダに取る |
+| `Expand-Archive … -DestinationPath . -Force` | zip を展開する。`C:\PockeCom\G850Transfer` ができる。`-Force` は、前の版があれば上書きする |
+| `.\G850Transfer\G850Transfer.exe` | アプリを開く。次からは、エクスプローラーで `G850Transfer.exe` をダブルクリックして開ける |
+
+ブラウザで取るときは、[Releases](https://github.com/litchi-gh/pc-g850_tools/releases) の最新のリリースから `G850Transfer-win-x64.zip` を取り、右クリック →「プロパティ」→「許可する」にチェックを入れてから展開します。入れないと、開くときに「Windows によって PC が保護されました」と出ます（「詳細情報」→「実行」で開けます）。新しくするときも同じ手順です。
+
+ソースから作るときは、.NET 10 SDK を入れ、リポジトリの `Transfer\build.cmd` を動かします。テストのあとに `Transfer\app\G850Transfer.exe` ができます。
 
 ケーブルは 11 ピンの信号に合う USB シリアルのケーブルを使います（[実機へ送る](11_TRANSFER.md) §11.7.1）。
 

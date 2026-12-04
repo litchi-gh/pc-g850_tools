@@ -245,14 +245,18 @@ sh DisAssembler/build.sh
 powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 -Version 0.1.0
 ```
 
-アセンブラと逆アセンブラのテストを動かし、通れば `dist\` に 5 つを作ります。テストを飛ばすときは `-SkipTests`、作る種類を絞るときは `-Runtimes win-x64,linux-x64` を付けます。
+アセンブラと逆アセンブラのテストを動かし、通れば `dist\` に 5 つを作ります。win-x64 を作るときは、Windows のアプリ `G850Transfer` と `G850RomDump` のテストも動かし、それぞれの zip も作ります。最後に、全部の SHA-256 を並べた `SHA256.txt` を書きます。テストを飛ばすときは `-SkipTests`、作る種類を絞るときは `-Runtimes win-x64,linux-x64`、アプリの zip を作らないときは `-SkipApps` を付けます。
 
 | ファイル | 中身 |
 |---|---|
-| `pc-g850-tools-<版>-win-x64.zip` | `g850asm.exe`、`g850dasm.exe`、`G850Disassembler.exe` |
-| `pc-g850-tools-<版>-linux-x64.tar.gz`、`linux-arm64`、`osx-x64`、`osx-arm64` | `g850asm`、`g850dasm`（実行してよい印 755 を付けたもの） |
+| `pc-g850-tools-win-x64.zip` | `g850asm.exe`、`g850dasm.exe`、`G850Disassembler.exe` |
+| `pc-g850-tools-linux-x64.tar.gz`、`linux-arm64`、`osx-x64`、`osx-arm64` | `g850asm`、`g850dasm`（実行してよい印 755 を付けたもの） |
+| `G850Transfer-win-x64.zip` | 送り受けのアプリ `G850Transfer.exe`（中のフォルダは `G850Transfer`） |
+| `G850RomDump-win-x64.zip` | ROM を吸い出すアプリ `G850RomDump.exe`（中のフォルダは `G850RomDump`） |
 
-どれも、中の 1 つのフォルダ `pc-g850-tools` に、実行ファイル、`include/`（拡張の `inc/*.inc` の 18 個）、`examples/sum.asm`、`README.txt`（スクリプトが書く）、`LICENSE`、`third_party/dotnet/`（中に含む .NET のライセンス）を入れます。フォルダの名前に版を入れないのは、新しくしても PATH とインストールの章のパスが変わらないようにするためです。ROM やエミュレータは入れません。
+アセンブラと逆アセンブラの 5 つは、中の 1 つのフォルダ `pc-g850-tools` に、実行ファイル、`include/`（拡張の `inc/*.inc` の 18 個）、`examples/sum.asm`、`README.txt`（スクリプトが書く）、`LICENSE`、`third_party/dotnet/`（中に含む .NET のライセンス）を入れます。ファイルの名前にもフォルダの名前にも版を入れません。ファイルの名前は、インストールの章が `releases/latest/download/` のアドレスでいつも最新を取れるように、フォルダの名前は、新しくしても PATH とインストールの章のパスが変わらないようにするためです。ROM やエミュレータは入れません。
+
+アプリの zip には、`exe`（.NET を中に持つ 1 つのファイル。`build.cmd` と同じ発行の設定）、`README.txt`（スクリプトが書く。実機で確かめたことと、ガイドの場所）、`LICENSE`、`third_party/dotnet/`（Windows デスクトップのライセンスも）を入れます。2 つの zip を展開して、どちらの exe も窓が開くことを確かめました（実験、2026-12-05）。11 ピンでの送り受けは、この zip の exe では試していません。
 
 | 決まり | 理由 |
 |---|---|
@@ -260,7 +264,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 -Version 0.1.
 | Linux と macOS は tar.gz | Windows で作った zip には実行してよい印が残らない。スクリプトが tar の見出しに 755 を書く |
 | macOS 用には署名がない | 利用者が `xattr` と `codesign --sign -` を打つ（[7.2](../tools/07_INSTALL_MACOS.md#72-取って展開する)）。Mac では確かめていない |
 
-win-x64 は Windows で、linux-x64 は WSL の Ubuntu で、展開して動くことを確かめました（実験、2026-12-05）。linux-arm64 と macOS 用は動かしていません。できたものを配布元の「Releases」に置きます。`dist/` はリポジトリに入れません（`.gitignore`）。
+win-x64 は Windows で、linux-x64 は WSL の Ubuntu で、展開して動くことを確かめました（実験、2026-12-05）。linux-arm64 と macOS 用は動かしていません。できたものは、拡張の VSIX と一緒に [Releases](https://github.com/litchi-gh/pc-g850_tools/releases) に付けます（[12.5 公開する](12_EXTENSION_BUILD_TEST_RELEASE.md#公開する)）。`dist/` はリポジトリに入れません（`.gitignore`）。
 
 ### リポジトリに入れないもの
 
