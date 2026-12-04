@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" width="980" height="600" role="img" aria-labelledby="t d">
+  <title id="t">RAM の中のファイルの並びと見出し</title>
+  <desc id="d">RAM ディスクのファイルが RAM の中にすき間なく並ぶ様子と、34 バイトの見出し、行の形。</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; font-size: 14px; fill: #1F2933; }
+    .b { font-weight: 700; }
+    .h { font-weight: 700; font-size: 18px; }
+    .sub { font-size: 13px; fill: #52606D; }
+    .s { font-size: 12px; fill: #52606D; }
+    .m { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 13px; }
+    .ms { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 11px; }
+    .lbl { font-size: 12px; fill: #52606D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs></defs>
+  <rect x="0.5" y="0.5" width="979" height="599" rx="14" fill="#FFFFFF" stroke="#D9E0E8"/>
+  <text x="24" y="34" class="h">RAM の中のファイル</text>
+  <text x="24" y="55" class="sub">ファイルは RAM の中にすき間なく並ぶ。足すと後ろが押し上げられ、消すと詰められる</text>
+  <text x="24" y="88" class="b">RAM の中の並び</text>
+  <rect x="110" y="100" width="210" height="36" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1.2"/>
+  <text x="215" y="123" class="s" text-anchor="middle">機械語の場所（USER）</text>
+  <text x="102" y="112" class="ms" text-anchor="end">0100h</text>
+  <rect x="110" y="136" width="210" height="34" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1.2"/>
+  <text x="215" y="158" class="s" text-anchor="middle">ファイルの領域の見出し 25 バイト</text>
+  <text x="102" y="148" class="ms" text-anchor="end">[7FFEh]</text>
+  <rect x="110" y="170" width="210" height="46" rx="0" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1.2"/>
+  <text x="215" y="189.5" text-anchor="middle">ファイル 1（FBh）</text>
+  <text x="215" y="206.5" class="s" text-anchor="middle">BASIC か TEXT</text>
+  <text x="102" y="182" class="ms" text-anchor="end">+19h</text>
+  <rect x="110" y="216" width="210" height="46" rx="0" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1.2"/>
+  <text x="215" y="244" text-anchor="middle">ファイル 2（FBh）</text>
+  <rect x="110" y="262" width="210" height="46" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.2"/>
+  <text x="215" y="290" text-anchor="middle">データファイル（FCh）</text>
+  <text x="102" y="274" class="ms" text-anchor="end">[77B9h]</text>
+  <rect x="110" y="308" width="210" height="40" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="215" y="333" xml:space="preserve" text-anchor="middle">FFh  TEXT の行 …  FFh</text>
+  <text x="102" y="320" class="ms" text-anchor="end">[7973h]</text>
+  <text x="102" y="344" class="ms" text-anchor="end">[7975h]</text>
+  <rect x="110" y="348" width="210" height="40" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="215" y="373" xml:space="preserve" text-anchor="middle">FFh  BASIC の行 …  FFh</text>
+  <text x="102" y="360" class="ms" text-anchor="end">[79E1h]</text>
+  <text x="102" y="384" class="ms" text-anchor="end">[79E3h]</text>
+  <rect x="110" y="388" width="210" height="60" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1.2"/>
+  <text x="215" y="423" class="s" text-anchor="middle">空き（FRE）</text>
+  <rect x="110" y="448" width="210" height="40" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.2"/>
+  <text x="215" y="473" xml:space="preserve" text-anchor="middle">変数  〜 76FFh</text>
+  <text x="102" y="460" class="ms" text-anchor="end">[79FCh]</text>
+  <rect x="110" y="488" width="210" height="36" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1.2"/>
+  <text x="215" y="511" class="s" text-anchor="middle">ワーク</text>
+  <text x="102" y="500" class="ms" text-anchor="end">7700h</text>
+  <text x="430" y="88" class="b">ファイルの見出し（34 バイト）</text>
+  <rect x="430" y="100" width="270" height="26" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="438" y="117" class="ms">+00h</text>
+  <text x="492" y="117" class="ms" text-anchor="end">1</text>
+  <text x="506" y="117" class="s">種類 FBh か FCh</text>
+  <rect x="430" y="126" width="270" height="26" rx="0" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="438" y="143" class="ms">+01h</text>
+  <text x="492" y="143" class="ms" text-anchor="end">8</text>
+  <text x="506" y="143" class="s">名前（足りない分は空白）</text>
+  <rect x="430" y="152" width="270" height="26" rx="0" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="438" y="169" class="ms">+09h</text>
+  <text x="492" y="169" class="ms" text-anchor="end">3</text>
+  <text x="506" y="169" class="s">拡張子</text>
+  <rect x="430" y="178" width="270" height="26" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="438" y="195" class="ms">+0Ch</text>
+  <text x="492" y="195" class="ms" text-anchor="end">5</text>
+  <text x="506" y="195" class="s">0</text>
+  <rect x="430" y="204" width="270" height="26" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="438" y="221" class="ms">+11h</text>
+  <text x="492" y="221" class="ms" text-anchor="end">2</text>
+  <text x="506" y="221" class="s">全体の長さ（下位が先）</text>
+  <rect x="430" y="230" width="270" height="26" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="438" y="247" class="ms">+13h</text>
+  <text x="492" y="247" class="ms" text-anchor="end">3</text>
+  <text x="506" y="247" class="s">0</text>
+  <rect x="430" y="256" width="270" height="26" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="438" y="273" class="ms">+16h</text>
+  <text x="492" y="273" class="ms" text-anchor="end">2</text>
+  <text x="506" y="273" class="s">使っているバイト数（データ）</text>
+  <rect x="430" y="282" width="270" height="26" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="438" y="299" class="ms">+18h</text>
+  <text x="492" y="299" class="ms" text-anchor="end">1</text>
+  <text x="506" y="299" class="s">0</text>
+  <rect x="430" y="308" width="270" height="26" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="438" y="325" class="ms">+19h</text>
+  <text x="492" y="325" class="ms" text-anchor="end">1</text>
+  <text x="506" y="325" class="s">開いた形（データ）</text>
+  <rect x="430" y="334" width="270" height="26" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="438" y="351" class="ms">+1Ah</text>
+  <text x="492" y="351" class="ms" text-anchor="end">8</text>
+  <text x="506" y="351" class="s">0</text>
+  <rect x="430" y="360" width="270" height="26" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="438" y="377" class="ms">+22h</text>
+  <text x="492" y="377" class="ms" text-anchor="end"></text>
+  <text x="506" y="377" class="s">中身</text>
+  <polyline points="320,170 430,100" fill="none" stroke="#9AA5B1" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <polyline points="320,216 430,386" fill="none" stroke="#9AA5B1" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="430" y="408" class="s">次のファイル = 見出しの番地 + [+11h]</text>
+  <text x="430" y="426" class="s">例: 0119h + 2Dh = 0146h（実験）</text>
+  <text x="430" y="444" class="s">一覧に出る大きさ = 長さ − 34</text>
+  <text x="730" y="88" class="b">行の形（TEXT と BASIC で同じ）</text>
+  <rect x="730" y="100" width="70" height="30" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="765" y="120" class="s" text-anchor="middle">行番号</text>
+  <rect x="800" y="100" width="40" height="30" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="820" y="120" class="s" text-anchor="middle">長さ</text>
+  <rect x="840" y="100" width="76" height="30" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="878" y="120" class="s" text-anchor="middle">中身</text>
+  <rect x="916" y="100" width="40" height="30" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="936" y="120" class="ms" text-anchor="middle">0Dh</text>
+  <text x="765" y="146" class="s" text-anchor="middle">2 バイト</text>
+  <text x="765" y="162" class="s" text-anchor="middle">上位が先</text>
+  <text x="820" y="146" class="s" text-anchor="middle">1</text>
+  <text x="878" y="146" class="s" text-anchor="middle">文字か中間コード</text>
+  <text x="730" y="190" class="s">例: TEXT の「10 ABC」</text>
+  <text x="730" y="208" class="ms">00 0A 05 20 41 42 43 0D</text>
+  <text x="730" y="248" class="b">ファイルの中身（+22h から）</text>
+  <text x="730" y="272" class="ms">BASIC</text>
+  <text x="778" y="272" class="s">印 4 バイトの後に行の並び</text>
+  <text x="730" y="292" class="ms">TEXT</text>
+  <text x="778" y="292" class="s">行の並び（印は無い）</text>
+  <text x="730" y="312" class="s">データ</text>
+  <text x="778" y="312" class="s">文字。0Dh 0Ah で区切り、</text>
+  <text x="778" y="332" class="s">1Ah で終わる</text>
+  <text x="730" y="372" class="s">拡張子を省くと</text>
+  <text x="730" y="390" class="s">BASIC は BAS、TEXT は TXT、</text>
+  <text x="730" y="408" class="s">Rfile と OPEN は DAT</text>
+  <text x="24" y="556" class="s">TEXT と BASIC の領域は始めと終わりに FFh を置く（中身が無いときは FFh が 2 つ並ぶ）。[n] は n の 2 バイトに入っている番地。</text>
+  <text x="24" y="576" class="s">ポインタ: [7FFEh] FILETOP、[77B9h] DATTOP、[7973h] TXTTOP、[7975h] TXTEND、[79E1h] BASSTART、[79E3h] BASEND、[79FCh] VARBTM</text>
+</svg>

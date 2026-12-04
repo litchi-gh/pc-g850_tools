@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 610" width="980" height="610" role="img" aria-labelledby="t d">
+  <title id="t">11 ピンの端子</title>
+  <desc id="d">11 ピンの端子のピンごとの信号をモードごとに並べた表と、ポート 60h で選ぶ 3 つの道。</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; font-size: 14px; fill: #1F2933; }
+    .b { font-weight: 700; }
+    .h { font-weight: 700; font-size: 18px; }
+    .sub { font-size: 13px; fill: #52606D; }
+    .s { font-size: 12px; fill: #52606D; }
+    .m { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 13px; }
+    .ms { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 11px; }
+    .lbl { font-size: 12px; fill: #52606D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs></defs>
+  <rect x="0.5" y="0.5" width="979" height="609" rx="14" fill="#FFFFFF" stroke="#D9E0E8"/>
+  <text x="24" y="34" class="h">11 ピンの端子</text>
+  <text x="24" y="55" class="sub">本体の左側面を見て、左から 1〜11 番。モードによって同じピンの名前が変わる</text>
+  <rect x="126" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="164" y="103" class="b" text-anchor="middle">1</text>
+  <rect x="202" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="240" y="103" class="b" text-anchor="middle">2</text>
+  <rect x="278" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="316" y="103" class="b" text-anchor="middle">3</text>
+  <rect x="354" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="392" y="103" class="b" text-anchor="middle">4</text>
+  <rect x="430" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="468" y="103" class="b" text-anchor="middle">5</text>
+  <rect x="506" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="544" y="103" class="b" text-anchor="middle">6</text>
+  <rect x="582" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="620" y="103" class="b" text-anchor="middle">7</text>
+  <rect x="658" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="696" y="103" class="b" text-anchor="middle">8</text>
+  <rect x="734" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="772" y="103" class="b" text-anchor="middle">9</text>
+  <rect x="810" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="848" y="103" class="b" text-anchor="middle">10</text>
+  <rect x="886" y="84" width="76" height="28" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="924" y="103" class="b" text-anchor="middle">11</text>
+  <text x="24" y="103" class="b">ピン</text>
+  <text x="24" y="138" class="b">SIO</text>
+  <rect x="126" y="112" width="76" height="42" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="164" y="138" class="s" text-anchor="middle">−</text>
+  <rect x="202" y="112" width="76" height="42" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="240" y="138" class="ms" text-anchor="middle">VCC</text>
+  <rect x="278" y="112" width="76" height="42" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="316" y="138" class="ms" text-anchor="middle">GND</text>
+  <rect x="354" y="112" width="76" height="42" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="392" y="130.5" class="ms" text-anchor="middle">RTS</text>
+  <text x="392" y="145.5" class="ms" text-anchor="middle">O</text>
+  <rect x="430" y="112" width="76" height="42" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="468" y="130.5" class="ms" text-anchor="middle">DTR</text>
+  <text x="468" y="145.5" class="ms" text-anchor="middle">O</text>
+  <rect x="506" y="112" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="544" y="130.5" class="ms" text-anchor="middle">RXD</text>
+  <text x="544" y="145.5" class="ms" text-anchor="middle">I</text>
+  <rect x="582" y="112" width="76" height="42" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="620" y="130.5" class="ms" text-anchor="middle">TXD</text>
+  <text x="620" y="145.5" class="ms" text-anchor="middle">O</text>
+  <rect x="658" y="112" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="696" y="130.5" class="ms" text-anchor="middle">CD</text>
+  <text x="696" y="145.5" class="ms" text-anchor="middle">I</text>
+  <rect x="734" y="112" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="772" y="130.5" class="ms" text-anchor="middle">CTS</text>
+  <text x="772" y="145.5" class="ms" text-anchor="middle">I</text>
+  <rect x="810" y="112" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="848" y="130.5" class="ms" text-anchor="middle">DSR</text>
+  <text x="848" y="145.5" class="ms" text-anchor="middle">I</text>
+  <rect x="886" y="112" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="924" y="130.5" class="ms" text-anchor="middle">CI</text>
+  <text x="924" y="145.5" class="ms" text-anchor="middle">I</text>
+  <text x="24" y="180" class="b">SSIO / PWM</text>
+  <rect x="126" y="154" width="76" height="42" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="164" y="180" class="s" text-anchor="middle">−</text>
+  <rect x="202" y="154" width="76" height="42" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="240" y="180" class="ms" text-anchor="middle">VCC</text>
+  <rect x="278" y="154" width="76" height="42" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="316" y="180" class="ms" text-anchor="middle">GND</text>
+  <rect x="354" y="154" width="76" height="42" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="392" y="172.5" class="ms" text-anchor="middle">BUSY</text>
+  <text x="392" y="187.5" class="ms" text-anchor="middle">O</text>
+  <rect x="430" y="154" width="76" height="42" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="468" y="172.5" class="ms" text-anchor="middle">DOUT</text>
+  <text x="468" y="187.5" class="ms" text-anchor="middle">O</text>
+  <rect x="506" y="154" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="544" y="172.5" class="ms" text-anchor="middle">XIN</text>
+  <text x="544" y="187.5" class="ms" text-anchor="middle">I</text>
+  <rect x="582" y="154" width="76" height="42" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="620" y="172.5" class="ms" text-anchor="middle">XOUT</text>
+  <text x="620" y="187.5" class="ms" text-anchor="middle">O</text>
+  <rect x="658" y="154" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="696" y="172.5" class="ms" text-anchor="middle">DIN</text>
+  <text x="696" y="187.5" class="ms" text-anchor="middle">I</text>
+  <rect x="734" y="154" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="772" y="172.5" class="ms" text-anchor="middle">ACK</text>
+  <text x="772" y="187.5" class="ms" text-anchor="middle">I</text>
+  <rect x="810" y="154" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="848" y="172.5" class="ms" text-anchor="middle">EX1</text>
+  <text x="848" y="187.5" class="ms" text-anchor="middle">I</text>
+  <rect x="886" y="154" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="924" y="172.5" class="ms" text-anchor="middle">EX2</text>
+  <text x="924" y="187.5" class="ms" text-anchor="middle">I</text>
+  <text x="24" y="222" class="b">PIO</text>
+  <rect x="126" y="196" width="76" height="42" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="164" y="222" class="s" text-anchor="middle">−</text>
+  <rect x="202" y="196" width="76" height="42" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="240" y="222" class="ms" text-anchor="middle">VCC</text>
+  <rect x="278" y="196" width="76" height="42" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="316" y="222" class="ms" text-anchor="middle">GND</text>
+  <rect x="354" y="196" width="76" height="42" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="392" y="214.5" class="s" text-anchor="middle">ビット 0</text>
+  <text x="392" y="229.5" class="ms" text-anchor="middle">I/O</text>
+  <rect x="430" y="196" width="76" height="42" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="468" y="214.5" class="s" text-anchor="middle">ビット 1</text>
+  <text x="468" y="229.5" class="ms" text-anchor="middle">I/O</text>
+  <rect x="506" y="196" width="76" height="42" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="544" y="214.5" class="s" text-anchor="middle">ビット 2</text>
+  <text x="544" y="229.5" class="ms" text-anchor="middle">I/O</text>
+  <rect x="582" y="196" width="76" height="42" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="620" y="214.5" class="s" text-anchor="middle">ビット 3</text>
+  <text x="620" y="229.5" class="ms" text-anchor="middle">I/O</text>
+  <rect x="658" y="196" width="76" height="42" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="696" y="214.5" class="s" text-anchor="middle">ビット 4</text>
+  <text x="696" y="229.5" class="ms" text-anchor="middle">I/O</text>
+  <rect x="734" y="196" width="76" height="42" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="772" y="214.5" class="s" text-anchor="middle">ビット 5</text>
+  <text x="772" y="229.5" class="ms" text-anchor="middle">I/O</text>
+  <rect x="810" y="196" width="76" height="42" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="848" y="214.5" class="s" text-anchor="middle">ビット 6</text>
+  <text x="848" y="229.5" class="ms" text-anchor="middle">I/O</text>
+  <rect x="886" y="196" width="76" height="42" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="924" y="214.5" class="s" text-anchor="middle">ビット 7</text>
+  <text x="924" y="229.5" class="ms" text-anchor="middle">I/O</text>
+  <text x="24" y="264" class="b">PIC</text>
+  <rect x="126" y="238" width="76" height="42" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="164" y="264" class="s" text-anchor="middle">−</text>
+  <rect x="202" y="238" width="76" height="42" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="240" y="264" class="ms" text-anchor="middle">VCC</text>
+  <rect x="278" y="238" width="76" height="42" rx="0" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="316" y="264" class="ms" text-anchor="middle">GND</text>
+  <rect x="354" y="238" width="76" height="42" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="392" y="256.5" class="ms" text-anchor="middle">CP</text>
+  <text x="392" y="271.5" class="ms" text-anchor="middle">O</text>
+  <rect x="430" y="238" width="76" height="42" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="468" y="256.5" class="ms" text-anchor="middle">CLK</text>
+  <text x="468" y="271.5" class="ms" text-anchor="middle">O</text>
+  <rect x="506" y="238" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="544" y="256.5" class="ms" text-anchor="middle">DATAIN</text>
+  <text x="544" y="271.5" class="ms" text-anchor="middle">I</text>
+  <rect x="582" y="238" width="76" height="42" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="620" y="256.5" class="ms" text-anchor="middle">DATAOUT</text>
+  <text x="620" y="271.5" class="ms" text-anchor="middle">O</text>
+  <rect x="658" y="238" width="76" height="42" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="696" y="256.5" class="ms" text-anchor="middle">LOWBATT</text>
+  <text x="696" y="271.5" class="ms" text-anchor="middle">I</text>
+  <rect x="734" y="238" width="76" height="42" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="772" y="264" class="s" text-anchor="middle">−</text>
+  <rect x="810" y="238" width="76" height="42" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="848" y="264" class="s" text-anchor="middle">−</text>
+  <rect x="886" y="238" width="76" height="42" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="924" y="264" class="s" text-anchor="middle">−</text>
+  <text x="126" y="300" class="s">O は本体からの出力、I は本体への入力（ユーザーガイド p.243）。信号は 0 V / 5 V で、RS-232C の機器を直接つながない</text>
+  <text x="24" y="344" class="b">ポート 60h の下 2 ビットで、11 ピンを動かす道を選ぶ（ROM）</text>
+  <rect x="24" y="356" width="292" height="128" rx="8" fill="#F3F5F8" stroke="#7B8794" stroke-width="1.5"/>
+  <text x="170" y="380" class="b" xml:space="preserve" text-anchor="middle">60h = 0  直接</text>
+  <text x="170" y="398" class="s" text-anchor="middle">18h（出力）、1Fh（入力）、15h</text>
+  <text x="170" y="416" class="s" text-anchor="middle">18h: bit 0 → 4、bit 1 → 5、bit 7 → 7 番</text>
+  <text x="170" y="434" class="s" text-anchor="middle">1Fh: bit 2 ← 6、bit 0 ← 8、bit 1 ← 9 番</text>
+  <text x="170" y="452" class="s" text-anchor="middle">COM:、LPRT、CE-126P、カセット、</text>
+  <text x="170" y="470" class="s" text-anchor="middle">PIC の書き込み、ミニ I/O</text>
+  <rect x="344" y="356" width="292" height="128" rx="8" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.5"/>
+  <text x="490" y="389" class="b" xml:space="preserve" text-anchor="middle">60h = 1  PIO</text>
+  <text x="490" y="407" class="s" text-anchor="middle">61h（向き。1 のビットが入力）</text>
+  <text x="490" y="425" class="s" text-anchor="middle">62h（データ）</text>
+  <text x="490" y="443" class="s" text-anchor="middle"></text>
+  <text x="490" y="461" class="s" text-anchor="middle">PIO:、PIOSET、PIOPUT、PIOGET</text>
+  <rect x="664" y="356" width="292" height="128" rx="8" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1.5"/>
+  <text x="810" y="389" class="b" xml:space="preserve" text-anchor="middle">60h = 2  UART</text>
+  <text x="810" y="407" class="s" text-anchor="middle">70h〜74h、63h（RTS、DTR、CTS）</text>
+  <text x="810" y="425" class="s" text-anchor="middle">8251 によく似た使い方（推定）</text>
+  <text x="810" y="443" class="s" text-anchor="middle"></text>
+  <text x="810" y="461" class="s" text-anchor="middle">COM1:、C の stdaux1</text>
+  <text x="24" y="512" class="s">ふだんは 60h = 0。ROM は機器を閉じるときと起動のときに 0 に戻す。エミュレータは 18h と 1Fh のビットしか持たないので、</text>
+  <text x="24" y="530" class="s">通信の動きは ROM を読んで分かったことで、実機でもエミュレータでも確かめていない（解析 23 章）</text>
+  <rect x="24" y="548" width="14" height="14" rx="3" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.2"/>
+  <text x="44" y="559" class="s">O 出力</text>
+  <rect x="108.4" y="548" width="14" height="14" rx="3" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.2"/>
+  <text x="128.4" y="559" class="s">I 入力</text>
+  <rect x="192.8" y="548" width="14" height="14" rx="3" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="212.8" y="559" class="s">I/O 入出力</text>
+  <rect x="303.6" y="548" width="14" height="14" rx="3" fill="#F3F5F8" stroke="#7B8794" stroke-width="1.2"/>
+  <text x="323.6" y="559" class="s">電源</text>
+</svg>

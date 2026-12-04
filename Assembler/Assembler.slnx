@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/G850Assembler.Core/G850Assembler.Core.csproj" />
+  <Project Path="src/G850Assembler.Cli/G850Assembler.Cli.csproj" />
+  <Project Path="tests/G850Assembler.Tests/G850Assembler.Tests.csproj" />
+</Solution>

@@ -1,0 +1,7 @@
+{
+  "program": "01_first.asm",
+  "tests": [
+    { "name": "START を呼ぶと 4 行目に HI", "call": "START", "expect": { "screen": "HI" } },
+    { "name": "BASIC の CALL &H100 から", "basic": "CALL &H100", "expect": { "screen": "HI" } }
+  ]
+}

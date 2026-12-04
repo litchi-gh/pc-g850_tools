@@ -1,0 +1,8 @@
+{
+  "program": "sum.s",
+  "tests": [
+    { "name": "3+1+4+1+5 = 14、いちばん大きいのは 5", "call": "start", "expect": { "memory": { "total": [14, 0], "biggest": [5] } } },
+    { "name": "表を変えると 10+20+30+40+250 = 350、いちばん大きいのは 250", "call": "start", "memory": { "table": [10, 20, 30, 40, 250] }, "expect": { "memory": { "total": [94, 1], "biggest": [250] } } },
+    { "name": "BASIC の CALL から戻る", "basic": "CALL &H100", "expect": { "state": "ended", "memory": { "total": [14, 0] } } }
+  ]
+}

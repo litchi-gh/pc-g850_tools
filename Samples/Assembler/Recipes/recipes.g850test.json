@@ -1,0 +1,28 @@
+{
+  "program": "recipes.asm",
+  "tests": [
+    { "name": "demo: 12 × 34 を出して音を鳴らす", "basic": "CALL &H100", "expect": { "screen": "12*34=408" } },
+    { "name": "puts: 右端で次の行へ", "call": "PUTS", "registers": { "HL": "MSG", "DE": "0214H" }, "expect": { "screen": ["12*3", "4="], "registers": { "DE": "0302H", "HL": "MSG+6" } } },
+    { "name": "cls: 画面を消す", "call": "CLS", "expect": { "picture": "blank.lcd" } },
+    { "name": "puthex: 3Ah", "call": "PUTHEX", "registers": { "A": 58, "DE": "0200H" }, "expect": { "screen": "3A", "registers": { "E": 2 } } },
+    { "name": "puthex: C5h", "call": "PUTHEX", "registers": { "A": 197, "DE": "0200H" }, "expect": { "screen": "C5" } },
+    { "name": "putdec: 12345", "call": "PUTDEC", "registers": { "HL": 12345, "DE": "0200H" }, "expect": { "screen": "12345", "registers": { "E": 5 } } },
+    { "name": "putdec: 0", "call": "PUTDEC", "registers": { "HL": 0, "DE": "0300H" }, "expect": { "registers": { "E": 1 } } },
+    { "name": "div10: 65535 ÷ 10", "call": "DIV10", "registers": { "HL": 65535 }, "expect": { "registers": { "HL": 6553, "A": 5 } } },
+    { "name": "getkey: A のキーは 41h", "basic": "CALL &H103", "keys": ["A"], "expect": { "memory": { "KEYGOT": [65] }, "state": "ended" } },
+    { "name": "inkey: SPACE のキーコードは 1Eh", "basic": "CALL &H106", "keys": ["wait:0.5", "SPACE"], "expect": { "memory": { "KEYGOT": [30] }, "state": "ended" } },
+    { "name": "brkchk: BREAK で止まる", "basic": "CALL &H109", "keys": ["wait:0.5", "ON/BRK"], "expect": { "state": "ended" } },
+    { "name": "brkchk: 押すまでは回り続ける", "basic": "CALL &H109", "maxCycles": 4500000, "expect": { "state": "running" } },
+    { "name": "pset、hline、pattern: 点、線、ハート", "call": "trydraw", "expect": { "picture": "draw.lcd" } },
+    { "name": "tone: 10 波", "call": "TONE", "registers": { "B": 10, "C": 20 }, "maxCycles": 20000, "expect": { "registers": { "B": 0 } } },
+    { "name": "args: 200 + 100", "call": "ADDARGS", "memory": { "ARG1": [200], "ARG2": [100] }, "expect": { "memory": { "RESULT": [44, 1] }, "registers": { "HL": 300 } } },
+    { "name": "farcall: 頁 14 の LCD_RDB（y = 44 のビットは 10h）", "call": "RDPT14", "registers": { "HL": 100, "DE": 44 }, "expect": { "registers": { "A": 16 } } },
+    { "name": "fill: 16 バイトを 41h で", "call": "FILL", "registers": { "HL": "BUF", "BC": 16, "A": 65 }, "expect": { "memory": { "BUF": "AAAAAAAAAAAAAAAA", "BUF+16": [0] } } },
+    { "name": "rand: 1234h × 5 + 3619h = 911Dh", "call": "RAND", "expect": { "registers": { "A": 145 }, "memory": { "SEED": [29, 145] } } },
+    { "name": "rand: 次は 0BAAh", "call": "RAND", "memory": { "SEED": [29, 145] }, "expect": { "registers": { "A": 11 } } },
+    { "name": "mul8: 200 × 100", "call": "MUL8", "registers": { "A": 200, "E": 100 }, "expect": { "registers": { "HL": 20000 } } },
+    { "name": "mul8: 255 × 255", "call": "MUL8", "registers": { "A": 255, "E": 255 }, "expect": { "registers": { "HL": 65025 } } },
+    { "name": "div8: 50000 ÷ 7", "call": "DIV8", "registers": { "HL": 50000, "C": 7 }, "expect": { "registers": { "HL": 7142, "A": 6 } } },
+    { "name": "div8: 127 ÷ 127", "call": "DIV8", "registers": { "HL": 127, "C": 127 }, "expect": { "registers": { "HL": 1, "A": 0 } } }
+  ]
+}

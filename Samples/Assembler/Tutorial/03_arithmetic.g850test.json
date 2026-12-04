@@ -1,0 +1,17 @@
+{
+  "program": "03_arithmetic.asm",
+  "tests": [
+    {
+      // show.asm の SHOWAF が、A とフラグ（S Z . H . P N C）を 1 行に出す
+      "name": "4 つの計算の結果とフラグ",
+      "call": "START",
+      "expect": { "screen": ["96 S....P..", "2C .......C", "00 .Z....N.", "FE S..H..NC"] }
+    },
+    {
+      "name": "200 + 100 は 2Ch で、キャリーが立つ",
+      "call": "SHOWAF",
+      "registers": { "A": 44, "CY": 1, "D": 2, "E": 0 },
+      "expect": { "screen": "2C", "registers": { "A": 44, "CY": 1, "E": 11 } }
+    }
+  ]
+}

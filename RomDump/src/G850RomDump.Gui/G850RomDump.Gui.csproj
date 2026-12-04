@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><AssemblyName>G850RomDump</AssemblyName><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors><ApplicationIcon>app.ico</ApplicationIcon></PropertyGroup>
+  <ItemGroup><EmbeddedResource Include="app.ico" LogicalName="app.ico" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../G850RomDump.Core/G850RomDump.Core.csproj" /></ItemGroup>
+  <ItemGroup><PackageReference Include="System.IO.Ports" Version="10.0.0" /></ItemGroup>
+</Project>

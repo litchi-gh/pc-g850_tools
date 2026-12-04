@@ -1,0 +1,17 @@
+{
+  "program": "09_keyboard.asm",
+  "tests": [
+    {
+      "name": "押していないキーは -",
+      "basic": "CALL &H100",
+      "maxCycles": 9000000,
+      "expect": { "screen": "-----", "state": "running" }
+    },
+    {
+      "name": "BREAK を押して離すと戻る",
+      "basic": "CALL &H100",
+      "keys": ["SPACE", "ON/BRK"],
+      "expect": { "screen": ["-----", ">"], "state": "ended" }
+    }
+  ]
+}

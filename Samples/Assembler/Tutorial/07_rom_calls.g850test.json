@@ -1,0 +1,17 @@
+{
+  "program": "07_rom_calls.asm",
+  "tests": [
+    {
+      "name": "題を出してキーを待つ",
+      "basic": "CALL &H100",
+      "maxCycles": 9000000,
+      "expect": { "screen": ["G850 COURSE", "PUSH ANY KEY"], "state": "running" }
+    },
+    {
+      "name": "何かキーを押すと BASIC に戻る",
+      "basic": "CALL &H100",
+      "keys": ["A"],
+      "expect": { "screen": ["G850 COURSE", "PUSH ANY KEY", ">"], "state": "ended" }
+    }
+  ]
+}

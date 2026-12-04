@@ -1,0 +1,28 @@
+{
+  // テスト エクスプローラー（フラスコのアイコン）に出る。1 件ずつ、プログラムを書き込んだ直後の状態から始まる。
+  "program": "hello.asm",
+  "tests": [
+    {
+      "name": "3 + 4 = 7",
+      "call": "add2",
+      "memory": { "WORK": [3, 4] },
+      "expect": { "registers": { "A": 7, "CY": 0 }, "memory": { "WORK+2": [7] } }
+    },
+    {
+      "name": "200 + 100 は桁上がり",
+      "call": "add2",
+      "memory": { "WORK": [200, 100] },
+      "expect": { "registers": { "A": 44, "CY": 1 } }
+    },
+    {
+      "name": "いちばん下の行に表示する",
+      "call": "start",
+      "expect": { "screen": "HELLO, PC-G850!" }
+    },
+    {
+      "name": "BASIC の CALL から",
+      "basic": "CALL &H100",
+      "expect": { "screen": "HELLO, PC-G850!" }
+    }
+  ]
+}

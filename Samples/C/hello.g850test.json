@@ -1,0 +1,7 @@
+{
+  "program": "hello.c",
+  "tests": [
+    { "name": "HELLO G850! と 6*7=42 を出してキーを待つ", "basic": "CALL &H200", "expect": { "screen": ["HELLO G850!", "6*7=42", "PRESS A KEY"], "state": "running" } },
+    { "name": "キーを押すと BASIC に戻る", "basic": "CALL &H200", "keys": ["A"], "expect": { "state": "ended" } }
+  ]
+}

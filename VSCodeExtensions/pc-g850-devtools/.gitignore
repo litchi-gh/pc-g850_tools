@@ -1,0 +1,11 @@
+node_modules/
+out/
+*.vsix
+*.tgz
+*.log
+server/bin/
+server/obj/
+# npm run copy:skill がリポジトリの skills/ から写すもの
+skills/
+# node scripts/npm-package.js が作る npm のパッケージ
+npm-dist/

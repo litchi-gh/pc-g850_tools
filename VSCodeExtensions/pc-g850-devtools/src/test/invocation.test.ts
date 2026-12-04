@@ -1,0 +1,55 @@
+// Copied from pc-e500_tools/VSCodeExtensions/pc-e500-devtools/src/test/invocation.test.ts (2026-12-02) and made over for the PC-G850 (g850asm).
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { describe, it } from "node:test";
+import { assemblerInvocation } from "../asm/invocation";
+
+describe("assembler invocation", () => {
+  it("runs an .exe directly with its arguments", () => {
+    assert.deepEqual(assemblerInvocation("C:\\t\\g850asm.exe", ["a&b.asm"]), { file: "C:\\t\\g850asm.exe", args: ["a&b.asm"], verbatim: false });
+  });
+
+  it("quotes every argument for cmd.exe", () => {
+    const result = assemblerInvocation("C:\\t\\g850asm.cmd", ["a&b.asm", "-D", "X=1"], "C:\\Windows\\System32\\cmd.exe");
+    assert.deepEqual(result, { file: "C:\\Windows\\System32\\cmd.exe", args: ["/d", "/s", "/c", '""C:\\t\\g850asm.cmd" "a&b.asm" "-D" "X=1""'], verbatim: true });
+  });
+
+  it("runs the .exe of the repository's app folder instead of its .cmd", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "g850asm-own-"));
+    try {
+      fs.mkdirSync(path.join(dir, "app"));
+      fs.writeFileSync(path.join(dir, "app", "g850asm.exe"), "");
+      const command = path.join(dir, "g850asm.cmd");
+      assert.deepEqual(assemblerInvocation(command, ["a%b.asm"]), { file: path.join(dir, "app", "g850asm.exe"), args: ["a%b.asm"], verbatim: false });
+      // A relative .cmd is not known to be the repository's.
+      assert.equal(assemblerInvocation("g850asm.cmd", ["a.asm"], "cmd.exe").file, "cmd.exe");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses an argument that could end the quoting", () => {
+    assert.throws(() => assemblerInvocation("g850asm.bat", ['a"&calc&"b.asm']));
+    assert.throws(() => assemblerInvocation("g850asm.cmd", ["a\nb.asm"]));
+    assert.throws(() => assemblerInvocation("g850asm.cmd", ["-D", "X%CMDCMDLINE:~-1%&calc&rem =1"]));
+  });
+
+  it("does not run commands hidden in file names", { skip: process.platform !== "win32" }, () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "g850asm-invocation-"));
+    try {
+      const wrapper = path.join(dir, "wrapper with space&.cmd");
+      fs.writeFileSync(wrapper, "@echo off\r\necho ARGS=%*\r\n");
+      for (const source of ["a&echo,x>INJECTED&.asm", "a|echo,x>INJECTED|.asm", "(a)^&echo,x>INJECTED.asm", "C:\\R&D\\prog.asm"]) {
+        const invocation = assemblerInvocation(wrapper, [source, "-D", "NAME=1"]);
+        const result = spawnSync(invocation.file, [...invocation.args], { cwd: dir, windowsHide: true, windowsVerbatimArguments: invocation.verbatim, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 10000 });
+        assert.equal(result.stdout.trim(), `ARGS="${source}" "-D" "NAME=1"`);
+        assert.ok(!fs.existsSync(path.join(dir, "INJECTED")), source);
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

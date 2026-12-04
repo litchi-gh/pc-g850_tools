@@ -1,0 +1,10 @@
+{
+  "program": "06_subroutine.asm",
+  "tests": [
+    { "name": "数字を数える", "call": "START", "expect": { "screen": ["PC-G850 IN 1999", "07"], "registers": { "B": 7 } } },
+    { "name": "ISDIG: '0' は数字", "call": "ISDIG", "registers": { "A": 48 }, "expect": { "registers": { "CY": 1, "A": 48 } } },
+    { "name": "ISDIG: '9' は数字", "call": "ISDIG", "registers": { "A": 57 }, "expect": { "registers": { "CY": 1 } } },
+    { "name": "ISDIG: '/'（'0' の前）は数字でない", "call": "ISDIG", "registers": { "A": 47 }, "expect": { "registers": { "CY": 0 } } },
+    { "name": "ISDIG: ':'（'9' の後）は数字でない", "call": "ISDIG", "registers": { "A": 58 }, "expect": { "registers": { "CY": 0 } } }
+  ]
+}

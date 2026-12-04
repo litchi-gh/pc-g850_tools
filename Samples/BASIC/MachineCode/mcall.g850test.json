@@ -1,0 +1,12 @@
+{
+  "program": "MCALL.BAS",
+  "tests": [
+    { "name": "USER で確保していなければ止まる", "expect": { "screen": "USER?", "state": "ended" } },
+    {
+      "name": "USER1FF のあと 1000 × 1000",
+      "basic": "MON\nUSER1FF",
+      "keys": ["BASIC", "CLS", "R", "U", "N", "ENTER", "1", "0", "0", "0", "ENTER", "1", "0", "0", "0", "ENTER"],
+      "expect": { "screen": "1000000", "variables": { "A": 1000, "B": 1000, "S": 3656 } }
+    }
+  ]
+}

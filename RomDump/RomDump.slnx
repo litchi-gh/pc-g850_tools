@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/G850RomDump.Core/G850RomDump.Core.csproj" />
+  <Project Path="src/G850RomDump.Gui/G850RomDump.Gui.csproj" />
+  <Project Path="tests/G850RomDump.Tests/G850RomDump.Tests.csproj" />
+</Solution>

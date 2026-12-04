@@ -1,0 +1,6 @@
+{
+  "program": "13_debug.asm",
+  "tests": [
+    { "name": "星を 5 つ並べる", "call": "START", "expect": { "screen": "*****", "registers": { "E": 5, "B": 0 } } }
+  ]
+}

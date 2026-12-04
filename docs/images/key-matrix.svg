@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" width="980" height="520" role="img" aria-labelledby="t d">
+  <title id="t">キーの行列</title>
+  <desc id="d">ポート 11h、12h で行を 1 本選び、ポート 10h で列を読む 10 行 × 8 列のキーの行列。ON と SHIFT は別のポート。</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; font-size: 14px; fill: #1F2933; }
+    .b { font-weight: 700; }
+    .h { font-weight: 700; font-size: 18px; }
+    .sub { font-size: 13px; fill: #52606D; }
+    .s { font-size: 12px; fill: #52606D; }
+    .m { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 13px; }
+    .ms { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 11px; }
+    .lbl { font-size: 12px; fill: #52606D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs><marker id="a1F2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F2933"/></marker></defs>
+  <rect x="0.5" y="0.5" width="979" height="519" rx="14" fill="#FFFFFF" stroke="#D9E0E8"/>
+  <text x="24" y="34" class="h">キーの行列（10 行 × 8 列）</text>
+  <text x="24" y="55" class="sub">出力のポート 11h、12h で行を 1 本だけ 1 にし、入力のポート 10h のビットで押されたキーを読む</text>
+  <text x="540" y="86" class="b" text-anchor="middle">出力: 行を選ぶ</text>
+  <rect x="150" y="96" width="78" height="36" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="189" y="111.5" class="b" text-anchor="middle">行 0</text>
+  <text x="189" y="126.5" class="ms" text-anchor="middle">11h:01h</text>
+  <rect x="228" y="96" width="78" height="36" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="267" y="111.5" class="b" text-anchor="middle">行 1</text>
+  <text x="267" y="126.5" class="ms" text-anchor="middle">11h:02h</text>
+  <rect x="306" y="96" width="78" height="36" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="345" y="111.5" class="b" text-anchor="middle">行 2</text>
+  <text x="345" y="126.5" class="ms" text-anchor="middle">11h:04h</text>
+  <rect x="384" y="96" width="78" height="36" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="423" y="111.5" class="b" text-anchor="middle">行 3</text>
+  <text x="423" y="126.5" class="ms" text-anchor="middle">11h:08h</text>
+  <rect x="462" y="96" width="78" height="36" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="501" y="111.5" class="b" text-anchor="middle">行 4</text>
+  <text x="501" y="126.5" class="ms" text-anchor="middle">11h:10h</text>
+  <rect x="540" y="96" width="78" height="36" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="579" y="111.5" class="b" text-anchor="middle">行 5</text>
+  <text x="579" y="126.5" class="ms" text-anchor="middle">11h:20h</text>
+  <rect x="618" y="96" width="78" height="36" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="657" y="111.5" class="b" text-anchor="middle">行 6</text>
+  <text x="657" y="126.5" class="ms" text-anchor="middle">11h:40h</text>
+  <rect x="696" y="96" width="78" height="36" rx="0" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="735" y="111.5" class="b" text-anchor="middle">行 7</text>
+  <text x="735" y="126.5" class="ms" text-anchor="middle">11h:80h</text>
+  <rect x="774" y="96" width="78" height="36" rx="0" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="813" y="111.5" class="b" text-anchor="middle">行 8</text>
+  <text x="813" y="126.5" class="ms" text-anchor="middle">12h:01h</text>
+  <rect x="852" y="96" width="78" height="36" rx="0" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="891" y="111.5" class="b" text-anchor="middle">行 9</text>
+  <text x="891" y="126.5" class="ms" text-anchor="middle">12h:02h</text>
+  <text x="24" y="124" class="b">入力: 10h</text>
+  <rect x="64" y="132" width="86" height="32" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="107" y="153" class="s" text-anchor="middle">列 0（01h）</text>
+  <rect x="150" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="189" y="153" class="m" text-anchor="middle">OFF</text>
+  <rect x="228" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="267" y="153" class="m" text-anchor="middle">A</text>
+  <rect x="306" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="345" y="153" class="m" text-anchor="middle">Z</text>
+  <rect x="384" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="423" y="153" class="m" text-anchor="middle">BASIC</text>
+  <rect x="462" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="501" y="153" text-anchor="middle">←</text>
+  <rect x="540" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="579" y="153" class="m" text-anchor="middle">L</text>
+  <rect x="618" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="657" y="153" class="m" text-anchor="middle">I</text>
+  <rect x="696" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="735" y="153" class="m" text-anchor="middle">P</text>
+  <rect x="774" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="813" y="153" class="m" text-anchor="middle">nPr</text>
+  <rect x="852" y="132" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="891" y="153" class="m" text-anchor="middle">2ndF</text>
+  <rect x="64" y="164" width="86" height="32" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="107" y="185" class="s" text-anchor="middle">列 1（02h）</text>
+  <rect x="150" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="189" y="185" class="m" text-anchor="middle">Q</text>
+  <rect x="228" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="267" y="185" class="m" text-anchor="middle">S</text>
+  <rect x="306" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="345" y="185" class="m" text-anchor="middle">X</text>
+  <rect x="384" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="423" y="185" class="m" text-anchor="middle">TEXT</text>
+  <rect x="462" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="501" y="185" text-anchor="middle">→</text>
+  <rect x="540" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="579" y="185" class="m" text-anchor="middle">;</text>
+  <rect x="618" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="657" y="185" class="m" text-anchor="middle">O</text>
+  <rect x="696" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="735" y="185" class="m" text-anchor="middle">BS</text>
+  <rect x="774" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="813" y="185" text-anchor="middle">→DEG</text>
+  <rect x="852" y="164" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="891" y="185" class="m" text-anchor="middle">sin</text>
+  <rect x="64" y="196" width="86" height="32" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="107" y="217" class="s" text-anchor="middle">列 2（04h）</text>
+  <rect x="150" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="189" y="217" class="m" text-anchor="middle">W</text>
+  <rect x="228" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="267" y="217" class="m" text-anchor="middle">D</text>
+  <rect x="306" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="345" y="217" class="m" text-anchor="middle">C</text>
+  <rect x="384" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="423" y="217" class="m" text-anchor="middle">CAPS</text>
+  <rect x="462" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="501" y="217" class="m" text-anchor="middle">ANS</text>
+  <rect x="540" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="579" y="217" class="m" text-anchor="middle">CONST</text>
+  <rect x="618" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="657" y="217" class="m" text-anchor="middle">INS</text>
+  <rect x="696" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="735" y="217" text-anchor="middle">π</text>
+  <rect x="774" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="813" y="217" text-anchor="middle">√</text>
+  <rect x="852" y="196" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="891" y="217" class="m" text-anchor="middle">cos</text>
+  <rect x="64" y="228" width="86" height="32" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="107" y="249" class="s" text-anchor="middle">列 3（08h）</text>
+  <rect x="150" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="189" y="249" class="m" text-anchor="middle">E</text>
+  <rect x="228" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="267" y="249" class="m" text-anchor="middle">F</text>
+  <rect x="306" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="345" y="249" class="m" text-anchor="middle">V</text>
+  <rect x="384" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="423" y="249" text-anchor="middle">カナ</text>
+  <rect x="462" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="501" y="249" class="m" text-anchor="middle">0</text>
+  <rect x="540" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="579" y="249" class="m" text-anchor="middle">1</text>
+  <rect x="618" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="657" y="249" class="m" text-anchor="middle">4</text>
+  <rect x="696" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="735" y="249" class="m" text-anchor="middle">7</text>
+  <rect x="774" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="813" y="249" text-anchor="middle">x²</text>
+  <rect x="852" y="228" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="891" y="249" class="m" text-anchor="middle">ln</text>
+  <rect x="64" y="260" width="86" height="32" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="107" y="281" class="s" text-anchor="middle">列 4（10h）</text>
+  <rect x="150" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="189" y="281" class="m" text-anchor="middle">R</text>
+  <rect x="228" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="267" y="281" class="m" text-anchor="middle">G</text>
+  <rect x="306" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="345" y="281" class="m" text-anchor="middle">B</text>
+  <rect x="384" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="423" y="281" class="m" text-anchor="middle">TAB</text>
+  <rect x="462" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="501" y="281" class="m" text-anchor="middle">.</text>
+  <rect x="540" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="579" y="281" class="m" text-anchor="middle">2</text>
+  <rect x="618" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="657" y="281" class="m" text-anchor="middle">5</text>
+  <rect x="696" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="735" y="281" class="m" text-anchor="middle">8</text>
+  <rect x="774" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="813" y="281" class="m" text-anchor="middle">y^x</text>
+  <rect x="852" y="260" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="891" y="281" class="m" text-anchor="middle">log</text>
+  <rect x="64" y="292" width="86" height="32" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="107" y="313" class="s" text-anchor="middle">列 5（20h）</text>
+  <rect x="150" y="292" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="189" y="313" class="m" text-anchor="middle">T</text>
+  <rect x="228" y="292" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="267" y="313" class="m" text-anchor="middle">H</text>
+  <rect x="306" y="292" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="345" y="313" class="m" text-anchor="middle">N</text>
+  <rect x="384" y="292" width="78" height="32" rx="0" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.8"/>
+  <text x="423" y="313" class="m" text-anchor="middle">SPACE</text>
+  <rect x="462" y="292" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="501" y="313" class="m" text-anchor="middle">=</text>
+  <rect x="540" y="292" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="579" y="313" class="m" text-anchor="middle">3</text>
+  <rect x="618" y="292" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="657" y="313" class="m" text-anchor="middle">6</text>
+  <rect x="696" y="292" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="735" y="313" class="m" text-anchor="middle">9</text>
+  <rect x="774" y="292" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="813" y="313" class="m" text-anchor="middle">(</text>
+  <rect x="852" y="292" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="891" y="313" class="m" text-anchor="middle">tan</text>
+  <rect x="64" y="324" width="86" height="32" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="107" y="345" class="s" text-anchor="middle">列 6（40h）</text>
+  <rect x="150" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="189" y="345" class="m" text-anchor="middle">Y</text>
+  <rect x="228" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="267" y="345" class="m" text-anchor="middle">J</text>
+  <rect x="306" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="345" y="345" class="m" text-anchor="middle">M</text>
+  <rect x="384" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <polyline points="423,332 423,348" fill="none" stroke="#1F2933" stroke-width="1.6" marker-end="url(#a1F2933)"/>
+  <rect x="462" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="501" y="345" class="m" text-anchor="middle">+</text>
+  <rect x="540" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="579" y="345" text-anchor="middle">−</text>
+  <rect x="618" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="657" y="345" class="m" text-anchor="middle">*</text>
+  <rect x="696" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="735" y="345" class="m" text-anchor="middle">/</text>
+  <rect x="774" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="813" y="345" class="m" text-anchor="middle">1/x</text>
+  <rect x="852" y="324" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="891" y="345" text-anchor="middle">F←→E</text>
+  <rect x="64" y="356" width="86" height="32" rx="0" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="107" y="377" class="s" text-anchor="middle">列 7（80h）</text>
+  <rect x="150" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="189" y="377" class="m" text-anchor="middle">U</text>
+  <rect x="228" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="267" y="377" class="m" text-anchor="middle">K</text>
+  <rect x="306" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="345" y="377" class="m" text-anchor="middle">,</text>
+  <rect x="384" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <polyline points="423,380 423,364" fill="none" stroke="#1F2933" stroke-width="1.6" marker-end="url(#a1F2933)"/>
+  <rect x="462" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="501" y="377" class="m" text-anchor="middle">RETURN</text>
+  <rect x="540" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="579" y="377" class="m" text-anchor="middle">M+</text>
+  <rect x="618" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="657" y="377" text-anchor="middle">R・CM</text>
+  <rect x="696" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="735" y="377" class="m" text-anchor="middle">)</text>
+  <rect x="774" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="813" y="377" class="m" text-anchor="middle">MDF</text>
+  <rect x="852" y="356" width="78" height="32" rx="0" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <text x="891" y="377" class="m" text-anchor="middle">CLS</text>
+  <text x="24" y="418" class="s">例: SPACE は行 3・列 5。11h に 08h を書き、少し待ってから 10h の bit 5（20h）を見る</text>
+  <text x="24" y="438" class="s">行列の外: ON（BREAK）は 1Fh の bit 7。SHIFT は 11h の bit 3 を 1 にしてから 13h の bit 0</text>
+  <text x="24" y="458" class="s">ROM は行を出すたびに約 1,900 ステート待つ。読み終わると 11h を 0、12h を C0h に戻す</text>
+  <text x="24" y="478" class="s">同じ行のキーは同時押しでも全部読める。3 つ以上で長方形の角になると、押していない角も押されたように見える（推定）</text>
+  <rect x="24" y="498" width="14" height="14" rx="3" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="44" y="509" class="s">11h の行</text>
+  <rect x="122.8" y="498" width="14" height="14" rx="3" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1.2"/>
+  <text x="142.8" y="509" class="s">12h の行</text>
+  <rect x="221.6" y="498" width="14" height="14" rx="3" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.2"/>
+  <text x="241.6" y="509" class="s">10h の列</text>
+  <rect x="320.4" y="498" width="14" height="14" rx="3" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.2"/>
+  <text x="340.4" y="509" class="s">例の SPACE</text>
+</svg>

@@ -1,0 +1,750 @@
+{
+  "name": "pc-g850-devtools",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "litchi-gh",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/litchi-gh/pc-g850_tools.git"
+  },
+  "bugs": {
+    "url": "https://github.com/litchi-gh/pc-g850_tools/issues"
+  },
+  "homepage": "https://github.com/litchi-gh/pc-g850_tools#readme",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#2f3a44",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "activationEvents": [
+    "workspaceContains:**/*.g850test.json",
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%untrusted%",
+      "restrictedConfigurations": [
+        "pcG850.asm.assemblerPath",
+        "pcG850.emulatorPath",
+        "pcG850.corePath",
+        "pcG850.romPath",
+        "pcG850.serverPath",
+        "pcG850.c.zccPath",
+        "pcG850.sdas.sdccPath"
+      ]
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "pc-g850-basic",
+        "aliases": [
+          "PC-G850 BASIC"
+        ],
+        "extensions": [
+          ".bas"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./media/file-basic.svg",
+          "dark": "./media/file-basic.svg"
+        }
+      },
+      {
+        "id": "pc-g850-asm",
+        "aliases": [
+          "PC-G850 Assembly",
+          "Z80 Assembly",
+          "g850asm"
+        ],
+        "extensions": [
+          ".asm",
+          ".s",
+          ".inc"
+        ],
+        "configuration": "./language-configuration-asm.json",
+        "icon": {
+          "light": "./media/file-asm.svg",
+          "dark": "./media/file-asm.svg"
+        }
+      },
+      {
+        "id": "pc-g850-lcd",
+        "aliases": [
+          "PC-G850 LCD"
+        ],
+        "extensions": [
+          ".lcd",
+          ".pixels",
+          ".spr"
+        ],
+        "icon": {
+          "light": "./media/file-lcd.svg",
+          "dark": "./media/file-lcd.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pc-g850-basic",
+        "scopeName": "source.pc-g850-basic",
+        "path": "./syntaxes/pc-g850-basic.tmLanguage.json"
+      },
+      {
+        "language": "pc-g850-asm",
+        "scopeName": "source.pc-g850-asm",
+        "path": "./syntaxes/pc-g850-asm.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "pcG850.openAsBasic",
+        "title": "%command.openAsBasic%",
+        "category": "PC-G850"
+      },
+      {
+        "command": "pcG850.openAsAsm",
+        "title": "%command.openAsAsm%",
+        "category": "PC-G850"
+      },
+      {
+        "command": "pcG850.assemble",
+        "title": "%command.assemble%",
+        "category": "PC-G850"
+      },
+      {
+        "command": "pcG850.newProgram",
+        "title": "%command.newProgram%",
+        "category": "PC-G850",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "pcG850.newPicture",
+        "title": "%command.newPicture%",
+        "category": "PC-G850",
+        "icon": "$(paintcan)"
+      },
+      {
+        "command": "pcG850.copyIncludes",
+        "title": "%command.copyIncludes%",
+        "category": "PC-G850"
+      },
+      {
+        "command": "pcG850.placeSkill",
+        "title": "%command.placeSkill%",
+        "category": "PC-G850"
+      },
+      {
+        "command": "pcG850.checkSetup",
+        "title": "%command.checkSetup%",
+        "category": "PC-G850",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "pcG850.makeBin",
+        "title": "%command.makeBin%",
+        "category": "PC-G850",
+        "icon": "$(file-binary)"
+      },
+      {
+        "command": "pcG850.openEmulator",
+        "title": "%command.openEmulator%",
+        "category": "PC-G850",
+        "icon": "$(device-mobile)"
+      },
+      {
+        "command": "pcG850.openDebugger",
+        "title": "%command.openDebugger%",
+        "category": "PC-G850",
+        "icon": "$(debug-console)"
+      },
+      {
+        "command": "pcG850.debugFile",
+        "title": "%command.debugFile%",
+        "category": "PC-G850",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "pcG850.runFile",
+        "title": "%command.runFile%",
+        "category": "PC-G850",
+        "icon": "$(play)"
+      },
+      {
+        "command": "pcG850.setupCIntelliSense",
+        "title": "%command.setupCIntelliSense%",
+        "category": "PC-G850"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "pcG850.lcd",
+        "displayName": "%lcd.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.lcd"
+          },
+          {
+            "filenamePattern": "*.pixels"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "pcG850.spr",
+        "displayName": "%spr.displayName%",
+        "selector": [
+          {
+            "filenamePattern": "*.spr"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "pcG850.explorer",
+        "label": "PC-G850"
+      }
+    ],
+    "menus": {
+      "file/newFile": [
+        {
+          "command": "pcG850.newProgram",
+          "group": "file"
+        },
+        {
+          "command": "pcG850.newPicture",
+          "group": "file"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "pcG850.assemble",
+          "when": "editorLangId == pc-g850-asm"
+        },
+        {
+          "command": "pcG850.makeBin",
+          "when": "editorLangId == pc-g850-asm"
+        },
+        {
+          "command": "pcG850.debugFile",
+          "when": "editorLangId == pc-g850-asm || editorLangId == pc-g850-basic || editorLangId == c"
+        },
+        {
+          "command": "pcG850.runFile",
+          "when": "editorLangId == pc-g850-asm || editorLangId == pc-g850-basic || editorLangId == c"
+        }
+      ],
+      "pcG850.explorer": [
+        {
+          "command": "pcG850.newProgram",
+          "group": "1_create@1"
+        },
+        {
+          "command": "pcG850.newPicture",
+          "group": "1_create@2"
+        },
+        {
+          "command": "pcG850.copyIncludes",
+          "group": "2_place@1"
+        },
+        {
+          "command": "pcG850.placeSkill",
+          "group": "2_place@2"
+        },
+        {
+          "command": "pcG850.setupCIntelliSense",
+          "group": "2_place@3"
+        }
+      ],
+      "explorer/context": [
+        {
+          "submenu": "pcG850.explorer",
+          "group": "navigation@19",
+          "when": "resourceScheme == file && explorerResourceIsFolder"
+        },
+        {
+          "command": "pcG850.openAsBasic",
+          "group": "navigation@20",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "pcG850.openAsAsm",
+          "group": "navigation@21",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "pcG850.makeBin",
+          "group": "navigation@22",
+          "when": "resourceScheme == file && resourceLangId == pc-g850-asm"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "pcG850.openAsBasic",
+          "group": "navigation@20",
+          "when": "resourceScheme == file && editorLangId != pc-g850-basic"
+        },
+        {
+          "command": "pcG850.openAsAsm",
+          "group": "navigation@21",
+          "when": "resourceScheme == file && editorLangId != pc-g850-asm"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "pcG850.assemble",
+          "group": "navigation@20",
+          "when": "editorLangId == pc-g850-asm"
+        },
+        {
+          "command": "pcG850.makeBin",
+          "group": "navigation@19",
+          "when": "editorLangId == pc-g850-asm"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "command": "pcG850.debugFile",
+          "group": "navigation@1",
+          "when": "editorLangId == pc-g850-asm || editorLangId == pc-g850-basic || editorLangId == c"
+        },
+        {
+          "command": "pcG850.runFile",
+          "group": "navigation@2",
+          "when": "editorLangId == pc-g850-asm || editorLangId == pc-g850-basic || editorLangId == c"
+        },
+        {
+          "command": "pcG850.makeBin",
+          "group": "navigation@3",
+          "when": "editorLangId == pc-g850-asm"
+        }
+      ]
+    },
+    "configuration": [
+      {
+        "title": "%config.emulatorPaths.title%",
+        "properties": {
+          "pcG850.emulatorPath": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%config.emulatorPath%",
+            "order": 0
+          },
+          "pcG850.romPath": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%config.romPath%",
+            "order": 1
+          },
+          "pcG850.corePath": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%config.corePath%",
+            "order": 2
+          },
+          "pcG850.serverPath": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%config.serverPath%",
+            "order": 3
+          }
+        }
+      },
+      {
+        "title": "%config.toolPaths.title%",
+        "properties": {
+          "pcG850.asm.assemblerPath": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%config.assemblerPath%",
+            "order": 0
+          },
+          "pcG850.c.zccPath": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%config.zccPath%",
+            "order": 1
+          },
+          "pcG850.sdas.sdccPath": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%config.sdccPath%",
+            "order": 2
+          }
+        }
+      },
+      {
+        "title": "%config.basic.title%",
+        "properties": {
+          "pcG850.basic.requireLineNumbers": {
+            "type": "boolean",
+            "default": true,
+            "description": "%config.requireLineNumbers%"
+          },
+          "pcG850.basic.checkMissingTargets": {
+            "type": "boolean",
+            "default": true,
+            "description": "%config.checkMissingTargets%"
+          }
+        }
+      },
+      {
+        "title": "%config.asm.title%",
+        "properties": {
+          "pcG850.asm.includeDirectories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "description": "%config.includeDirectories%"
+          },
+          "pcG850.asm.defines": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "default": {},
+            "description": "%config.defines%"
+          },
+          "pcG850.asm.syntax": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "builtin",
+              "g850asm",
+              "sdas"
+            ],
+            "default": "auto",
+            "enumDescriptions": [
+              "%config.asmSyntax.auto%",
+              "%config.asmSyntax.builtin%",
+              "%config.asmSyntax.g850asm%",
+              "%config.asmSyntax.sdas%"
+            ],
+            "markdownDescription": "%config.asmSyntax%"
+          },
+          "pcG850.sdas.linkOptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "-b",
+              "_CODE=0x100"
+            ],
+            "markdownDescription": "%config.sdasLinkOptions%"
+          },
+          "pcG850.asm.assembler": {
+            "type": "string",
+            "enum": [
+              "g850asm",
+              "builtin"
+            ],
+            "default": "g850asm",
+            "enumDescriptions": [
+              "%config.asmAssembler.g850asm%",
+              "%config.asmAssembler.builtin%"
+            ],
+            "markdownDescription": "%config.asmAssembler%"
+          }
+        }
+      },
+      {
+        "title": "%config.c.title%",
+        "properties": {
+          "pcG850.c.compiler": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "builtin",
+              "z88dk"
+            ],
+            "default": "auto",
+            "enumDescriptions": [
+              "%config.cCompiler.auto%",
+              "%config.cCompiler.builtin%",
+              "%config.cCompiler.z88dk%"
+            ],
+            "markdownDescription": "%config.cCompiler%"
+          },
+          "pcG850.c.options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "-clib=g850b",
+              "-pragma-define:CRT_ORG_CODE=0x200",
+              "-pragma-define:REGISTER_SP=0x200",
+              "-lm"
+            ],
+            "markdownDescription": "%config.cOptions%"
+          }
+        }
+      },
+      {
+        "title": "%config.emulator.title%",
+        "properties": {
+          "pcG850.speed": {
+            "type": "number",
+            "default": 1,
+            "description": "%config.speed%"
+          },
+          "pcG850.openPanelOnDebug": {
+            "type": "boolean",
+            "default": true,
+            "description": "%config.openPanelOnDebug%"
+          },
+          "pcG850.appearance": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "PC-G850",
+              "PC-G850S",
+              "PC-G850V",
+              "PC-G850VS",
+              "PC-E200",
+              "PC-E220",
+              "PC-G801",
+              "PC-G802",
+              "PC-G811",
+              "PC-G803",
+              "PC-G805",
+              "PC-G813",
+              "PC-G820",
+              "PC-G830",
+              "PC-G815"
+            ],
+            "default": "auto",
+            "markdownDescription": "%config.appearance%"
+          }
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "pc-g850-asm",
+        "path": "./snippets/asm.json"
+      },
+      {
+        "language": "pc-g850-basic",
+        "path": "./snippets/basic.json"
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "pc-g850-asm"
+      },
+      {
+        "language": "pc-g850-basic"
+      },
+      {
+        "language": "c"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "pc-g850",
+        "label": "%debugger.label%",
+        "languages": [
+          "pc-g850-asm",
+          "pc-g850-basic",
+          "c"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "%launch.program%",
+                "default": "${file}"
+              },
+              "entry": {
+                "type": "string",
+                "description": "%launch.entry%"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "basic",
+                  "direct"
+                ],
+                "default": "basic",
+                "enumDescriptions": [
+                  "%launch.mode.basic%",
+                  "%launch.mode.direct%"
+                ],
+                "description": "%launch.mode%"
+              },
+              "registers": {
+                "type": "object",
+                "description": "%launch.registers%"
+              },
+              "memory": {
+                "type": "object",
+                "description": "%launch.memory%"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": false,
+                "description": "%launch.stopOnEntry%"
+              },
+              "stopOnReturn": {
+                "type": "boolean",
+                "default": false,
+                "description": "%launch.stopOnReturn%"
+              },
+              "rom": {
+                "type": "string",
+                "description": "%launch.rom%"
+              },
+              "state": {
+                "type": "string",
+                "description": "%launch.state%"
+              },
+              "speed": {
+                "type": "number",
+                "description": "%launch.speed%"
+              },
+              "compiler": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "builtin",
+                  "z88dk"
+                ],
+                "enumDescriptions": [
+                  "%config.cCompiler.auto%",
+                  "%config.cCompiler.builtin%",
+                  "%config.cCompiler.z88dk%"
+                ],
+                "description": "%launch.compiler%"
+              },
+              "syntax": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "builtin",
+                  "g850asm",
+                  "sdas"
+                ],
+                "enumDescriptions": [
+                  "%config.asmSyntax.auto%",
+                  "%config.asmSyntax.builtin%",
+                  "%config.asmSyntax.g850asm%",
+                  "%config.asmSyntax.sdas%"
+                ],
+                "description": "%launch.syntax%"
+              },
+              "assembler": {
+                "type": "string",
+                "enum": [
+                  "g850asm",
+                  "builtin"
+                ],
+                "enumDescriptions": [
+                  "%config.asmAssembler.g850asm%",
+                  "%config.asmAssembler.builtin%"
+                ],
+                "description": "%launch.assembler%"
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "pc-g850",
+            "request": "launch",
+            "name": "%launch.name.run%",
+            "program": "${file}",
+            "mode": "basic",
+            "stopOnEntry": false
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "%snippet.call.label%",
+            "body": {
+              "type": "pc-g850",
+              "request": "launch",
+              "name": "%snippet.call.name%",
+              "program": "^\"\\${file}\"",
+              "mode": "basic",
+              "stopOnEntry": false
+            }
+          },
+          {
+            "label": "%snippet.direct.label%",
+            "body": {
+              "type": "pc-g850",
+              "request": "launch",
+              "name": "%snippet.direct.name%",
+              "program": "^\"\\${file}\"",
+              "mode": "direct",
+              "entry": "start",
+              "registers": {},
+              "stopOnEntry": true,
+              "stopOnReturn": true
+            }
+          },
+          {
+            "label": "%snippet.builtinC.label%",
+            "body": {
+              "type": "pc-g850",
+              "request": "launch",
+              "name": "%snippet.builtinC.name%",
+              "program": "^\"\\${file}\"",
+              "compiler": "builtin"
+            }
+          }
+        ]
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": "*.g850test.json",
+        "url": "./schemas/g850test.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "node node_modules/typescript/bin/tsc -p .",
+    "watch": "node node_modules/typescript/bin/tsc -watch -p .",
+    "test": "npm run compile && node --test out/test/**/*.test.js",
+    "copy:skill": "node -e \"const fs=require('fs');fs.rmSync('skills',{recursive:true,force:true});fs.cpSync('../../skills','skills',{recursive:true})\"",
+    "vscode:prepublish": "npm run copy:skill",
+    "package": "npm run compile && npm run build:server && npx @vscode/vsce package",
+    "build:server": "dotnet build server -c Release -o out/server -nologo -v q",
+    "package:npm": "npm run compile && npm run build:server && npm run copy:skill && node scripts/npm-package.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.7.2"
+  },
+  "keywords": [
+    "PC-G850",
+    "PC-G850V",
+    "SHARP",
+    "pocket computer",
+    "Z80"
+  ]
+}

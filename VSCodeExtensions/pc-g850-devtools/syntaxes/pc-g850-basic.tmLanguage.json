@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "PC-G850 BASIC",
+  "scopeName": "source.pc-g850-basic",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#line-numbers"
+    },
+    {
+      "include": "#labels"
+    },
+    {
+      "include": "#statements"
+    },
+    {
+      "include": "#functions"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#variables"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.apostrophe.pc-g850-basic",
+          "match": "'.*$"
+        },
+        {
+          "name": "comment.line.rem.pc-g850-basic",
+          "match": "(?i)REM.*$"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.pc-g850-basic",
+      "begin": "\"",
+      "end": "\"|$"
+    },
+    "line-numbers": {
+      "match": "^\\s*(\\d+)",
+      "captures": {
+        "1": {
+          "name": "constant.numeric.line-number.pc-g850-basic"
+        }
+      }
+    },
+    "labels": {
+      "name": "entity.name.label.pc-g850-basic",
+      "match": "(?i)\\*[A-Z][A-Z0-9]*"
+    },
+    "statements": {
+      "name": "keyword.control.pc-g850-basic",
+      "match": "(?i)(?:RANDOMIZE|ENDSWITCH|LNINPUT|RESTORE|GCURSOR|DEFAULT|DELETE|DEGREE|RADIAN|GPRINT|PRESET|LFILES|PIOSET|PIOPUT|HDCOPY|REPEAT|LOCATE|LPRINT|RETURN|CIRCLE|SWITCH|OUTPUT|APPEND|LLIST|CLOAD|CSAVE|BLOAD|RENUM|FILES|LCOPY|BSAVE|CLOSE|TROFF|CLEAR|USING|ERASE|SPOUT|SPINP|ENDIF|UNTIL|PRINT|INPUT|GOSUB|PAINT|WHILE|CONT|PASS|LIST|LOAD|AUTO|OPEN|SAVE|GRAD|BEEP|WAIT|GOTO|TRON|CALL|POKE|PSET|KILL|NEXT|STOP|READ|DATA|LINE|ELSE|WEND|CASE|STEP|THEN|MON|RUN|NEW|DIM|OUT|CLS|FOR|LET|REM|END|ON|IF|TO|AS)"
+    },
+    "functions": {
+      "name": "support.function.pc-g850-basic",
+      "match": "(?i)(?:PIOGET|INKEY\\$|RIGHT\\$|POINT|LEFT\\$|FACT|PEEK|VDEG|MID\\$|CHR\\$|STR\\$|HEX\\$|DMS\\$|MDF|REC|POL|TEN|RCP|ROT|SQU|CUR|HSN|HCS|HTN|AHS|AHC|AHT|LOG|EXP|SQR|SIN|COS|TAN|INT|ABS|SGN|DEG|DMS|ASN|ACS|ATN|RND|AND|NOT|XOR|INP|FRE|EOF|LOF|NCR|NPR|CUB|MOD|FIX|ASC|VAL|LEN|LN|OR|PI)"
+    },
+    "numbers": {
+      "name": "constant.numeric.pc-g850-basic",
+      "match": "(?i)(?:&H[0-9A-F]+|(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:E[+-]?\\d+)?)"
+    },
+    "variables": {
+      "name": "variable.other.pc-g850-basic",
+      "match": "(?i)[A-Z][A-Z0-9]*\\$?"
+    },
+    "operators": {
+      "name": "keyword.operator.pc-g850-basic",
+      "match": "<>|><|<=|=<|>=|=>|[-+*/\\^=<>]"
+    }
+  }
+}

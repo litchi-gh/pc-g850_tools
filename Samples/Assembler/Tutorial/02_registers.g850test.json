@@ -1,0 +1,15 @@
+{
+  "program": "02_registers.asm",
+  "tests": [
+    {
+      "name": "0180h から 200、200、34h、12h を書く",
+      "call": "START",
+      "expect": { "memory": { "WORK": [200, 200, 52, 18] }, "registers": { "A": 200, "HL": "1234H" } }
+    },
+    {
+      "name": "BASIC の PEEK で読む",
+      "basic": "CALL &H100\nPRINT PEEK &H180;PEEK &H182+256*PEEK &H183",
+      "expect": { "screen": "200.4660." }
+    }
+  ]
+}

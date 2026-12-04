@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/G850Disassembler.Core/G850Disassembler.Core.csproj" />
+  <Project Path="src/G850Disassembler.Cli/G850Disassembler.Cli.csproj" />
+  <Project Path="src/G850Disassembler.Gui/G850Disassembler.Gui.csproj" />
+  <Project Path="tests/G850Disassembler.Tests/G850Disassembler.Tests.csproj" />
+</Solution>

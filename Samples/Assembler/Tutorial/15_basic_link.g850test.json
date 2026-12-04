@@ -1,0 +1,13 @@
+{
+  "program": "15_basic_link.asm",
+  "tests": [
+    { "name": "1000 × 1000 = 1000000", "call": "START", "memory": { "NUMA": [232, 3], "NUMB": [232, 3] }, "expect": { "memory": { "RESULT": [64, 66, 15, 0] } } },
+    { "name": "65535 × 65535 = FFFE0001h", "call": "START", "memory": { "NUMA": [255, 255], "NUMB": [255, 255] }, "expect": { "memory": { "RESULT": [1, 0, 254, 255] } } },
+    { "name": "MUL16 をレジスタで: 300 × 200", "call": "MUL16", "registers": { "BC": 300, "DE": 200 }, "expect": { "registers": { "HL": 60000, "DE": 0 } } },
+    {
+      "name": "BASIC から POKE、CALL、PEEK",
+      "basic": "POKE &H1F0,7,0,6,0\nCALL &H100\nPRINT PEEK &H1F4",
+      "expect": { "screen": "42." }
+    }
+  ]
+}

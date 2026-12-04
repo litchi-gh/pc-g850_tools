@@ -1,0 +1,11 @@
+{
+  "program": "sum.asm",
+  "assembler": "builtin",
+  "tests": [
+    { "name": "1 から 10 までで 55", "call": "START", "memory": { "NUM": [10] }, "expect": { "memory": { "SUM": [55, 0] } } },
+    { "name": "1 から 100 までで 5050（13BAh）", "call": "START", "memory": { "NUM": [100] }, "expect": { "memory": { "SUM": [186, 19] } } },
+    { "name": "1 から 255 までで 32640（7F80h）", "call": "START", "memory": { "NUM": [255] }, "expect": { "memory": { "SUM": [128, 127] } } },
+    { "name": "N = 0 なら 0", "call": "START", "memory": { "NUM": [0], "SUM": [1, 1] }, "expect": { "memory": { "SUM": [0, 0] } } },
+    { "name": "BASIC の CALL から（NUM は 10 のまま）", "basic": "CALL &H100\nPRINT PEEK &H115", "expect": { "screen": "55" } }
+  ]
+}

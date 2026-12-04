@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 714" width="980" height="714" role="img" aria-labelledby="t d">
+  <title id="t">ROM の 22 頁の中身</title>
+  <desc id="d">PC-G850V 系の ROM の頁 0〜21 の中身の要約と、空きを除いて使っている割合。</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; font-size: 14px; fill: #1F2933; }
+    .b { font-weight: 700; }
+    .h { font-weight: 700; font-size: 18px; }
+    .sub { font-size: 13px; fill: #52606D; }
+    .s { font-size: 12px; fill: #52606D; }
+    .m { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 13px; }
+    .ms { font-family: "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace; font-size: 11px; }
+    .lbl { font-size: 12px; fill: #52606D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <defs></defs>
+  <rect x="0.5" y="0.5" width="979" height="713" rx="14" fill="#FFFFFF" stroke="#D9E0E8"/>
+  <text x="24" y="34" class="h">ROM の 22 頁の中身</text>
+  <text x="24" y="55" class="sub">頁 0 は 8000h〜BFFFh にいつも見え、頁 1〜21 はポート 69h で選んで C000h〜FFFFh に見せる</text>
+  <text x="24" y="100" class="b">頁</text>
+  <text x="64" y="100" class="s">見える所</text>
+  <text x="136" y="100" class="b">中身</text>
+  <text x="790" y="100" class="s">使っている割合</text>
+  <rect x="20" y="113" width="940" height="22" rx="4" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1"/>
+  <text x="30" y="129" class="b">頁 0</text>
+  <text x="70" y="128" class="ms">8000h</text>
+  <text x="136" y="128" class="s">システム。数、表示、液晶、キー、電源、11 ピン、頁をまたぐ呼び出し、割り込み、呼び出し口の表</text>
+  <rect x="790" y="119" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="119" width="119.4" height="10" rx="2" fill="#2F6DB5"/>
+  <text x="918" y="128" class="ms">99.5%</text>
+  <rect x="20" y="137" width="940" height="22" rx="4" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="30" y="153" class="b">頁 1</text>
+  <text x="70" y="152" class="ms">C000h</text>
+  <text x="136" y="152" class="s">BASIC の中心。起動、RAM の初期化、命令名の表、中間コードへの変換と戻し、入出力、OPEN/CLOSE</text>
+  <rect x="790" y="143" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="143" width="118.8" height="10" rx="2" fill="#2F855A"/>
+  <text x="918" y="152" class="ms">99.0%</text>
+  <rect x="20" y="161" width="940" height="22" rx="4" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="30" y="177" class="b">頁 2</text>
+  <text x="70" y="176" class="ms">C000h</text>
+  <text x="136" y="176" class="s">BASIC の命令、式の評価、数値計算の元の組、文字列の関数、プリンタと 11 ピン</text>
+  <rect x="790" y="167" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="167" width="119.8" height="10" rx="2" fill="#2F855A"/>
+  <text x="918" y="176" class="ms">99.8%</text>
+  <rect x="20" y="185" width="940" height="22" rx="4" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="30" y="201" class="b">頁 3</text>
+  <text x="70" y="200" class="ms">C000h</text>
+  <text x="136" y="200" class="s">画面の下請け、ファイルと 11 ピンの画面、CASL、機械語モニタ、コントラスト</text>
+  <rect x="790" y="191" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="191" width="119.5" height="10" rx="2" fill="#B7791F"/>
+  <text x="918" y="200" class="ms">99.6%</text>
+  <rect x="20" y="209" width="940" height="22" rx="4" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="30" y="225" class="b">頁 4</text>
+  <text x="70" y="224" class="ms">C000h</text>
+  <text x="136" y="224" class="s">ファイルの命令、BASE-n、ブレークポイント、ローマ字かな変換、フォント、STAT</text>
+  <rect x="790" y="215" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="215" width="109.1" height="10" rx="2" fill="#B7791F"/>
+  <text x="918" y="224" class="ms">90.9%</text>
+  <rect x="20" y="233" width="940" height="22" rx="4" fill="#FDECEA" stroke="#C0392B" stroke-width="1"/>
+  <text x="30" y="249" class="b">頁 5</text>
+  <text x="70" y="248" class="ms">C000h</text>
+  <text x="136" y="248" class="s">Z80 アセンブラと ASMBL のメニュー</text>
+  <rect x="790" y="239" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="239" width="91.1" height="10" rx="2" fill="#C0392B"/>
+  <text x="918" y="248" class="ms">75.9%</text>
+  <rect x="20" y="257" width="940" height="22" rx="4" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="30" y="273" class="b">頁 6</text>
+  <text x="70" y="272" class="ms">C000h</text>
+  <text x="136" y="272" class="s">検査メニュー（10 項目）</text>
+  <rect x="790" y="263" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="263" width="40.0" height="10" rx="2" fill="#7B8794"/>
+  <text x="918" y="272" class="ms">33.3%</text>
+  <rect x="20" y="281" width="940" height="22" rx="4" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="30" y="297" class="b">頁 7</text>
+  <text x="70" y="296" class="ms">C000h</text>
+  <text x="136" y="296" class="s">別の検査（使われない）</text>
+  <rect x="790" y="287" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="287" width="4.6" height="10" rx="2" fill="#7B8794"/>
+  <text x="918" y="296" class="ms">3.8%</text>
+  <rect x="20" y="305" width="940" height="22" rx="4" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="30" y="321" class="b">頁 8</text>
+  <text x="70" y="320" class="ms">C000h</text>
+  <text x="136" y="320" class="s">C のモード（メニュー、実行の始まりと終わり、トレース）と実行時のライブラリ</text>
+  <rect x="790" y="311" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="311" width="105.4" height="10" rx="2" fill="#6B4FBB"/>
+  <text x="918" y="320" class="ms">87.8%</text>
+  <rect x="20" y="329" width="940" height="22" rx="4" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="30" y="345" class="b">頁 9</text>
+  <text x="70" y="344" class="ms">C000h</text>
+  <text x="136" y="344" class="s">C の実行部（中間コードを解釈するスタックマシン）</text>
+  <rect x="790" y="335" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="335" width="107.5" height="10" rx="2" fill="#6B4FBB"/>
+  <text x="918" y="344" class="ms">89.6%</text>
+  <rect x="20" y="353" width="940" height="22" rx="4" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="30" y="369" class="b">頁 10</text>
+  <text x="70" y="368" class="ms">C000h</text>
+  <text x="136" y="368" class="s">C コンパイラ: コンパイルの親、宣言と型、ライブラリ関数名の表</text>
+  <rect x="790" y="359" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="359" width="112.3" height="10" rx="2" fill="#6B4FBB"/>
+  <text x="918" y="368" class="ms">93.6%</text>
+  <rect x="20" y="377" width="940" height="22" rx="4" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="30" y="393" class="b">頁 11</text>
+  <text x="70" y="392" class="ms">C000h</text>
+  <text x="136" y="392" class="s">C コンパイラ: 文と式の木</text>
+  <rect x="790" y="383" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="383" width="116.9" height="10" rx="2" fill="#6B4FBB"/>
+  <text x="918" y="392" class="ms">97.4%</text>
+  <rect x="20" y="401" width="940" height="22" rx="4" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="30" y="417" class="b">頁 12</text>
+  <text x="70" y="416" class="ms">C000h</text>
+  <text x="136" y="416" class="s">C コンパイラ: 式から中間コードを作る</text>
+  <rect x="790" y="407" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="407" width="69.6" height="10" rx="2" fill="#6B4FBB"/>
+  <text x="918" y="416" class="ms">58.0%</text>
+  <rect x="20" y="425" width="940" height="22" rx="4" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="30" y="441" class="b">頁 13</text>
+  <text x="70" y="440" class="ms">C000h</text>
+  <text x="136" y="440" class="s">BASIC の LINE、CIRCLE、PAINT と、入力行の編集のキー処理</text>
+  <rect x="790" y="431" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="431" width="53.0" height="10" rx="2" fill="#2F855A"/>
+  <text x="918" y="440" class="ms">44.2%</text>
+  <rect x="20" y="449" width="940" height="22" rx="4" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="30" y="465" class="b">頁 14</text>
+  <text x="70" y="464" class="ms">C000h</text>
+  <text x="136" y="464" class="s">BASIC の制御構造、FOR/NEXT、グラフィック、BEEP、POKE、PIO、UART、Intel HEX</text>
+  <rect x="790" y="455" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="455" width="35.3" height="10" rx="2" fill="#2F855A"/>
+  <text x="918" y="464" class="ms">29.4%</text>
+  <rect x="20" y="473" width="940" height="22" rx="4" fill="#FFF5DF" stroke="#B7791F" stroke-width="1"/>
+  <text x="30" y="489" class="b">頁 15</text>
+  <text x="70" y="488" class="ms">C000h</text>
+  <text x="136" y="488" class="s">HDCOPY、USING、LCOPY、SPINP/SPOUT、TEXT エディタ</text>
+  <rect x="790" y="479" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="479" width="45.0" height="10" rx="2" fill="#B7791F"/>
+  <text x="918" y="488" class="ms">37.5%</text>
+  <rect x="20" y="497" width="940" height="22" rx="4" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="30" y="513" class="b">頁 16</text>
+  <text x="70" y="512" class="ms">C000h</text>
+  <text x="136" y="512" class="s">C のグラフィック関数（pset、line、circle、paint など 8 個）</text>
+  <rect x="790" y="503" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="503" width="46.4" height="10" rx="2" fill="#6B4FBB"/>
+  <text x="918" y="512" class="ms">38.7%</text>
+  <rect x="20" y="521" width="940" height="22" rx="4" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1"/>
+  <text x="30" y="537" class="b">頁 17</text>
+  <text x="70" y="536" class="ms">C000h</text>
+  <text x="136" y="536" class="s">C コンパイラ: プリプロセッサ</text>
+  <rect x="790" y="527" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="527" width="78.4" height="10" rx="2" fill="#6B4FBB"/>
+  <text x="918" y="536" class="ms">65.3%</text>
+  <rect x="20" y="545" width="940" height="22" rx="4" fill="#F3F5F8" stroke="#7B8794" stroke-width="1"/>
+  <text x="30" y="561" class="b">頁 18</text>
+  <text x="70" y="560" class="ms">C000h</text>
+  <text x="136" y="560" class="s">度分秒の表示と変換、SHELL のイメージ</text>
+  <rect x="790" y="551" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="551" width="27.8" height="10" rx="2" fill="#7B8794"/>
+  <text x="918" y="560" class="ms">23.2%</text>
+  <rect x="20" y="569" width="940" height="22" rx="4" fill="#E6F6EC" stroke="#2F855A" stroke-width="1"/>
+  <text x="30" y="585" class="b">頁 19</text>
+  <text x="70" y="584" class="ms">C000h</text>
+  <text x="136" y="584" class="s">BASIC の四則と関数の本体（頁 2 の改訂版）、DMS$、AUTO</text>
+  <rect x="790" y="575" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="575" width="72.6" height="10" rx="2" fill="#2F855A"/>
+  <text x="918" y="584" class="ms">60.5%</text>
+  <rect x="20" y="593" width="940" height="22" rx="4" fill="#FDECEA" stroke="#C0392B" stroke-width="1"/>
+  <text x="30" y="609" class="b">頁 20</text>
+  <text x="70" y="608" class="ms">C000h</text>
+  <text x="136" y="608" class="s">PIC のアセンブラ、逆アセンブラ、書き込み</text>
+  <rect x="790" y="599" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="599" width="117.4" height="10" rx="2" fill="#C0392B"/>
+  <text x="918" y="608" class="ms">97.8%</text>
+  <rect x="20" y="617" width="940" height="22" rx="4" fill="#FDECEA" stroke="#C0392B" stroke-width="1"/>
+  <text x="30" y="633" class="b">頁 21</text>
+  <text x="70" y="632" class="ms">C000h</text>
+  <text x="136" y="632" class="s">PIC のメニューとメッセージ、インジケータ、INSLN</text>
+  <rect x="790" y="623" width="120" height="10" rx="2" fill="#FFFFFF" stroke="#9AA5B1" stroke-width="1"/>
+  <rect x="790" y="623" width="16.3" height="10" rx="2" fill="#C0392B"/>
+  <text x="918" y="632" class="ms">13.6%</text>
+  <text x="24" y="662" class="s">使っている割合 = 100% − 空き（00h か FFh が続く所。8.9 節）。22 頁で約 125 KB、全体の約 35% が空いている</text>
+  <rect x="24" y="680" width="14" height="14" rx="3" fill="#E8F1FC" stroke="#2F6DB5" stroke-width="1.2"/>
+  <text x="44" y="691" class="s">システム</text>
+  <rect x="118" y="680" width="14" height="14" rx="3" fill="#E6F6EC" stroke="#2F855A" stroke-width="1.2"/>
+  <text x="138" y="691" class="s">BASIC</text>
+  <rect x="200" y="680" width="14" height="14" rx="3" fill="#FFF5DF" stroke="#B7791F" stroke-width="1.2"/>
+  <text x="220" y="691" class="s">画面、ファイル、TEXT、CASL、モニタ</text>
+  <rect x="459.6" y="680" width="14" height="14" rx="3" fill="#F1ECFB" stroke="#6B4FBB" stroke-width="1.2"/>
+  <text x="479.6" y="691" class="s">C 言語</text>
+  <rect x="544" y="680" width="14" height="14" rx="3" fill="#FDECEA" stroke="#C0392B" stroke-width="1.2"/>
+  <text x="564" y="691" class="s">アセンブラ、PIC</text>
+  <rect x="683.6" y="680" width="14" height="14" rx="3" fill="#F3F5F8" stroke="#7B8794" stroke-width="1.2"/>
+  <text x="703.6" y="691" class="s">検査、そのほか</text>
+</svg>

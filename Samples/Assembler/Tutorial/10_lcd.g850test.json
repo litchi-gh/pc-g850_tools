@@ -1,0 +1,16 @@
+{
+  // 10_lcd_test.asm は、液晶を消してから 10_lcd.asm の START を呼ぶ入口
+  "program": "10_lcd_test.asm",
+  "tests": [
+    {
+      "name": "四角の枠と対角線（x 56〜87、y 16〜47）",
+      "call": "TSTART",
+      "expect": { "picture": "10_lcd_expected.lcd" }
+    },
+    {
+      "name": "BITTAB: y の 8 で割った余りのビット",
+      "call": "START",
+      "expect": { "memory": { "BITTAB": [1, 2, 4, 8, 16, 32, 64, 128], "CNT": [31] } }
+    }
+  ]
+}

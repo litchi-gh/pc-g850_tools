@@ -1,0 +1,22 @@
+{
+  "program": "CURVES.BAS",
+  "tests": [
+    {
+      // 描き終えるまでに 5 秒あまりかかるので、10 秒（90,000,000 サイクル）まで動かす
+      "name": "描き終えてキーを待つ",
+      "maxCycles": 90000000,
+      "expect": { "screen": "SIN AND COS", "state": "running", "variables": { "X": 144 } }
+    },
+    {
+      "name": "キーを押すと終わる",
+      "maxCycles": 90000000,
+      "keys": ["A"],
+      "expect": { "state": "ended" }
+    },
+    {
+      "name": "60 行: 角度は度（X = 18 で SIN 90 = 1）",
+      "basic": "DEGREE\nX=18\nPRINT 28-16*SIN (X*5)",
+      "expect": { "screen": "12." }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+Address  Machine code              Source
+0000                               sum.asm(1): ; 1 から 10 までの和を求めて RESULT に置く（PC-G850 / Z80）
+0000                               sum.asm(2): 
+0100                               sum.asm(3):         ORG     0100H
+0100                               sum.asm(4): 
+0100     06 0A                     sum.asm(5): START:  LD      B,10            ; 回数
+0102     AF                        sum.asm(6):         XOR     A               ; A = 0
+0103     80                        sum.asm(7): LOOP:   ADD     A,B             ; A = A + B
+0104     10 FD                     sum.asm(8):         DJNZ    LOOP            ; B を 1 減らし、0 でなければ繰り返す
+0106     32 0A 01                  sum.asm(9):         LD      (RESULT),A      ; 55 (37h) を置く
+0109     C9                        sum.asm(10):         RET
+010A                               sum.asm(11): 
+010A     00                        sum.asm(12): RESULT: DB      0
+010B                               sum.asm(13):         END
