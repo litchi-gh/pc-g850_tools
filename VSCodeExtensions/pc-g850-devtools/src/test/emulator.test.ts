@@ -222,6 +222,41 @@ describe("emulator (g850dbg)", { skip: skipReason }, () => {
     assert.equal((await stop).pc, 0x105);
   });
 
+  for (const [name, back] of [["JP (HL)", "        JP (HL)\n"], ["PUSH HL and RET", "        PUSH HL\n        RET\n"]]) {
+    it(`steps over a routine that takes its return address off, calls another and goes back with ${name}`, async () => {
+      await client.loadState(base);
+      const program = build(`        ORG 100H\nstart:  CALL prs\n        DB 1,2,0\nafter:  LD A,5\n        RET\nprs:    POP HL\nl1:     LD A,(HL)\n        INC HL\n        CALL sub\n        OR A\n        JR NZ,l1\n${back}sub:    RET\n`);
+      await loadProgram(client, program);
+      await client.call(0x100);
+      const stop = new Promise<Stopped>(resolve => client.once("stopped", resolve));
+      await client.stepOver();
+      const got = await stop;
+      assert.deepEqual([got.reason, got.pc], ["step", program.resolve("after")]);
+    });
+  }
+
+  it("steps over a routine that takes its return address off and calls a helper that takes its own off too", async () => {
+    await client.loadState(base);
+    const program = build("        ORG 100H\nstart:  CALL rr\nafter:  NOP\n        RET\nrr:     POP IX\n        CALL getb\n        DB 5\n        JP (IX)\ngetb:   POP HL\n        LD B,(HL)\n        INC HL\n        PUSH HL\n        RET\n");
+    await loadProgram(client, program);
+    await client.call(0x100);
+    const stop = new Promise<Stopped>(resolve => client.once("stopped", resolve));
+    await client.stepOver();
+    const got = await stop;
+    assert.deepEqual([got.reason, got.pc], ["step", program.resolve("after")]);
+  });
+
+  it("steps over a routine that takes its return address off and makes a call longer than a time slice", async () => {
+    await client.loadState(base);
+    const program = build("        ORG 100H\nstart:  CALL prt\n        DB 1,2,0\nafter:  NOP\n        RET\nprt:    POP HL\nl1:     LD A,(HL)\n        INC HL\n        OR A\n        JR Z,done\n        CALL delay\n        JR l1\ndone:   JP (HL)\ndelay:  LD BC,30000\nd1:     DEC BC\n        LD A,B\n        OR C\n        JR NZ,d1\n        RET\n");
+    await loadProgram(client, program);
+    await client.call(0x100);
+    const stop = new Promise<Stopped>(resolve => client.once("stopped", resolve));
+    await client.stepOver();
+    const got = await stop;
+    assert.deepEqual([got.reason, got.pc], ["step", program.resolve("after")]);
+  });
+
   it("stops at a breakpoint on the way of a step over, also after the return address is taken off", async () => {
     await client.loadState(base);
     const program = build("        ORG 100H\nstart:  CALL put\n        DB 1,2,0\n        RET\nput:    POP HL\np1:     LD A,(HL)\n        INC HL\nbp:     OR A\n        JR NZ,p1\n        PUSH HL\n        RET\n");

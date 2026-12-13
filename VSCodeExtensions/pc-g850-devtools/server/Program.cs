@@ -105,15 +105,18 @@ internal static class Program
             if (due < 2000) { Thread.Sleep(2); return; }
             budget = (int)Math.Min(due, m.CpuHz / 20.0);
         }
-        var (reason, ran) = m.Run(budget, resume, depth);
+        var (reason, ran) = RunNoting(m, budget, resume);
         // Still inside the call stepped over: an interrupt taken with it has returned, or its return address was only taken off and put back.
-        while (reason == StopReason.Depth && Inside(m) && ran < budget)
+        // (Inside is asked once a run: it keeps count of the calls inside.)
+        bool inside = reason == StopReason.Depth && Inside(m);
+        while (inside && ran < budget)
         {
             // Breakpoints count here too: the next instruction has not been looked at yet.
-            var (why2, more) = m.Run(budget - ran, false, depth);
+            var (why2, more) = RunNoting(m, budget - ran, false);
             reason = why2; ran += more;
+            inside = reason == StopReason.Depth && Inside(m);
         }
-        if (reason == StopReason.Depth && Inside(m)) reason = StopReason.None;
+        if (inside) reason = StopReason.None;
         resume = false;
         clockCycles += (ulong)ran;
         if (reason != StopReason.None)
@@ -133,10 +136,32 @@ internal static class Program
     // A step that came to where a "call" returns is its return (the CPU goes back to where it was).
     static string StepReason(Machine m) => returnAddress is int r && (int)m.Register("PC") == r ? "return" : "step";
 
+    // Where a run in a step over began, the instruction there, and whether the call's frame was already gone (taken off with its return address).
+    static uint runPc, runSp;
+    static byte[] runOp = [];
+    static bool runGone;
+
+    /// <summary>Runs, noting first where it begins, for <see cref="Inside"/>.</summary>
+    static (StopReason Reason, int Ran) RunNoting(Machine m, int cycles, bool resume)
+    {
+        // A run begun with the call's frame gone that ended (out of time) inside a call it made goes on as the same
+        // run: noting it again from inside that call would take the call's return for the routine's.
+        if (stepS is not null && !(runGone && depth >= 0 && m.Frames().Count >= depth))
+        {
+            runPc = m.Register("PC"); runSp = m.Register("SP");
+            runOp = m.Read((int)runPc, 2);
+            runGone = depth >= 0 && m.Frames().Count < depth;
+        }
+        return m.Run(cycles, resume, depth);
+    }
+
     /// <summary>
     /// Whether the call being stepped over has not returned yet: S is below what it was before
-    /// the call, or its return address was only taken off (to skip data after the CALL). What
-    /// RET and RETF take off is still under S, and is where P is.
+    /// the call, or its return address was only taken off (to skip data after the CALL) and the
+    /// routine has not gone back yet. With the frame there, a stop is a return when what RET took
+    /// off is still under S and is where P is. With the frame gone (its return address taken off),
+    /// a run is one instruction, or a call in the routine that came back: a RET, RET cc, RETI or
+    /// RETN that took 2 bytes off, or a JP (HL), JP (IX) or JP (IY), is the return.
     /// </summary>
     static bool Inside(Machine m)
     {
@@ -144,9 +169,29 @@ internal static class Program
         uint s = m.Register("SP"), p = m.Register("PC");
         if (s < before) return true;
         if (p == stepNext) return false;
-        var b = m.Read((int)(s - 2) & 0xffff, 2);
-        return (b[0] | b[1] << 8) != p;
+        if (!runGone)
+        {
+            var b = m.Read((int)(s - 2) & 0xffff, 2);
+            return (b[0] | b[1] << 8) != p;
+        }
+        byte op = runOp[0], op2 = runOp.Length > 1 ? runOp[1] : (byte)0;
+        bool call = op == 0xcd || (op & 0xc7) is 0xc4 or 0xc7;
+        // An interrupt taken before the instruction, or a call in the routine that came back.
+        if (s == runSp && (p == runPc || (call && p == ((runPc + ((op & 0xc7) == 0xc7 ? 1u : 3u)) & 0xffff)))) return true;
+        // A call in the routine whose callee took its return address off (to read data after the CALL): its going
+        // back, with S where it was at the CALL, is still to come.
+        if (call && s == runSp) { inner.Push(runSp); return true; }
+        bool ret = op == 0xc9 || (op & 0xc7) == 0xc0 || (op == 0xed && op2 is 0x4d or 0x45);
+        if ((ret && s == ((runSp + 2) & 0xffff)) || op == 0xe9 || (op is 0xdd or 0xfd && op2 == 0xe9))
+        {
+            if (inner.Count > 0 && s == inner.Peek()) { inner.Pop(); return true; }
+            return false;
+        }
+        return true;
     }
+
+    // S at each call inside the routine stepped over whose callee took its return address off.
+    static readonly Stack<uint> inner = new();
 
     /// <summary>Stops a machine that runs, and says so: no request leaves it standing in silence.</summary>
     static void Halt(Machine m) { if (running) Stop(m, "pause"); }
@@ -345,7 +390,7 @@ internal static class Program
                 uint s = M.Register("SP");
                 M.Step();
                 // A call (or an interrupt taken on the way) added a frame: run until it returns.
-                if (M.Frames().Count > before) { Start(M, before + 1); resume = false; if (call) { stepS = s; stepNext = next; } return null; }
+                if (M.Frames().Count > before) { Start(M, before + 1); resume = false; if (call) { stepS = s; stepNext = next; inner.Clear(); runGone = false; } return null; }
                 Stop(M, StepReason(M));
                 return null;
             }

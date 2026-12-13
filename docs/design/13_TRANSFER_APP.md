@@ -103,7 +103,8 @@ public interface ISioLink : IDisposable
 
 | 関数 | 中身 |
 |---|---|
-| `Decode(bytes)` | UTF-8（BOM を除く）として読み、読めなければ Shift JIS |
+| `Decode(bytes)` | 読み方を決めて、その名前と一緒に返す。BOM のある UTF-8、U+0800 以上の文字があるか本体にない文字がない UTF-8 は UTF-8。本体にない文字が U+0800 未満だけの UTF-8（é、° など）は、本体のカナが 2 つ並んだもの（ﾃｽ = C3 BD）とも読めるため、7Fh より上のバイトがどれもカナ（A1h〜DFh）なら本体の文字コード、そうでなければ UTF-8 とし、名前にもう一方の読み方を添える。UTF-8 でなく、2 バイト文字のある正しい Shift JIS は Shift JIS（ひらがながなければ、本体の記号を漢字と読んだかもしれないと添える）。残りは本体の文字コードとして 1 バイトずつ読み、PC の文字にないバイト（80h〜FFh）を私用領域の文字 U+F780〜U+F7FF にして、`ToMachine` が元のバイトに戻す |
+| `Decode(bytes, reading)` | 画面の「読み方」（`Reading`: 自動、UTF-8、Shift JIS、本体の文字コード）のとおりに読む。自動なら `Decode(bytes)`。UTF-8、Shift JIS として読めないバイトがあれば `FormatException`（右の欄に出る）。本体の記号が Shift JIS の漢字にも読める、アプリが届いたままで保存したファイルを、元のバイトのまま送り返すため |
 | `ToMachine(text, lineEnd)` | 本体の文字にする。空の行、行番号のない行、本体にない文字は落として `Notes` に書く。ファイルの終わりのコードは付けない（`Sender` が付ける） |
 | `FromMachine(bytes, eof)` | PC の文字にする。CR、LF、CR LF を CR LF に、`5Ch` を `\` に、`A1h`〜`DFh` を半角カナに、ほかは `?` |
 

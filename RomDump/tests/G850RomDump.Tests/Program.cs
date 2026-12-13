@@ -247,6 +247,7 @@ Check(HelperProgram.ReadIdLine(HelperProgram.NgLine) is null && HelperProgram.Re
 
 // Every model has its own default folder (named after its ROM file).
 Check(PocketModel.All.Select(m => m.RomFile).Distinct().Count() == PocketModel.All.Count, "ROM file names differ");
+Check(PocketModel.All.All(m => m.MonitorReadTakesEndOfFile == m.Name.StartsWith("PC-G850")), "1Ah after the helper only to the PC-G850 series");
 
 // A folder must be written from the drive (a relative one moves with the current directory); broken folder texts
 // read as "no settings" instead of throwing.

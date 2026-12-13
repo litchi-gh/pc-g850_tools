@@ -323,19 +323,20 @@ z88dk の `.c` の `zcc` は、`--zcc`、環境変数 `G850_ZCC`、VS Code の�
 
 ### g850 skill
 
-AI 用のスキルを、フォルダ（省くと今のフォルダ）の `.claude/skills/pc-g850/`（Claude Code 用）と `.agents/skills/pc-g850/`（Codex 用）に写します。中身は `SKILL.md`、`references/` の 9 つ（`app.md`、`assembly.md`、`basic.md`、`emulator.md`、`game.md`、`hardware.md`、`manual.md`、`testing.md`、`video.md`）、`scripts/record_video.js`（プレイ動画を撮るひな形）の 11 個です（2026-12-02、実験）。
+AI 用のスキルを、フォルダ（省くと今のフォルダ）の `.claude/skills/pc-g850/`（Claude Code 用）と `.agents/skills/pc-g850/`（Codex 用）に写します。中身は `SKILL.md`、`references/` の 10 個（`app.md`、`assembly.md`、`basic.md`、`c.md`、`emulator.md`、`game.md`、`hardware.md`、`manual.md`、`testing.md`、`video.md`）、`scripts/record_video.js`（プレイ動画を撮るひな形）の 12 個です（2026-12-13、実験）。
 
 自分で書き換えたファイルは残して「残しました（--force で上書き）」と出します。`--force` で上書きします。VS Code の「AI 用のスキルを置く」と同じです。
 
 ### g850 guide
 
-スキルの本文（`SKILL.md` の頭を除いたもの）を出します。話題を付けると `references/` のその資料を出します。話題は `references/` のファイルから決まり、今は次の 9 つです（2026-12-02、実験）。
+スキルの本文（`SKILL.md` の頭を除いたもの）を出します。話題を付けると `references/` のその資料を出します。話題は `references/` のファイルから決まり、今は次の 10 個です（2026-12-13、実験）。
 
 | 話題 | 中身 |
 |---|---|
 | `app` | アプリの作り方（メニュー、入力、一覧、ファイル、エラー） |
 | `assembly` | g850asm の書き方、機械語の決まり、ROM のルーチン |
 | `basic` | BASIC と、BASIC から機械語を呼ぶ形 |
+| `c` | C で書く（本体の C と z88dk） |
 | `emulator` | エミュレータのコマンドライン `pokecom-g850` で確かめる |
 | `game` | ゲーム、`.lcd`、`.spr`、INCLUDE ファイル |
 | `hardware` | メモリ、液晶、キー、音、ポート |
@@ -345,7 +346,7 @@ AI 用のスキルを、フォルダ（省くと今のフォルダ）の `.claud
 
 ```text
 > g850 guide xyz
-ありません: xyz（app、assembly、basic、emulator、game、hardware、manual、testing、video）
+ありません: xyz（app、assembly、basic、c、emulator、game、hardware、manual、testing、video）
 ```
 
 本文の中の `references/…md` へのリンクは、`g850 guide 名前` に置き換えて出します（`src/cli/skill.ts`）。スキルを置いていないフォルダでも、AI はこれで同じ中身を読めます。`scripts/record_video.js` は `g850 guide` では出ないので、使うときは `g850 skill` でフォルダに写します。
@@ -378,7 +379,7 @@ npm の `pc-g850-tools` は、コマンド `g850` とスキル、INCLUDE ファ�
 
 ## 19.6 AI に書かせる
 
-拡張には、AI アシスタント向けのスキル `pc-g850`（リポジトリの `skills/pc-g850/`。VSIX と npm のパッケージには写しが入る）が付いています。スキルには、BASIC か機械語かを先に利用者に聞くこと（BASIC で足りるかの表と、BASIC の速さの目安）、`g850 --help` を見てからコマンドを使うこと、書いたら必ずエミュレータで動かし、ルーチンごとに `*.g850test.json` を書いて確かめること、実機用のファイルと説明書（`名前_MANUAL.txt`）を作ること、頼まれたらプレイ動画を撮ること、間違えやすいこと（機械語は 0100h から置き `USER` で確保する、`CALL` は行の最後、BREAK が離されるまで待ってから `RET` など）が書いてあります。細かいことは 9 つの資料（[g850 guide](#g850-guide) の表）にあります。
+拡張には、AI アシスタント向けのスキル `pc-g850`（リポジトリの `skills/pc-g850/`。VSIX と npm のパッケージには写しが入る）が付いています。スキルには、BASIC か機械語かを先に利用者に聞くこと（BASIC で足りるかの表と、BASIC の速さの目安）、`g850 --help` を見てからコマンドを使うこと、書いたら必ずエミュレータで動かし、ルーチンごとに `*.g850test.json` を書いて確かめること、実機用のファイルと説明書（`名前_MANUAL.txt`）を作ること、頼まれたらプレイ動画を撮ること、間違えやすいこと（機械語は 0100h から置き `USER` で確保する、`CALL` は行の最後、BREAK が離されるまで待ってから `RET` など）が書いてあります。細かいことは 10 個の資料（[g850 guide](#g850-guide) の表）にあります。
 
 | 使い方 | 手順 |
 |---|---|

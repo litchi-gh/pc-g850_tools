@@ -37,9 +37,10 @@ const MARKER = /^\s*\d*\s*;\s*syntax\s*[:=]\s*(builtin|g850asm|sdas)\b/i;
  * .globl, .ascii ...), a label with "::" or a reusable one ("1$:"), or an index register with the displacement in
  * front ("2(ix)").
  */
-const SDAS_DIRECTIVE = /^\s*(?:(?:[A-Za-z_.$][\w.$]*::?|\d+\$:)\s*)*\.(?:area|module|globl|ascii|asciz|ascis|str|strz|strs|blkb|blkw|fcb|fdb|rmb|rmw|bndry|even|odd|allow_undocumented|macro|rept|irp|irpc|if|ifdef|ifndef|ifeq|ifne|ifgt|iflt|ifge|ifle|iif|title|sbttl|list|nlist|page|local|gblequ|lclequ|radix|z80|hd64|optsdcc|nval|setdp|msg|error|enabl|dsabl|bank|define|undefine|3byte|4byte|quad)\b/i;
+const SDAS_DIRECTIVE = /^\s*(?:(?:[A-Za-z_.$][\w.$]*::?|\d+\$:)\s*)*\.(?:area|module|globl|ascii|asciz|ascis|str|strz|strs|blkb|blkw|fcb|fdb|rmb|rmw|bndry|even|odd|allow_undocumented|macro|rept|irp|irpc|if|ifdef|ifndef|ifeq|ifne|ifgt|iflt|ifge|ifle|iif|title|sbttl|list|nlist|page|local|gblequ|lclequ|radix|z80|hd64|optsdcc|nval|setdp|msg|error|enabl|dsabl|bank|define|undefine|3byte|4byte|quad)\b(?!\s*:)/i;
 const SDAS_LABEL = /^\s*(?:[A-Za-z_.$][\w.$]*::|\d+\$:)/;
-const SDAS_INDEX = /[\s,][-+~<>]?[\w$.]+\s*\(\s*i[xy]\s*\)/i;
+// Not an instruction before "(IX)": JP (IX), LD (IX),A and INC (IY) are g850asm's too.
+const SDAS_INDEX = /[\s,][-+~<>]?(?!(?:jp|ld|inc|dec|add|adc|sub|sbc|and|or|xor|cp|rl|rlc|rr|rrc|sla|sra|sll|srl)\s*\()[\w$.]+\s*\(\s*i[xy]\s*\)/i;
 /** Whether a line (its comment taken off) is written the sdasz80 way. */
 export function sdasLine(line: string): boolean {
   const code = line.replace(/;.*$/, "");
@@ -371,7 +372,8 @@ export function assembleBuiltin(source: string, options: AsmOptions = {}): AsmRe
         case "DS": case "DEFS": pc += early(s.args[0]); break;
         case "": case "END": break;
         default:
-          try { pc += bytesOf(s, pc, () => 0, false).length; } catch (e) { if (!(e instanceof AssemblyError)) throw e; }
+          // As on the machine (and in g850asm), a value that fails here with the names not yet defined as 0 is an error.
+          pc += bytesOf(s, pc, () => 0, false).length;
       }
       if (forward !== undefined && ["EQU", "ORG", "DS", "DEFS"].includes(s.op)) {
         const m = new RegExp(`(?<![A-Za-z0-9@?[\\]_])${forward.replace(/[[\]?]/g, "\\$&")}(?![A-Za-z0-9@?[\\]_])`, "i").exec(s.text.slice(s.argsAt.start));

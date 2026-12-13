@@ -68,7 +68,7 @@ public sealed record InputImage(IReadOnlyList<Segment> Segments, InputFormat For
 
     private static InputImage ParseIntelHex(byte[] file)
     {
-        var memory = new SortedDictionary<int, byte>(); int upper = 0, number = 0; bool ended = false;
+        var memory = new SortedDictionary<int, byte>(); long upper = 0; int number = 0; bool ended = false;
         // Lines may end in CR LF, LF or CR alone; the PC-G850 monitor's W command ends the file with 1Ah (EOF).
         foreach (string raw in Encoding.ASCII.GetString(file).Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
         {
@@ -87,15 +87,16 @@ public sealed record InputImage(IReadOnlyList<Segment> Segments, InputFormat For
                 case 0:
                     for (int i = 0; i < data.Length; i++)
                     {
-                        int at = upper + address + i;
-                        if (at > 0xffff) throw new DisassemblyException($"Intel HEX line {number}: address {at:X}h is beyond FFFFh");
+                        long far = upper + address + i;
+                        if (far > 0xffff) throw new DisassemblyException($"Intel HEX line {number}: address {far:X}h is beyond FFFFh");
+                        int at = (int)far;
                         if (!memory.TryAdd(at, data[i])) throw new DisassemblyException($"Intel HEX line {number}: address {at:X4}h is given twice");
                     }
                     break;
                 case 1: ended = true; break;
                 case 2: case 4:
                     if (data.Length != 2) throw new DisassemblyException($"Intel HEX line {number}: bad address record");
-                    upper = (data[0] << 8 | data[1]) << (type == 2 ? 4 : 16);
+                    upper = (long)(data[0] << 8 | data[1]) << (type == 2 ? 4 : 16); // long: 8000h and up do not wrap
                     break;
                 case 3: case 5: break; // start address: the Z80 has none to keep
                 default: throw new DisassemblyException($"Intel HEX line {number}: unknown record type {type:X2}");

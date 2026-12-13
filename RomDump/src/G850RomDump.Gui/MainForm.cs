@@ -434,7 +434,8 @@ internal sealed class MainForm : Form
                 int lineMs = (line.Length + 2) * 10 * 1000 / Bauds[Math.Max(0, baud.SelectedIndex)];
                 await Task.Delay(lineMs + 150);
             }
-            await Task.Run(() => p.Write("\x1a"));
+            // The end-of-file code only where R waits for it: elsewhere it would end the next R at once.
+            if (Model.MonitorReadTakesEndOfFile) await Task.Run(() => p.Write("\x1a"));
             expectedInfo = $"INFO:0100-{HelperProgram.Origin + size - 1:X4}";
             Log($"{what}（{size} バイト）を送りました。本体に {expectedInfo} と出れば入っています。エラーが出たら R ↵ からやり直してください");
             progressText.Text = "補助プログラムを送りました";

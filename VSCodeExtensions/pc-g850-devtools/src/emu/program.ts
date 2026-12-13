@@ -95,6 +95,10 @@ export class Program {
   resolve(text: string): number {
     // BASIC's &H7B is the assembler's $7B.
     const value = evaluate(text.trim().replace(/&H(?=[0-9A-F])/gi, "$"), name => {
+      // C tells score from Score: a C program's own variable or function of that very name first.
+      const g = this.c?.global(name)?.place, f = this.c?.functionNamed(name);
+      if (g?.kind === "memory") return BigInt(g.address);
+      if (f) return BigInt(f.start);
       const v = this.result.symbols.get(name.toUpperCase());
       if (v === undefined) throw new Error(L(`シンボル ${name} はプログラムにありません。`, `The program has no symbol ${name}.`));
       return v;

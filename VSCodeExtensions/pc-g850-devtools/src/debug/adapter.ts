@@ -242,7 +242,8 @@ export class G850DebugAdapter implements vscode.DebugAdapter {
         machineAsm = !HEX_FILE.test(file) && usesBuiltinAssembler(file, args.assembler);
         const settings = assemblerOptions(uri);
         // A source for SDCC's sdasz80 is built with it (and linked with sdldz80): its listing gives the lines.
-        if (!machineAsm && !HEX_FILE.test(file) && isSdasSource(file, document.getText(), args.syntax)) program = await this.buildSdas(file, uri, document);
+        if (HEX_FILE.test(file)) program = Program.fromHex(file, document.getText());
+        else if (!machineAsm && isSdasSource(file, document.getText(), args.syntax)) program = await this.buildSdas(file, uri, document);
         else program = Program.build(file, document.getText(), { host: fileHost, ...settings, syntax: machineAsm ? "builtin" : args.syntax ?? settings.syntax });
         if (machineAsm) this.reportMachine?.([]);
         if (program.errors.length > 0 && !machineAsm) {
@@ -450,7 +451,9 @@ export class G850DebugAdapter implements vscode.DebugAdapter {
     this.cFrameCache ??= (async () => {
       const registers = await this.machine.registers();
       const frames = await this.machine.callstack();
-      return cFrames(this.program!.c!, [registers.PC, ...frames.map(f => f.site).reverse()], registers, (at, n) => this.machine.read(at, n));
+      // The function at PC was gone into by the newest call, the one at each call site by the call before it.
+      const entries = [...frames.map(f => f.sp).reverse()];
+      return cFrames(this.program!.c!, [registers.PC, ...frames.map(f => f.site).reverse()], registers, (at, n) => this.machine.read(at, n), entries);
     })();
     return this.cFrameCache;
   }
@@ -464,7 +467,7 @@ export class G850DebugAdapter implements vscode.DebugAdapter {
   private async cScopes(request: Message, frameId: number): Promise<void> {
     const frame = (await this.cFrameList())[(frameId ?? 1) - 1];
     const scopes: unknown[] = [];
-    if (frame) scopes.push({ name: L(`ローカル（${frame.func.name}）`, `Locals (${frame.func.name})`), presentationHint: "locals", expensive: false, variablesReference: this.reference(id => this.cList(frame.func.locals.map(v => [v.name, valueOf(v, frame)] as const), id)) });
+    if (frame) scopes.push({ name: L(`ローカル（${frame.func.name}）`, `Locals (${frame.func.name})`), presentationHint: "locals", expensive: false, variablesReference: this.reference(id => this.cList(frame.locals.map(v => [v.name, valueOf(v, frame)] as const), id)) });
     const c = this.program!.c!;
     scopes.push({ name: L("グローバル", "Globals"), expensive: false, variablesReference: this.reference(id => this.cList(c.globals.map(v => [v.name, valueOf(v)] as const), id)) });
     scopes.push({ name: L("レジスタ", "Registers"), variablesReference: REGISTERS, presentationHint: "registers", expensive: false });

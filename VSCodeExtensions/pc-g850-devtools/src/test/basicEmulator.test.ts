@@ -63,9 +63,14 @@ describe("BASIC programs in the machine's form", () => {
     assert.equal(hex("A=PI.5"), hex("A=PIOSET 5"), "a cut word wins over a whole keyword");
     assert.equal(hex("A=Q.5"), "413d512e35", "no keyword starts with Q");
     assert.equal(hex("PRINTP.5"), hex("PRINT PRINT 5"));
+    assert.equal(hex("SCORE=5"), "53434f52453d35", "no keyword inside a name");
+    assert.equal(hex("GOTO *ENDING"), "fe2b2a454e44494e47");
+    assert.equal(hex("A=SQR.25"), "413dfe942e3235", "a period after a whole keyword that comes first is a decimal point");
   });
   it("are the bytes the ROM makes of the same lines typed, cut words and all", { skip: skipReason }, async () => {
-    const lines = ["10 P.\"HI\"", "20 F.I=1TO2:BE.1:N.I", "30 RA.:CL.:E.", "40 A=PI.5:B=Q.5", "50 PRINTP.5", "60 I.A:L.(0,0)-(9,9)"];
+    const lines = ["10 P.\"HI\"", "20 F.I=1TO2:BE.1:N.I", "30 RA.:CL.:E.", "40 A=PI.5:B=Q.5", "50 PRINTP.5", "60 I.A:L.(0,0)-(9,9)",
+      // Names are letters to the end (SCORE is not SC OR E), labels after GOTO and at the start too, SQR.25 is SQR .25.
+      "70 SCORE=5:MAXLEN=7:IFA=BTHENA=1", "80 GOTO *ENDING:ON A GOSUB *ENDA,*ENDB", "90 *ENDING:A=SQR.25:B=INT.5:C=&HFFOR1", "100 IF A THEN 10:ELSE 20:'X", "110 GOTO 70000"];
     const client = await startMachine({ server, core, rom: oneRom });
     try {
       await client.tap("BASIC");

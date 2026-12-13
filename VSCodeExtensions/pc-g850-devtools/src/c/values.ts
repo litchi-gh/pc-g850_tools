@@ -12,8 +12,8 @@ export type CValue =
   | { readonly kind: "number"; readonly value: number; readonly type?: CType }
   | { readonly kind: "none"; readonly why: string; readonly type?: CType };
 
-/** A frame of the call stack that is a C function: where its variables are counted from (undefined: not known). */
-export interface CFrame { readonly func: CFunction; readonly base?: number }
+/** A frame of the call stack that is a C function: where its variables are counted from (undefined: not known), and its locals seen where it is (CDebugInfo.localsAt). */
+export interface CFrame { readonly func: CFunction; readonly base?: number; readonly locals: readonly CVariable[] }
 
 const hex = (n: number, width = 4): string => "0x" + (n >>> 0).toString(16).toUpperCase().padStart(width, "0");
 
@@ -21,6 +21,7 @@ export function noValueText(why: string): string {
   return why === "register" ? L("見られない（レジスタに置かれている）", "not available (kept in a register)")
     : why === "frame" ? L("見られない（関数のフレームが分からない）", "not available (the function's frame is not known)")
       : why === "type" ? L("見られない（型が分からない。-debug でビルドしてください）", "not available (no type: build with -debug)")
+        : why === "spill" ? L("見られない（sdcc が記録した位置と、実際の位置がずれていることがある）", "not available (where sdcc wrote it is may not be where it is)")
         : L("見られない", "not available");
 }
 
@@ -214,7 +215,7 @@ export class CValues {
       const t = take() ?? fail();
       if (t === "(") { const v = await unary(); if (take() !== ")") fail(); return v; }
       if (!/^[A-Za-z_]\w*$/.test(t)) fail();
-      const local = frame?.func.locals.find(v => v.name === t);
+      const local = frame?.locals.find(v => v.name === t);
       if (local) return valueOf(local, frame);
       const global = this.info.global(t);
       if (global) return valueOf(global);
@@ -271,8 +272,10 @@ class NotC extends Error {}
  * frame of the C function that called it, and the return address is above it: sdcc keeps the base in IX
  * (PUSH IX / LD IX,0 / ADD IX,SP), sccz80 -debug in __debug_framepointer (CALL l_debug_push_frame). Before
  * a function has made its frame (stopped on its first line), the base is SP - 2.
+ * `entries`: for each of `addresses`, the SP of the call that went into its function (where the return address
+ * is; g850dbg's callstack), when known.
  */
-export async function cFrames(info: CDebugInfo, addresses: readonly number[], registers: { readonly SP: number; readonly IX: number }, read: Read): Promise<Array<CFrame | undefined>> {
+export async function cFrames(info: CDebugInfo, addresses: readonly number[], registers: { readonly SP: number; readonly IX: number }, read: Read, entries: readonly (number | undefined)[] = []): Promise<Array<CFrame | undefined>> {
   const word = async (at: number): Promise<number> => littleEndian(await read(at & 0xffff, 2));
   const out: Array<CFrame | undefined> = [];
   let next: number | undefined, started = false;
@@ -280,8 +283,13 @@ export async function cFrames(info: CDebugInfo, addresses: readonly number[], re
     const f = info.functionAt(address);
     if (!f) { out.push(undefined); continue; }
     // A function with no frame of its own (sdcc, when it needs none): its arguments are above the return
-    // address, where the CPU is in it (a line starts with the stack as the function started); not further out.
-    if (f.frame === "none") { out.push({ func: f, base: i === 0 ? (registers.SP - 2) & 0xffff : undefined }); continue; }
+    // address, at the SP its call left (the SP now may be lower, by what the function has pushed: the arguments
+    // of a call it makes); with no call known, the SP where the CPU is in it.
+    if (f.frame === "none") {
+      const entry = entries[i];
+      out.push({ func: f, base: entry !== undefined ? (entry - 2) & 0xffff : i === 0 ? (registers.SP - 2) & 0xffff : undefined, locals: info.localsAt(f, address) });
+      continue;
+    }
     let base: number | undefined;
     if (!started) {
       started = true;
@@ -297,7 +305,7 @@ export async function cFrames(info: CDebugInfo, addresses: readonly number[], re
       base = next;
       next = base === undefined ? undefined : await word(base);
     }
-    out.push({ func: f, base });
+    out.push({ func: f, base, locals: info.localsAt(f, address) });
   }
   return out;
 }

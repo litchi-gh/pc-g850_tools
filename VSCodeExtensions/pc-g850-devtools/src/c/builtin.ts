@@ -447,7 +447,8 @@ export async function putFile(read: Read, write: Write, name: Uint8Array, lines:
   let address: number;
   if (old) {
     address = old.address;
-    await shift(read, write, address + old.length, length - old.length);
+    // Room made at the old end, or the old file's tail taken away (what follows it stays).
+    await shift(read, write, address + Math.min(old.length, length), length - old.length);
   } else {
     address = (await ramLayout(read)).dataTop;
     await shift(read, write, address, length);

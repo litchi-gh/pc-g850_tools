@@ -79,9 +79,44 @@ byte[] code = [0x11, 0x22, 0x33, 0x3A, 0x01, 0x01, 0x32, 0x80, 0x01, 0xC9];
     Check(BasicText.ToMachine("10 A=1\n20 B=2\n", [0x0d]).Bytes.SequenceEqual("10 A=1\r20 B=2\r"u8.ToArray()), "CR line end");
     var sjis = Encoding.GetEncoding(932).GetBytes("10 PRINT \"ｶﾅ\"\r\n");
     var (text, encoding) = BasicText.Decode(sjis);
-    Check(encoding == "Shift JIS" && text == "10 PRINT \"ｶﾅ\"\r\n", "Shift JIS file");
+    Check(encoding == BasicText.MachineEncoding && text == "10 PRINT \"ｶﾅ\"\r\n", "machine-code file");
+    byte[] asCame = [.. "10 A$=\""u8, 0xe9, .. "AB\"\r\n20 A=1:"u8, 0x9a, .. "20\r\n30 PRINT \""u8, 0xe9, .. "\"\r\n"u8];
+    (text, encoding) = BasicText.Decode(asCame);
+    var again = BasicText.ToMachine(text, [0x0d, 0x0a]);
+    Check(encoding == BasicText.MachineEncoding && again.Bytes.SequenceEqual(asCame) && again.Notes.Any(n => n.Contains("3 個")), "machine text back unchanged: " + Convert.ToHexString(again.Bytes));
+    byte[] kana = [.. "10 PRINT \""u8, 0xc3, 0xbd, .. "\"\r\n"u8];
+    (text, encoding) = BasicText.Decode(kana);
+    Check(encoding.StartsWith(BasicText.MachineEncoding) && encoding.Contains("UTF-8 としても") && BasicText.ToMachine(text, [0x0d, 0x0a]).Bytes.SequenceEqual(kana), "katakana that look like UTF-8: " + text);
+    (text, encoding) = BasicText.Decode(Encoding.UTF8.GetBytes("10 PRINT \"ﾃｽ\" ' テスト\n"));
+    Check(encoding == "UTF-8" && text.Contains("ﾃｽ"), "UTF-8 katakana");
+    (text, encoding) = BasicText.Decode([0xef, 0xbb, 0xbf, .. Encoding.UTF8.GetBytes("10 PRINT \"é\"\n")]);
+    Check(encoding == "UTF-8", "a BOM keeps UTF-8");
+    (text, encoding) = BasicText.Decode(Encoding.GetEncoding(932).GetBytes("10 REM かな漢字 ｶﾅ\r\n20 END\r\n"));
+    var sjisSent = BasicText.ToMachine(text, [0x0d, 0x0a]);
+    Check(encoding == "Shift JIS" && sjisSent.Bytes.SequenceEqual((byte[])[.. "10 REM  "u8, 0xb6, 0xc5, 0x0d, 0x0a, .. "20 END\r\n"u8]) && !sjisSent.Notes.Any(n => n.Contains("そのまま")), "Shift JIS with kanji: " + Convert.ToHexString(sjisSent.Bytes));
+    // Round 2: UTF-8 with Latin letters and signs, and Shift JIS without hiragana or with second-level kanji.
+    (text, encoding) = BasicText.Decode(Encoding.UTF8.GetBytes("10 PRINT \"¥100 ×\"\r\n"));
+    var latin = BasicText.ToMachine(text, [0x0d, 0x0a]);
+    Check(encoding.StartsWith("UTF-8") && latin.Bytes.SequenceEqual((byte[])[.. "10 PRINT\"\\100 \"\r\n"u8]) && latin.Notes.Any(n => n.Contains("省きました")), "UTF-8 with NBSP, yen and times: " + encoding + " " + Convert.ToHexString(latin.Bytes));
+    foreach (var comment in new[] { "初期化", "得点表", "ひらがな 濱", "ソ" })
+    {
+        (text, encoding) = BasicText.Decode(Encoding.GetEncoding(932).GetBytes($"10 REM {comment}\r\n20 END\r\n"));
+        var sent = BasicText.ToMachine(text, [0x0d, 0x0a]);
+        Check(encoding.StartsWith("Shift JIS") && sent.Bytes.SequenceEqual((byte[])[.. "10 REM "u8, .. (comment == "ひらがな 濱" ? " "u8 : ""u8), 0x0d, 0x0a, .. "20 END\r\n"u8]), $"Shift JIS {comment}: {encoding} {Convert.ToHexString(sent.Bytes)}");
+    }
     (text, encoding) = BasicText.Decode([0xef, 0xbb, 0xbf, .. "10 END"u8]);
     Check(encoding == "UTF-8" && text == "10 END", "UTF-8 with BOM");
+    // Round 3: a file saved as it came whose graphics are also Shift JIS (8F 8F, E8 41) goes back as it came when
+    // read as said; a reading the bytes are not of is told.
+    byte[] graphics = [.. "10 PRINT \""u8, 0x8f, 0x8f, 0x8f, 0x8f, .. "\"\r\n20 PRINT \""u8, 0xe8, .. "A\"\r\n"u8];
+    (text, encoding) = BasicText.Decode(graphics);
+    Check(encoding.StartsWith("Shift JIS") && encoding.Contains("読み方"), "graphics read as Shift JIS say how to read them otherwise: " + encoding);
+    (text, encoding) = BasicText.Decode(graphics, BasicText.Reading.Machine);
+    Check(encoding.StartsWith(BasicText.MachineEncoding) && BasicText.ToMachine(text, [0x0d, 0x0a]).Bytes.SequenceEqual(graphics), "graphics read in the machine's codes go back as they came");
+    Check(BasicText.Decode(kana, BasicText.Reading.Utf8).Text.Contains('ý') && BasicText.Decode(graphics, BasicText.Reading.Auto).Encoding == BasicText.Decode(graphics).Encoding, "UTF-8 and Auto as said");
+    bool told = false;
+    try { BasicText.Decode(graphics, BasicText.Reading.Utf8); } catch (FormatException e) { told = e.Message.Contains("UTF-8"); }
+    Check(told && BasicText.ReadingNames.Length == Enum.GetValues<BasicText.Reading>().Length, "bytes that are not UTF-8, read as UTF-8, are told");
     var (back, unknown) = BasicText.FromMachine([.. "10A=1\r20B$=\""u8, 0xb1, 0x5c, 0xec, .. "\"\n30END\r\n"u8, 0x1a, .. "junk"u8]);
     Check(back == "10A=1\r\n20B$=\"ｱ\\?\"\r\n30END\r\n" && unknown == 1, "from machine: " + back);
 }
