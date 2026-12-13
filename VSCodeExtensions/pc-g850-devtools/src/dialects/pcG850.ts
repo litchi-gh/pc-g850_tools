@@ -65,7 +65,7 @@ export function checkedAbbreviation(letters: string): string | undefined {
   return abbreviation(letters) ?? abbreviation(letters, OTHER_MODEL_STATEMENTS);
 }
 
-/** The keyword at a place of a line, as the machine reads it (keywords are found even inside names: PIX is PI and X). */
+/** The keyword at a place of a line (a name that starts with one is read as it: PIX is PI and X; inside a name the ROM looks for none). */
 export function keywordAt(text: string, index: number): string | undefined {
   if (!/[A-Za-z]/.test(text[index] ?? "")) return undefined;
   const rest = text.slice(index, index + 9).toUpperCase();

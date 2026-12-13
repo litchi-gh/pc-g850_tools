@@ -189,8 +189,8 @@ export function evaluateSdas(text: string, symbol: (name: string) => number, her
 /** Where a comment starts in a line: the first ';' that is not in a character constant ('c "cc). */
 export function sdasComment(text: string): number {
   for (let i = 0; i < text.length; i += 1) {
-    if (text[i] === "'") i += 1;
-    else if (text[i] === "\"") i += 2;
+    if (text[i] === "'") i += text[i + 2] === "'" ? 2 : 1;
+    else if (text[i] === "\"") i += text[i + 3] === "\"" ? 3 : 2;
     else if (text[i] === ";") return i;
   }
   return -1;
@@ -207,8 +207,8 @@ export function splitSdasOperands(text: string, offset = 0): Array<{ text: strin
   };
   for (let i = 0; i < text.length; i += 1) {
     const c = text[i];
-    if (c === "'") i += 1;
-    else if (c === "\"") i += 2;
+    if (c === "'") i += text[i + 2] === "'" ? 2 : 1;
+    else if (c === "\"") i += text[i + 3] === "\"" ? 3 : 2;
     else if (c === "(") depth += 1;
     else if (c === ")") depth -= 1;
     else if (c === "," && depth === 0) { push(i); from = i + 1; }
@@ -346,7 +346,7 @@ export function sdasOperands(mnemonic: string, operands: readonly string[], undo
   if (m === "SLL" && !undocumented) throw new AssemblyError(L(`SLL は隠し命令です。使うには先に .allow_undocumented を書きます（sdasz80: Undocumented instructions not enabled）。`, `SLL is undocumented: write .allow_undocumented first (sdasz80: Undocumented instructions not enabled).`), "ASM021");
   // What sdasz80 does not take even with .allow_undocumented.
   const none = (form: string): never => { throw new AssemblyError(L(`sdasz80 にない形です: ${form}`, `sdasz80 has no such form: ${form}`), "ASM021"); };
-  if (m === "IN" && (out.length === 1 || out[0].toUpperCase() === "F")) none(`IN ${out.join(",")}`);
+  if (m === "IN" && (out.length <= 1 || out[0].toUpperCase() === "F")) none(`IN ${out.join(",")}`);
   if (m === "OUT" && out.length === 2 && /^\(\s*c\s*\)$/i.test(out[0]) && !isRegisterLike(out[1])) none(`OUT ${out.join(",")}`);
   if ((["BIT", "RES", "SET"].includes(m) && out.length > 2) || (["RLC", "RRC", "RL", "RR", "SLA", "SRA", "SLL", "SRL"].includes(m) && out.length > 1)) none(`${m} ${out.join(",")}`);
   return out;
@@ -447,6 +447,8 @@ export function assembleSdas(source: string, options: AsmOptions = {}): AsmResul
     let area = newArea("_CODE", false);
     let undocumented = false;
     let block = 0;
+    // .rept bodies run in all (nested ones multiply): a bound so that a mistake does not hang the editor.
+    let repeats = 0;
     const pcOf = (): number => (area.abs ? area.offset : area.base + area.offset) & 0xffff;
 
     const report = (p: Place, start: number, end: number, code: string, message: string, severity: Severity = "error"): void => {
@@ -597,7 +599,8 @@ export function assembleSdas(source: string, options: AsmOptions = {}): AsmResul
           if (op === ".rept") {
             let n = 0;
             try { n = valueOf(st.rest); } catch (e) { failed(p, e, st.restStart, st.restEnd, st.rest); continue; }
-            for (let r = 0; r < Math.min(n, 4096); r += 1) run(expand(body, p, ".rept", new Map()), depth + 1);
+            if (n > 65536 || (repeats += Math.max(n, 0)) > 1_000_000) { failed(p, new AssemblyError(L(`.rept の回数が多すぎます（${n} 回。全部で 100 万回まで）。`, `.rept repeats too many times (${n}; up to a million in all).`), "ASM040"), st.restStart, st.restEnd, st.rest); continue; }
+            for (let r = 0; r < n; r += 1) run(expand(body, p, ".rept", new Map()), depth + 1);
             continue;
           }
           const param = parts[0]?.text ?? "";
@@ -649,7 +652,7 @@ export function assembleSdas(source: string, options: AsmOptions = {}): AsmResul
           const here = pcOf();
           let data: number[];
           try { data = new InstructionEncoder(e => BigInt(valueOf(e, here)), here, true).encode(op, operands); } catch (e) {
-            if (!(e instanceof AssemblyError) || e.code !== "ASM040" || ["JR", "DJNZ"].includes(op.toUpperCase())) throw e;
+            if (!(e instanceof AssemblyError) || e.code !== "ASM040" || ["JR", "DJNZ", "RST", "IM", "BIT", "SET", "RES"].includes(op.toUpperCase())) throw e;
             data = new InstructionEncoder(x => BigInt(valueOf(x, here)), here, false).encode(op, operands);
             report(p, ...whole(), "ASM040", e.message + L("（sdasz80 は下位のビットだけを使います）", " (sdasz80 takes the low bits only)"), "warning");
           }
@@ -671,7 +674,7 @@ export function assembleSdas(source: string, options: AsmOptions = {}): AsmResul
         const data: number[] = [];
         for (const x of parts) {
           let v = 0;
-          try { v = valueOf(x.text); } catch (e) { failed(p, e, x.start, x.end, x.text); }
+          try { v = valueOf(x.text, pcOf() + data.length); } catch (e) { failed(p, e, x.start, x.end, x.text); }
           if (width === 1 && (v < -128 || v > 255)) report(p, x.start, x.end, "ASM040", L(`値 ${v} が 1 バイトに入りません（sdasz80 は下位 8 ビットを使います）。`, `The value ${v} does not fit in a byte (sdasz80 takes the low 8 bits).`), "warning");
           if (width === 2 && (v < -32768 || v > 65535)) report(p, x.start, x.end, "ASM040", L(`値 ${v} が 2 バイトに入りません（sdasz80 は下位 16 ビットを使います）。`, `The value ${v} does not fit in a word (sdasz80 takes the low 16 bits).`), "warning");
           data.push(v & 0xff);

@@ -123,6 +123,7 @@ Reject(() => InputImage.Read(Hex(":01010000C935\n:01010000C935\n"), InputFormat.
 Reject(() => InputImage.Read(Hex("hello\n"), InputFormat.IntelHex), "not a record");
 Reject(() => InputImage.Read(Hex(":00000001FF\n"), InputFormat.IntelHex), "no data");
 Reject(() => InputImage.Read(Hex(":020000040001F9\n:01000000C936\n"), InputFormat.IntelHex), "beyond");
+Reject(() => InputImage.Read(Hex(":0200000480007A\n:0300000021341296\n"), InputFormat.IntelHex), "beyond"); // 8000h << 16 does not wrap to a negative address
 Reject(() => InputImage.Read(Hex(":01010000C935\n"), InputFormat.IntelHex, 0x100), "--org");
 
 // ROM images: 16 KiB pages, page 0 at 8000h and the others at C000h; with or without the 64-byte RAM header of g800.

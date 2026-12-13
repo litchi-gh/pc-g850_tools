@@ -215,6 +215,30 @@ describe("debug adapter (DAP)", { skip: skipReason }, () => {
     } finally { second.dispose(); }
   });
 
+  it("launches an Intel HEX file as it is", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { G850DebugAdapter } = require("../debug/adapter") as typeof import("../debug/adapter.js");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { MachineHub } = require("../emu/hub") as typeof import("../emu/hub.js");
+    const ihx = path.join(folder, "ret7.ihx");
+    fs.writeFileSync(ihx, ":030100003E07C9EE\n:00000001FF\n");
+    const messages: Msg[] = [];
+    const second = new G850DebugAdapter({} as never, new MachineHub() as never, extensionRoot, () => undefined);
+    second.onDidSendMessage(m => messages.push(m as Msg));
+    const until = async (match: (m: Msg) => boolean): Promise<Msg> => {
+      for (let i = 0; i < 1200; i++) { const k = messages.findIndex(match); if (k >= 0) return messages.splice(k, 1)[0]; await new Promise(r => setTimeout(r, 25)); }
+      throw new Error("no answer");
+    };
+    try {
+      second.handleMessage({ seq: 1, type: "request", command: "initialize", arguments: {} });
+      second.handleMessage({ seq: 2, type: "request", command: "launch", arguments: { program: ihx, mode: "direct", stopOnReturn: true } });
+      second.handleMessage({ seq: 3, type: "request", command: "configurationDone", arguments: {} });
+      assert.equal((await until(m => m.request_seq === 2)).success, true);
+      const said = await until(m => m.event === "output" && /戻りました/.test(m.body.output));
+      assert.match(said.body.output, /A=07h/);
+    } finally { second.dispose(); }
+  });
+
   it("fails the launch on an assembly error and still answers the breakpoints", async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { G850DebugAdapter } = require("../debug/adapter") as typeof import("../debug/adapter.js");

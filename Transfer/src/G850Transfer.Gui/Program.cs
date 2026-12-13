@@ -39,6 +39,7 @@ internal static class Program
                         case "op": form.TestOperation(value); break;
                         case "file": form.TestFile(value); break;
                         case "addr": form.TestAddress(value); break;
+                        case "reading": form.TestReading(int.Parse(value, CultureInfo.InvariantCulture)); break;
                         case "range": form.TestRange(value); break;
                         case "baud": form.TestBaud(int.Parse(value, CultureInfo.InvariantCulture)); break;
                         case "data": form.TestDataBits(int.Parse(value, CultureInfo.InvariantCulture)); break;

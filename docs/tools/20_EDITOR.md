@@ -89,7 +89,7 @@ BASIC は 1 行ずつ、本体が受け付けるかどうかを調べます。�
 
 ```text
 > g850 lint bad.bas
-bad.bas:2:16: error G850023: THEN や ELSE のすぐ後で代入するときは LET を付けます。
+bad.bas:2:16: warning G850023: THEN や ELSE のすぐ後の代入は、ユーザーガイドでは LET を付けて書きます（ROM は付けなくても動きます）。
 bad.bas:3:4: warning G850026: PC-G850 には ON ERROR がありません（ON ER GOTO と読まれ、何もしません）。
 bad.bas:4:4: error G850021: TO はキーワードなので、変数の名前には使えません。
 bad.bas:5:4: error G850022: FOR 文に TO がありません。

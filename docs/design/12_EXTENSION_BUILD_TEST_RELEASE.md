@@ -215,7 +215,7 @@ VSIX の中に、エミュレータのコア、ROM、.NET のランタイム、`
 | 2 | GitHub Releases | タグ `v<版>` を付け、VSIX と `dist/` の 7 つ（`pc-g850-tools-*` の 5 つと `G850Transfer-win-x64.zip`、`G850RomDump-win-x64.zip`）と `SHA256.txt` を付けて出す | − |
 | 3 | Visual Studio Marketplace | 発行者の管理ページに VSIX を上げる。コマンドなら `npx @vscode/vsce publish --packagePath pc-g850-devtools-<版>.vsix` | 発行者 `litchi-gh` のアクセストークン（環境変数 `VSCE_PAT`） |
 | 4 | Open VSX | `npx ovsx publish pc-g850-devtools-<版>.vsix` | 名前空間 `litchi-gh` のアクセストークン（環境変数 `OVSX_PAT`） |
-| 5 | npm | `npm publish npm-dist/pc-g850-tools-<版>.tgz` | `npm login` |
+| 5 | npm | `npm publish ./npm-dist/pc-g850-tools-<版>.tgz`（頭の `./` を省くと、npm は GitHub のリポジトリの名前と読む） | `npm login` |
 
 - 拡張の ID は `litchi-gh.pc-g850-devtools` です。変えると別の拡張になり、入れている人に更新が届きません。
 - アクセストークンはリポジトリやファイルに書かず、そのときだけ環境変数で渡します。

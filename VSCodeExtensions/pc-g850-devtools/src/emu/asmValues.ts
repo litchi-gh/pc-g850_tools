@@ -189,7 +189,8 @@ export function parseBytes(typed: string): Uint8Array {
 /** Writes bytes at a label of the program. */
 export async function writeLabel(client: EmulatorClient, program: Program, name: string, typed: string): Promise<void> {
   mustBeStopped(client);
-  const label = program.labels.find(([n]) => n === name.toUpperCase());
+  // The name as shown first (sdasz80's labels keep their case, msg and MSG are two), then as g850asm keeps it.
+  const label = program.labels.find(([n]) => n === name) ?? program.labels.find(([n]) => n === name.toUpperCase());
   if (!label) throw new Error(L(`ラベル ${name} はありません。`, `There is no label ${name}.`));
   await client.write(label[1], parseBytes(typed));
 }

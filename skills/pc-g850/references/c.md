@@ -54,7 +54,7 @@ g850 run prog.c
 
 `g850` は `zcc` を `--zcc`、環境変数 `G850_ZCC`、VS Code の利用者の設定 `pcG850.c.zccPath`、PATH の順に探します。見つからなければ終了コード 2 で「z88dk の zcc が見つかりません」と出ます。そのときは C で書くのをやめ、利用者に z88dk の場所を聞きます。
 
-`g850 run`、`g850 test` は、次の形でビルドしてから動かします（ビルドの出力は OS の一時フォルダの `pc-g850-c` の下）。
+`g850 run`、`g850 test` は、次の形でビルドしてから動かします（ビルドの出力は OS の一時フォルダの `pc-g850-c` の下。そのパスに日本語があれば `%ProgramData%\pc-g850-c` などの下）。
 
 ```text
 zcc +g800 -create-app -clib=g850b -pragma-define:CRT_ORG_CODE=0x200 -pragma-define:REGISTER_SP=0x200 -lm -m -o名前.ihx 名前.c

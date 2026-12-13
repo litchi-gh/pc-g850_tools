@@ -108,9 +108,9 @@ describe("syntax check", () => {
       ["PRINT 1", "G850001"], ["65280 END", "G850002"], ["10 END\n10 END", "G850003", "warning"], ["20 END\n10 END", "G850004", "warning"],
       ["10", "G850006", "warning"], [`10 PRINT "${"A".repeat(260)}"`, "G850007"], ["10 *A:END\n20 *A:END", "G850005"],
       ["10 PRINT \"漢\"", "G850008", "warning"], ["10 PRINT 漢", "G850008"], ["10 PRINT \"A", "G850010", "warning"],
-      ["10 PRINT (1))", "G850011"], ["10 PRINT ((1)", "G850012"], ["10 SCORE=1", "G850013", "warning"], ["10 LET STOTAL=1", "G850013", "warning"],
+      ["10 PRINT (1))", "G850011"], ["10 PRINT ((1)", "G850012"],
       ["10 FOO 1", "G850021"], ["10 SIN 1", "G850021"], ["10 TOTAL=1", "G850021"], ["10 FOR I=1", "G850022"], ["10 ON A PRINT", "G850022"],
-      ["10 IF A THEN B=1", "G850023"], ["10 LIST", "G850024"], ["10 A=1:CASE 1", "G850025"], ["10 ON ERROR GOTO 100\n100 END", "G850026", "warning"],
+      ["10 IF A THEN B=1", "G850023", "warning"], ["10 LIST", "G850024"], ["10 A=1:CASE 1", "G850025"], ["10 ON ERROR GOTO 100\n100 END", "G850026", "warning"],
       ["10 NEXT I", "G850030", "warning"], ["10 WEND", "G850030"], ["10 ENDIF", "G850030"], ["10 WHILE A", "G850031"], ["10 FOR I=1 TO 2", "G850031", "warning"],
       ["10 IF A THEN\n20 END", "G850031"], ["10 GOTO 99", "G850040", "warning"], ["10 GOSUB *NONE", "G850041", "warning"], ["10 RESTORE \"DATA1\"", "G850041", "warning"]
     ];
@@ -150,8 +150,8 @@ describe("syntax check", () => {
   it("shows where", () => {
     const [issue] = check("10 PRINT 1\n20 GOTO 999");
     assert.deepEqual([issue.code, issue.range], ["G850040", { line: 1, start: 8, end: 11 }]);
-    const [hidden] = check("10 SCORE=1");
-    assert.deepEqual(hidden.range, { line: 0, start: 5, end: 7 });
+    // The ROM reads SCORE as a name (no OR inside it): nothing to say.
+    assert.deepEqual(check("10 SCORE=1:LET STOTAL=2"), []);
   });
 });
 

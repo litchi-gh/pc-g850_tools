@@ -43,7 +43,9 @@
         "pcG850.romPath",
         "pcG850.serverPath",
         "pcG850.c.zccPath",
-        "pcG850.sdas.sdccPath"
+        "pcG850.c.options",
+        "pcG850.sdas.sdccPath",
+        "pcG850.sdas.linkOptions"
       ]
     }
   },

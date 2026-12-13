@@ -74,7 +74,9 @@ const MISTAKES: Array<[string, string, number]> = [
 describe("sdas: which syntax a source is in", () => {
   it("is sdas for a file named *.s, a line only sdasz80 takes, the comment or the setting", () => {
     for (const line of ["start::", "1$:\tnop", "\tld b,2(ix)", "\t.area _CODE", "\t.globl\tx", "lbl:\t.ascii\t\"A\""]) assert.ok(sdasLine(line), line);
-    for (const line of ["\tLD A,5", "X = 3", "10 LD A,5", "\tld a,(ix+2)", "\tld a,#5", "; .area in a comment"]) assert.ok(!sdasLine(line), line);
+    for (const line of ["\tLD A,5", "X = 3", "10 LD A,5", "\tld a,(ix+2)", "\tld a,#5", "; .area in a comment", "\tJP (IX)", "\tLD (IX),A", "\tINC (IY)", "LOOP\tJP (IY)", "\tSUB (IX)", ".list:\tNOP"]) assert.ok(!sdasLine(line), line);
+    assert.ok(sdasLine("\tinc 2(ix)"));
+    assert.equal(detectSyntax("        ORG 100H\n        JP (IX)\n        LD (IX),A\n", "C:/x/a.asm").syntax, "g850asm");
     assert.equal(detectSyntax("\t.area _CODE\n\tld a,#1\n").syntax, "sdas");
     assert.equal(detectSyntax("\tld a,#1\n\tret\n", "C:/x/a.s").syntax, "sdas");
     assert.equal(detectSyntax("\tld a,#1\n\tret\n", "C:/x/a.asm").syntax, "g850asm");
@@ -105,6 +107,20 @@ describe("sdas: the extension's assembler", () => {
     assert.doesNotThrow(() => sdasOperands("ld", ["a", "ixh"], true));
     assert.throws(() => sdasOperands("in", ["f", "(c)"], true), /sdasz80 にない形/);
     assert.throws(() => sdasOperands("out", ["(c)", "#0"], true), /sdasz80 にない形/);
+  });
+  it("writes what sdasz80 writes for characters with their closing quote, '.' in data and long repeats", () => {
+    const sdas = (text: string) => assemble(text, { syntax: "sdas", host, filePath: path.join(root, "q.s") });
+    const chars = sdas("\t.area _CODE\nmsg:\t.db 'H','I',0\n\t.dw ((('A'))), 1\n");
+    assert.deepEqual([errorsOf(chars), [...chars.binary]], [[], [0x48, 0x49, 0, 0x41, 0, 1, 0]]);
+    const dot = sdas("\t.area _CODE\n\tld a,#1\n\t.db 1, 2, .\n\t.dw 0xFFFF, .\n");
+    assert.deepEqual([...dot.binary], [0x3e, 1, 1, 2, 0x04, 0xff, 0xff, 0x07, 0x01]);
+    assert.equal(sdas("\t.area _CODE\n\t.rept 5000\n\t.db 0xAA\n\t.endm\n\tret\n").binary.length, 5001);
+  });
+  it("tells what sdasz80 does not take: RST, IM and BIT out of range, IN alone", () => {
+    for (const line of ["\trst 38", "\trst 2", "\tim 3", "\tbit 9,a", "\tin"]) {
+      const r = assemble(`\t.area _CODE\n${line}\n`, { syntax: "sdas", host, filePath: path.join(root, "r.s") });
+      assert.equal(errorsOf(r).length, 1, line);
+    }
   });
   it("finds the comment after a quoted name or string", () => {
     assert.equal(parseSdasLine("\t.include \"g850_sdas.inc\"\t; a;b").rest, "\"g850_sdas.inc\"");

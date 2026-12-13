@@ -153,6 +153,8 @@ export function tokenize(text: string, number: number, keywords: Keywords = DEFA
   // The space after the line number ("10  PRINT" keeps one).
   let i = text[0] === " " ? 1 : 0;
   let lineNumbers = false;
+  // The rest of a name (letters and digits, in capitals): the ROM looks for no keyword inside a name (SCORE is not SC OR E).
+  const nameRest = (): void => { while (i < text.length && /[A-Za-z0-9]/.test(text[i])) { put(text[i].toUpperCase()); i++; plain++; } };
   while (i < text.length) {
     const c = text[i];
     if (c === "\"") {
@@ -162,32 +164,54 @@ export function tokenize(text: string, number: number, keywords: Keywords = DEFA
       continue;
     }
     if (c === "'") {
-      if (out.length === 0 || out[out.length - 1] !== 0x3a) out.push(0x3a);
+      // The ROM puts a colon before it, even after one.
+      out.push(0x3a);
       verbatim(text.slice(i));
       break;
     }
+    // A label (*NAME) at the start of the line or where a line number may be stays as letters (*ENDING is not * END ING).
+    if (c === "*" && (lineNumbers || out.every(b => b === 0x20))) { put(c); i++; plain++; nameRest(); continue; }
     if (lineNumbers) {
       if (/[0-9]/.test(c)) {
         let j = i;
         while (j < text.length && /[0-9]/.test(text[j])) j++;
         const line = Number(text.slice(i, j));
-        if (line <= 0xffff) { out.push(0x1f, line >> 8, line & 0xff); i = j; plain = 0; continue; }
+        if (line <= 65279) { out.push(0x1f, line >> 8, line & 0xff); i = j; plain = 0; continue; }
+        // A number no line can have stays as digits.
+        lineNumbers = false;
       } else if (c === ",") { out.push(0x2c); i++; plain = 0; continue; }
       else if (c === " ") { out.push(0x20); i++; plain++; continue; }
       else lineNumbers = false;
     }
+    // A number as one piece (8E0THEN: the exponent is the number's, THEN a keyword), and a hexadecimal one after &H.
+    if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(text[i + 1] ?? ""))) {
+      let j = i;
+      while (j < text.length && /[0-9.]/.test(text[j])) j++;
+      const e = /^[Ee][+-]?[0-9]+/.exec(text.slice(j));
+      if (e) j += e[0].length;
+      for (; i < j; i++) { put(text[i].toUpperCase()); plain++; }
+      continue;
+    }
+    if (c === "&" && /[Hh]/.test(text[i + 1] ?? "")) {
+      put("&"); put("H"); i += 2; plain += 2;
+      while (i < text.length && /[0-9A-Fa-f]/.test(text[i])) { put(text[i].toUpperCase()); i++; plain++; }
+      continue;
+    }
     if (/[A-Za-z]/.test(c)) {
       const upper = text.slice(i, i + 12).toUpperCase();
       // A word cut with a period (P.): the first keyword of the ROM's table with those letters, as typing makes it
-      // (it wins over a whole keyword: PI. is PIOSET). Letters no keyword starts with stay as they are.
+      // (it wins over a whole keyword: PI. is PIOSET). Letters no keyword starts with stay as they are, and so does
+      // a period after a whole keyword that comes first (SQR.25 is SQR .25).
       const letters = /^[A-Za-z]+/.exec(text.slice(i))![0];
-      const cut = text[i + letters.length] === "." ? abbreviation(letters, TABLE_ORDER.get(keywords) ?? KEYWORD_ORDER) : undefined;
+      let cut = text[i + letters.length] === "." ? abbreviation(letters, TABLE_ORDER.get(keywords) ?? KEYWORD_ORDER) : undefined;
+      if (cut === letters.toUpperCase()) cut = undefined;
       const short = cut === undefined ? undefined : keywords.find(([w]) => w === cut);
       const found = short ?? keywords.find(([w]) => upper.startsWith(w));
       if (found) {
         const [name, code] = found;
         dropSpace();
-        if (name === "ELSE" && (out.length === 0 || out[out.length - 1] !== 0x3a)) out.push(0x3a);
+        // The ROM puts a colon before ELSE, even after one.
+        if (name === "ELSE") out.push(0x3a);
         out.push(0xfe, code); i += short ? letters.length + 1 : name.length; plain = 0;
         // One space after a keyword goes ("PRINT  A" keeps one).
         if (text[i] === " ") i++;
@@ -202,7 +226,7 @@ export function tokenize(text: string, number: number, keywords: Keywords = DEFA
         lineNumbers = LINE_WORDS.has(name);
         continue;
       }
-      put(c.toUpperCase()); i++; plain++;
+      put(c.toUpperCase()); i++; plain++; nameRest();
       continue;
     }
     put(c); i++; plain++;

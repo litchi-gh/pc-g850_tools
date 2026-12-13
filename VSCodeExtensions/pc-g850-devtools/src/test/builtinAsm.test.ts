@@ -38,6 +38,9 @@ describe("the built-in assembler's sources", () => {
     assert.equal(detectSyntax("10;SYNTAX = G850ASM\n20 NOP\n").syntax, "g850asm");
     assert.equal(detectSyntax("        ORG 0100H\nSTART:  NOP\n").syntax, "g850asm");
     assert.equal(detectSyntax("").syntax, "g850asm");
+    // A name defined further on is 0 on the first pass: dividing by it is the machine's error, not a shifted label.
+    const shifted = assemble("10 ORG 100H\n20 LD A,10/X\n30 JP LBL\n40LBL: NOP\n50X EQU 2\n", { syntax: "builtin" });
+    assert.ok(shifted.issues.some(i => i.severity === "error" && /0 で割/.test(i.message)), JSON.stringify(shifted.issues));
     assert.equal(chooseSyntax("10 NOP\n", "g850asm").syntax, "g850asm");
     assert.equal(chooseSyntax(" NOP\n", "builtin").syntax, "builtin");
     // assemble() takes g850asm's syntax unless told; "auto" judges.

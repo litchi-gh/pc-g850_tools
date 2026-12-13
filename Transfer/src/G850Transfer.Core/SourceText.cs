@@ -51,18 +51,19 @@ public static partial class SourceText
         var bytes = new List<byte>();
         var notes = new List<string>();
         var missing = new SortedSet<char>();
-        int longLines = 0;
+        int longLines = 0, raw = 0;
         foreach (var line in lines)
         {
             int start = bytes.Count;
             foreach (char c in line)
                 if (c == '\t') bytes.Add(0x09);
-                else if (BasicText.Code(c) is byte b) bytes.Add(b);
+                else if (BasicText.Code(c) is byte b) { bytes.Add(b); if (BasicText.IsRaw(c)) raw++; }
                 else missing.Add(c);
             if (bytes.Count - start > MaxLineLength) longLines++;
             bytes.AddRange(lineEnd);
         }
         bool numbered = IsNumbered(lines);
+        if (BasicText.RawNote(raw) is string rawNote) notes.Add(rawNote);
         if (missing.Count != 0) notes.Add($"本体の文字にない文字を省きました: {string.Concat(missing.Take(20))}{(missing.Count > 20 ? "…" : "")}（コメントの漢字なども省きます）");
         if (longLines != 0) notes.Add($"{MaxLineLength} 文字を超える行が {longLines} 行あります。本体はそこで切ります");
         if (numbered && lines.Count * 10 > 65279) notes.Add("行が多すぎます");

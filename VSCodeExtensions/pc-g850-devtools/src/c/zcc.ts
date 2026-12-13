@@ -73,10 +73,29 @@ export function missingZccFor(reason?: string): string {
     ` The file was judged to be for z88dk${reason ? ` (${reason})` : ""}. To run it with the built-in C, put "compiler": "builtin" in launch.json or set pcG850.c.compiler to builtin (--compiler builtin for the command g850; docs/tools/32_BUILTIN_C.md).`);
 }
 
-/** Where a C file's build goes: a folder of its own among the system's temporary files. */
-export function buildFolder(source: string, debug: boolean): string {
+const ascii = (text: string): boolean => /^[\x20-\x7e]*$/.test(text);
+
+/**
+ * Where zcc's files go: the system's temporary files, or, when that path has characters beyond ASCII (a Windows
+ * user name in Japanese), a folder of ASCII that can be made, as z88dk cannot open files there (z88dk v2.5; its
+ * own temporary files go there too, through TEMP and TMP). Undefined when there is none.
+ */
+export function zccTemp(env: NodeJS.ProcessEnv = process.env, tmp: string = os.tmpdir()): string | undefined {
+  if (ascii(tmp)) return path.join(tmp, "pc-g850-c");
+  const places = process.platform === "win32"
+    ? [env.ProgramData && path.join(env.ProgramData, "pc-g850-c"), env.PUBLIC && path.join(env.PUBLIC, "pc-g850-c"), path.join((env.SystemDrive ?? "C:") + "\\", "pc-g850-c")]
+    : ["/tmp/pc-g850-c", "/var/tmp/pc-g850-c"];
+  for (const place of places) {
+    if (!place || !ascii(place)) continue;
+    try { fs.mkdirSync(place, { recursive: true }); fs.accessSync(place, fs.constants.W_OK); return place; } catch { /* the next */ }
+  }
+  return undefined;
+}
+
+/** Where a C file's build goes: a folder of its own in zccTemp (undefined when there is none). */
+export function buildFolder(source: string, debug: boolean, temp: string | undefined = zccTemp()): string | undefined {
   const hash = crypto.createHash("sha1").update(path.resolve(source).toLowerCase()).digest("hex").slice(0, 12);
-  return path.join(os.tmpdir(), "pc-g850-c", `${path.basename(source, path.extname(source)).replace(/[^\w.-]/g, "_")}-${hash}${debug ? "-debug" : ""}`);
+  return temp && path.join(temp, `${path.basename(source, path.extname(source)).replace(/[^\w.-]/g, "_")}-${hash}${debug ? "-debug" : ""}`);
 }
 
 /** zcc's arguments (run in the source's folder). */
@@ -84,13 +103,17 @@ export function zccArguments(source: string, out: string, settings: CSettings): 
   return ["+g800", "-create-app", ...(settings.options ?? DEFAULT_C_OPTIONS), "-m", ...(settings.debug ? ["-debug"] : []), `-o${out}`, path.basename(source)];
 }
 
-/** zcc's environment: its own tools beside it on PATH, and its lib/config (ZCCCFG) beside its bin unless set. */
-function zccEnvironment(zcc: string): NodeJS.ProcessEnv {
+/**
+ * zcc's environment: its own tools beside it on PATH, its lib/config (ZCCCFG) beside its bin unless set, and
+ * TEMP and TMP in zccTemp when the system's are not ASCII.
+ */
+function zccEnvironment(zcc: string, temp: string): NodeJS.ProcessEnv {
   const bin = path.dirname(path.resolve(zcc));
   const env: NodeJS.ProcessEnv = { ...process.env, PATH: bin + path.delimiter + (process.env.PATH ?? process.env.Path ?? "") };
   delete env.Path;
   const config = path.resolve(bin, "..", "lib", "config");
   if (!env.ZCCCFG && fs.existsSync(config)) env.ZCCCFG = config;
+  if (!ascii(os.tmpdir())) { env.TEMP = temp; env.TMP = temp; env.TMPDIR = temp; }
   return env;
 }
 
@@ -130,14 +153,18 @@ function prepare(source: string, settings: CSettings): Prepared | string {
   if (!zcc) return missingZcc();
   if (!fs.existsSync(zcc)) return L(`zcc がありません: ${zcc}`, `zcc is not there: ${zcc}`);
   if (!fs.existsSync(source)) return L(`ファイルがありません: ${source}`, `The file is not there: ${source}`);
-  const folder = buildFolder(source, !!settings.debug);
+  const temp = zccTemp();
+  const folder = buildFolder(source, !!settings.debug, temp);
+  if (!temp || !folder)
+    return L(`一時フォルダ ${os.tmpdir()} のパスに ASCII でない文字があり、z88dk はそこにファイルを作れません。ASCII だけのパスのフォルダを作り、環境変数 TEMP と TMP をそこにしてください（docs/tools/30_Z88DK.md）。`,
+      `The path of the temporary folder ${os.tmpdir()} has characters beyond ASCII, where z88dk cannot make its files. Make a folder whose path is ASCII and set TEMP and TMP to it (docs/tools/30_Z88DK.md).`);
   fs.mkdirSync(folder, { recursive: true });
   const name = path.basename(source, path.extname(source)).replace(/[^\w.-]/g, "_");
   const ihx = path.join(folder, name + ".ihx"), map = path.join(folder, name + ".map");
   // What an earlier build left is not taken for this one's.
   for (const f of fs.readdirSync(folder)) fs.rmSync(path.join(folder, f), { force: true, recursive: true });
   const args = zccArguments(source, ihx, settings);
-  return { zcc, args, folder, out: folder, ihx, map, command: [zcc, ...args].map(quoted).join(" "), env: zccEnvironment(zcc) };
+  return { zcc, args, folder, out: folder, ihx, map, command: [zcc, ...args].map(quoted).join(" "), env: zccEnvironment(zcc, temp) };
 }
 
 function finish(source: string, p: Prepared, code: number | null, output: string): CBuild {
@@ -195,8 +222,9 @@ export function cProgram(source: string, hexText: string, mapText: string, zccRo
     labels.set(s.name, s.address);
     symbols.set(s.name.toUpperCase(), BigInt(s.address));
   }
-  for (const f of info.functions) { labels.set(f.name, f.start); if (!symbols.has(f.name.toUpperCase())) symbols.set(f.name.toUpperCase(), BigInt(f.start)); }
-  for (const g of info.globals) if (g.place.kind === "memory" && !symbols.has(g.name.toUpperCase())) symbols.set(g.name.toUpperCase(), BigInt(g.place.address));
+  // The program's own names win over the library's labels (crt0's start, end, loop ...).
+  for (const g of info.globals) if (g.place.kind === "memory") symbols.set(g.name.toUpperCase(), BigInt(g.place.address));
+  for (const f of info.functions) { labels.set(f.name, f.start); symbols.set(f.name.toUpperCase(), BigInt(f.start)); }
   // Of labels at one address, the C name stays (main, not _main).
   for (const f of info.functions) labels.delete("_" + f.name);
   const own = [...new Set(info.lines.map(l => l.file))];

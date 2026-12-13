@@ -112,6 +112,13 @@ export function encodedLength(body: string, dialect: Dialect): number {
       lineNumbers = ["GOTO", "GOSUB", "THEN", "ELSE", "RESTORE"].includes(keyword);
       continue;
     }
+    // A name is letters to its end (no keyword inside it, as in src/emu/basic.ts tokenize).
+    if (/[A-Za-z]/.test(c)) {
+      let j = i + 1;
+      while (j < text.length && /[A-Za-z0-9]/.test(text[j])) j += 1;
+      n += j - i; i = j; spaces = 0;
+      continue;
+    }
     spaces = c === " " ? spaces + 1 : 0;
     n += 1; i += 1;
   }
@@ -170,22 +177,6 @@ function hasOpenQuote(body: string, dialect: Dialect): boolean {
     else if (!inString && dialect.isCommentStart(body, i)) return false;
   }
   return inString;
-}
-
-/**
- * Keywords inside the name a statement sets: SCORE is S, C, OR and E to the machine, which finds keywords anywhere
- * (docs/manual/04_BASIC_BASICS.md §4.2, docs/analysis/18_BASIC_INTERNALS.md §18.1.4).
- */
-function hiddenKeywords(masked: string): Array<{ name: string; keyword: string; at: number }> {
-  const m = /^(LET\s*)?([A-Z][A-Z0-9]*)/i.exec(masked);
-  if (!m) return [];
-  const name = m[2], found: Array<{ name: string; keyword: string; at: number }> = [];
-  for (let i = 0; i < name.length;) {
-    const keyword = keywordAt(name, i);
-    if (keyword && i > 0) found.push({ name, keyword, at: (m[1]?.length ?? 0) + i });
-    i += keyword ? keyword.length : 1;
-  }
-  return found;
 }
 
 export function lint(source: string, dialect: Dialect, options: LintOptions): LintIssue[] {
@@ -251,10 +242,9 @@ export function lint(source: string, dialect: Dialect, options: LintOptions): Li
     const isFor = /^FOR\s*[A-Z][A-Z0-9]*\s*=.*TO/i.test(masked);
     const assignment = !isFor && !/^(?:IF.*(?:THEN|GOTO|GOSUB)|WHILE|UNTIL|CASE)/i.test(masked) && isAssignment(masked);
     if (assignment && (keywordAt(masked, 0) === undefined || /^LET/i.test(masked))) {
-      for (const h of hiddenKeywords(masked)) {
-        issues.push(issue("G850013", L(`${h.name} の中の ${h.keyword} はキーワードとして読まれます（名前にキーワードは使えません）。`, `${h.keyword} in ${h.name} is read as a keyword (names cannot contain keywords).`), "warning", line.sourceLine, start + h.at, start + h.at + h.keyword.length));
-      }
-      if (inIf && !/^LET/i.test(masked)) issues.push(issue("G850023", L("THEN や ELSE のすぐ後で代入するときは LET を付けます。", "An assignment right after THEN or ELSE needs LET."), "error", line.sourceLine, start, start + statement.length));
+      // The ROM reads no keyword inside a name (SCORE is a name; docs/analysis/18_BASIC_INTERNALS.md §18.1.4), and runs
+      // an assignment after THEN or ELSE without LET (experiment), which the user guide writes with LET (p.207).
+      if (inIf && !/^LET/i.test(masked)) issues.push(issue("G850023", L("THEN や ELSE のすぐ後の代入は、ユーザーガイドでは LET を付けて書きます（ROM は付けなくても動きます）。", "The user guide writes an assignment right after THEN or ELSE with LET (the ROM runs it without)."), "warning", line.sourceLine, start, start + statement.length));
       return;
     }
 

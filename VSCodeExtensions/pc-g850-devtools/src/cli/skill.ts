@@ -80,7 +80,8 @@ export function installStub(home: string, extension: string, force: boolean): { 
 /** Copies the skill; files that are there and differ are kept unless `force`. */
 export function installSkill(project: string, extension: string, force: boolean): { written: string[]; kept: string[] } {
   const from = skillFolder(extension), written: string[] = [], kept: string[] = [];
-  const names = fs.readdirSync(from, { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => path.relative(from, path.join(e.parentPath, e.name)));
+  // Relative names and statSync rather than Dirent.parentPath, which Node.js before 18.20 and 20.12 lacks (Ubuntu 24.04's apt has 18.19).
+  const names = (fs.readdirSync(from, { recursive: true }) as string[]).filter(n => fs.statSync(path.join(from, n)).isFile());
   for (const place of PLACES) for (const name of names) {
     const to = path.join(project, place, name), text = fs.readFileSync(path.join(from, name), "utf8");
     const old = fs.existsSync(to) ? fs.readFileSync(to, "utf8") : undefined;

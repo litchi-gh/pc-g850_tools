@@ -38,6 +38,8 @@ internal sealed class MainForm : Form
     private readonly Button browse = new() { Text = "参照...", AutoSize = true };
     private readonly Label addressLabel = new() { Text = "置く番地（BIN）", AutoSize = true, Margin = new(16, 7, 4, 0) };
     private readonly TextBox address = new() { Width = 60, Text = "0100" };
+    private readonly Label readingLabel = new() { Text = "読み方", AutoSize = true, Margin = new(16, 7, 4, 0) };
+    private readonly ComboBox reading = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130 };
     private readonly Label rangeLabel = new() { Text = "範囲", AutoSize = true, Margin = new(0, 7, 4, 0) };
     private readonly TextBox rangeStart = new() { Width = 60, Text = "0100" };
     private readonly TextBox rangeEnd = new() { Width = 60, Text = "01FF" };
@@ -89,6 +91,8 @@ internal sealed class MainForm : Form
         parity.Items.AddRange(ParityNames);
         lineEnd.Items.AddRange(LineEndNames);
         flow.Items.AddRange(FlowNames);
+        reading.Items.AddRange(BasicText.ReadingNames);
+        reading.SelectedIndex = 0;
 
         var top = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, Padding = new Padding(8, 8, 8, 4) };
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -98,7 +102,7 @@ internal sealed class MainForm : Form
         AddRow(top, 2, "形式", Flow(Caption("速さ", 0), baud, Caption("bps", 2), Caption("data bit", 14), dataBits, Caption("stop bit", 10), stopBits,
             Caption("parity", 10), parity, Caption("行の終わり", 10), lineEnd, Caption("フロー制御", 10), flow, defaults));
         AddRow(top, 3, "すること", Flow(ops));
-        fileRow = Flow(file, browse, addressLabel, address);
+        fileRow = Flow(file, browse, addressLabel, address, readingLabel, reading);
         AddRow(top, 4, "ファイル", fileRow);
         rangeRow = Flow(rangeLabel, rangeStart, Caption("〜", 4), rangeEnd, rangeNote);
         AddRow(top, 5, "範囲", rangeRow);
@@ -135,6 +139,7 @@ internal sealed class MainForm : Form
         defaults.Click += (_, _) => SetSettings(Model.Defaults with { Flow = Settings().Flow });
         connect.Click += (_, _) => ToggleConnection();
         browse.Click += (_, _) => Browse();
+        reading.SelectedIndexChanged += (_, _) => { if (!loading) ReadFile(); };
         file.Leave += (_, _) => ReadFile();
         file.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { ReadFile(); e.SuppressKeyPress = true; } };
         address.Leave += (_, _) => ReadFile();
@@ -146,13 +151,22 @@ internal sealed class MainForm : Form
         save.Click += (_, _) => Save();
         clear.Click += (_, _) => { ClearResult(); waiting = false; UpdateAll(); };
         DragEnter += (_, e) => { if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true) e.Effect = DragDropEffects.Copy; };
-        DragDrop += (_, e) => { if (e.Data?.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files) { file.Text = files[0]; ReadFile(); } };
+        DragDrop += (_, e) => { if (e.Data?.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files) { file.Text = files[0]; SetReading(BasicText.Reading.Auto); ReadFile(); } };
         timer.Tick += (_, _) => Tick();
         FormClosing += (_, _) => { cancel?.Cancel(); SaveSettings(); CloseLink(); };
 
         LoadSettings();
         ActiveControl = connect;
         timer.Start();
+    }
+
+    /// <summary>Sets how the file is read without reading it again (a new file starts from Auto).</summary>
+    private void SetReading(BasicText.Reading how)
+    {
+        bool was = loading;
+        loading = true;
+        reading.SelectedIndex = (int)how;
+        loading = was;
     }
 
     // ---- layout helpers ----
@@ -311,6 +325,7 @@ internal sealed class MainForm : Form
         catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { }
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         file.Text = dialog.FileName;
+        SetReading(BasicText.Reading.Auto);
         ReadFile();
     }
 
@@ -323,6 +338,8 @@ internal sealed class MainForm : Form
         var op = Op;
         bool bin = op == Operation.SendMachineCode && path.Length != 0 && MachineImage.IsBin(path);
         addressLabel.Enabled = address.Enabled = op == Operation.SendMachineCode && (path.Length == 0 || bin);
+        readingLabel.Enabled = reading.Enabled = op is Operation.SendBasic or Operation.SendSource;
+        var how = (BasicText.Reading)Math.Max(0, reading.SelectedIndex);
         if (op is not (Operation.SendBasic or Operation.SendMachineCode or Operation.SendSource)) { UpdateAll(); return; }
         if (path.Length == 0) { content.Text = ""; UpdateAll(); return; }
         try
@@ -330,7 +347,7 @@ internal sealed class MainForm : Form
             if (!System.IO.File.Exists(path)) throw new FileNotFoundException("ファイルがありません: " + path);
             if (op == Operation.SendSource)
             {
-                var (text, encoding) = BasicText.Decode(System.IO.File.ReadAllBytes(path));
+                var (text, encoding) = BasicText.Decode(System.IO.File.ReadAllBytes(path), how);
                 source = SourceText.ToMachine(text, Settings().LineEndBytes, SourceText.IsCFile(path));
                 var shown = new StringBuilder();
                 shown.AppendLine($"{Path.GetFileName(path)}（{encoding}）→ 本体の文字で {source.Lines} 行、{source.Bytes.Length:N0} バイト（{(source.IsC ? "C" : "アセンブラ")}）");
@@ -345,7 +362,7 @@ internal sealed class MainForm : Form
             }
             else if (op == Operation.SendBasic)
             {
-                var (source, encoding) = BasicText.Decode(System.IO.File.ReadAllBytes(path));
+                var (source, encoding) = BasicText.Decode(System.IO.File.ReadAllBytes(path), how);
                 basic = BasicText.ToMachine(source, Settings().LineEndBytes);
                 var shown = new StringBuilder();
                 shown.AppendLine($"{Path.GetFileName(path)}（{encoding}）→ 本体の文字で {basic.Lines} 行、{basic.Bytes.Length:N0} バイト");
@@ -615,6 +632,8 @@ internal sealed class MainForm : Form
             using var dialog = new SaveFileDialog { RestoreDirectory = true, Title = "受け取った機械語の保存（BIN と Intel HEX を並べて作ります）", FileName = $"W_{start:X4}-{end:X4}.bin", Filter = "BIN と Intel HEX (*.bin)|*.bin" };
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             string hexPath = Path.ChangeExtension(dialog.FileName, ".ihx");
+            // The dialog asked about the .bin only: ask before replacing an Intel HEX that is already there (it may be the source that was sent).
+            if (System.IO.File.Exists(hexPath) && MessageBox.Show(this, $"{Path.GetFileName(hexPath)} はもうあります。上書きしますか？", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             try
             {
                 System.IO.File.WriteAllBytes(dialog.FileName, data);
@@ -633,6 +652,7 @@ internal sealed class MainForm : Form
     internal void TestOperation(string name) => ops[name switch { "send-basic" => 0, "send-mc" => 1, "recv-basic" => 2, "recv-mc" => 3, "send-src" => 4, _ => throw new ArgumentException("no operation " + name) }].Checked = true;
     internal void TestFile(string path) { file.Text = path; ReadFile(); }
     internal void TestAddress(string text) { address.Text = text; ReadFile(); }
+    internal void TestReading(int how) => reading.SelectedIndex = how;
     internal void TestRange(string text) { var parts = text.Split('-'); rangeStart.Text = parts[0]; rangeEnd.Text = parts.Length > 1 ? parts[1] : parts[0]; }
     internal void TestPort(string name) { port.Items.Clear(); port.Items.Add(name); port.SelectedIndex = 0; }
     internal void TestConnected() { testConnected = true; Log("（画面の確認用: 接続したことにしています）"); UpdateAll(); }
@@ -676,7 +696,7 @@ internal sealed class MainForm : Form
         port.Enabled = baud.Enabled = dataBits.Enabled = stopBits.Enabled = parity.Enabled = lineEnd.Enabled = defaults.Enabled = !open;
         flow.Enabled = !open && Model.HasFlowSetting;
         foreach (var r in ops) r.Enabled = !sending;
-        model.Enabled = !sending;
+        model.Enabled = !sending && !open; // the model sets the speed and flow control, which an open port does not take on
         send.Visible = isSend; receive.Visible = !isSend; save.Visible = clear.Visible = !isSend;
         send.Text = sending ? "止める" : "送る";
         send.Enabled = open && (sending || CurrentPhase() is Phase.Ready or Phase.Sent);

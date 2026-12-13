@@ -7,7 +7,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { after, before, describe, it } from "node:test";
 import {
-  buildBuiltinProgram, chooseCCompiler, decodeSource, flatImage, guessCCompiler, nameText, programFiles, ramDiskName,
+  buildBuiltinProgram, chooseCCompiler, decodeSource, flatImage, guessCCompiler, nameText, programFiles, putFile, ramDiskName, ramLayout,
   readCScreen, readFromDisk, readSourceFile, textImage
 } from "../c/builtin";
 import { BuiltinCSession } from "../emu/builtinC";
@@ -88,6 +88,33 @@ describe("files for the built-in C", () => {
     assert.equal(ramDiskName("a.long"), undefined);
     assert.equal(ramDiskName("sub/a.h"), undefined);
     assert.equal(ramDiskName("a b.h"), undefined);
+  });
+  it("replaces a file on the RAM disk with a shorter or longer one and keeps what follows", async () => {
+    // RAM with the RAM disk at 1000h (files from 1020h), TEXT and BASIC empty after it.
+    const ram = new Uint8Array(0x10000);
+    const w16 = (a: number, v: number): void => { ram[a] = v & 0xff; ram[a + 1] = v >> 8; };
+    w16(0x7ffe, 0x1000); w16(0x1012, 0x20);
+    const p = 0x1020;
+    w16(0x77b9, p); ram[p] = 0xff; w16(0x7973, p); ram[p + 1] = 0xff; w16(0x7975, p + 1);
+    ram[p + 2] = 0xff; w16(0x79e1, p + 2); ram[p + 3] = 0xff; w16(0x79e3, p + 3); w16(0x79fc, 0x7000);
+    const read = async (a: number, n: number): Promise<Uint8Array> => ram.slice(a, a + n);
+    const write = async (a: number, d: Uint8Array): Promise<void> => { ram.set(d, a); };
+    const lines = (n: number, c: string): Uint8Array => Buffer.from(`\x00\x0a\x0b${c.repeat(10)}\r`.repeat(n), "latin1");
+    const files = async (): Promise<string[]> => (await programFiles(read)).map(f => `${nameText(f.name)} ${f.length}`);
+    const a = ramDiskName("a.h")!, b = ramDiskName("b.h")!;
+    await putFile(read, write, a, lines(5, "A"));
+    await putFile(read, write, b, lines(1, "B"));
+    const before = await ramLayout(read);
+    await putFile(read, write, a, lines(1, "A"));
+    assert.deepEqual(await files(), ["a.h 48", "b.h 48"]);
+    const shorter = await ramLayout(read);
+    assert.deepEqual([shorter.textTop, shorter.basicEnd, ram[shorter.textTop], ram[shorter.basicEnd]], [before.textTop - 56, before.basicEnd - 56, 0xff, 0xff]);
+    // b.h's lines after its 34-byte header are still there.
+    const bAt = (await programFiles(read))[1].address + 34;
+    assert.equal(Buffer.from(ram.slice(bAt, bAt + 4)).toString("latin1"), "\x00\x0a\x0bB");
+    await putFile(read, write, a, lines(3, "A"));
+    assert.deepEqual(await files(), ["a.h 76", "b.h 48"]);
+    assert.equal((await ramLayout(read)).textTop, before.textTop - 28);
   });
   it("numbers lines as SIO does, empty lines left out, and keeps line numbers written", () => {
     const { source, issues } = readSourceFile("x.c", "main()\n\n{\n\tputs(\"ﾃｽﾄ\");\n}\n", "utf8");

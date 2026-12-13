@@ -40,6 +40,12 @@ public sealed record PocketModel(string Name, int BankPort, int Pages, bool Smal
     public int BankMask => BankPort == 0x19 ? 0x0f : 0xff;
     /// <summary>The bits of the old port value kept while the page is switched (the EX ROM bank on port 19h).</summary>
     public int KeepBits => BankPort == 0x19 ? 0xf0 : 0x00;
+    /// <summary>
+    /// Whether the monitor's R waits for the end-of-file code after the end record. On the PC-G850 series R stays busy
+    /// until it comes; the others end at the end record and leave it unread, so that the next R would end at once on
+    /// it (as in G850Transfer's PocketModel). Seen on the ROMs in the emulator.
+    /// </summary>
+    public bool MonitorReadTakesEndOfFile => BankPort == 0x69;
 
     /// <summary>The monitor command that reserves room for the helper and the buffer.</summary>
     public string UserCommand => SmallRam ? "USER1200" : "USER5000";
