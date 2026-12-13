@@ -35,6 +35,8 @@ C で書くときは、別に入れた z88dk の `zcc +g800` が書き出す `.i
 
 [docs/](docs/README.md) に、本体の使い方をまとめた[マニュアル](docs/manual/README.md)、[Z80 アセンブラ講座](docs/course/README.md)、[ツールの詳しい使い方](docs/tools/README.md)、CPU、I/O ポート、液晶、ROM、ワークエリアなどの[解析](docs/analysis/README.md)があります。
 
+変更の記録は [CHANGELOG.md](CHANGELOG.md)（VS Code 拡張は[拡張の CHANGELOG.md](VSCodeExtensions/pc-g850-devtools/CHANGELOG.md)）にあります。
+
 ## 入れ方
 
 | 使うもの | 入れ方 |
