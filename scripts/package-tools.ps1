@@ -1,6 +1,6 @@
 ﻿# Packages g850asm and g850dasm (and, on Windows, G850Disassembler) so that they run without the repository, Git
 # or .NET: one archive per system in dist/. Each program is a self-contained single file.
-#   powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 [-Version 0.1.0] [-Runtimes win-x64,linux-x64] [-SkipTests] [-SkipApps]
+#   powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 [-Version 0.1.1] [-Runtimes win-x64,linux-x64] [-SkipTests] [-SkipApps]
 # With win-x64 it also makes G850Transfer-win-x64.zip and G850RomDump-win-x64.zip (the Windows apps; -SkipApps leaves them out).
 # Windows gets a .zip; Linux and macOS get a .tar.gz, written here with the programs' mode 755 (a zip made on
 # Windows loses the mode, and the programs would not run). Needs the .NET 10 SDK. Works in Windows PowerShell 5.1.
@@ -8,7 +8,7 @@
 # Windows は .zip、Linux と macOS は実行の権限（755）を付けた .tar.gz。名前に版を入れない。SHA256.txt も書く。docs/tools/05〜07 の「ダウンロードして使う」。
 # win-x64 のときは、Windows のアプリ G850Transfer と G850RomDump の zip も作る（docs/tools/29、RomDump/README.md）。
 param(
-    [string]$Version = '0.1.0',
+    [string]$Version = '0.1.1',
     [string[]]$Runtimes = @('win-x64', 'linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64'),
     [switch]$SkipTests,
     [switch]$SkipApps
