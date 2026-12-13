@@ -226,11 +226,11 @@ sh DisAssembler/build.sh
 | `Assembler/src/G850Assembler.Cli/Program.cs` | `--version` の行（`g850asm 0.1.0 (Z80)`）と `--help` の 1 行目 | 0.1.0 |
 | `DisAssembler/src/G850Disassembler.Cli/Program.cs` | `--version` の行（`g850dasm 0.1.0 (Z80)`）と `--help` の 1 行目 | 0.1.0 |
 
-`*.csproj` には `Version` を書いていません（.NET の既定の 1.0.0.0 のまま）。画面版は版の番号を表示しません。変更の記録（CHANGELOG）のファイルもまだありません。
+`*.csproj` には `Version` を書いていません（.NET の既定の 1.0.0.0 のまま）。画面版は版の番号を表示しません。変更の記録はリポジトリの直下の `CHANGELOG.md` に書きます（`G850Transfer`、`G850RomDump`、`g850asm`、`g850dasm`、`G850Disassembler`。VS Code 拡張は拡張の `CHANGELOG.md`。[12 章](12_EXTENSION_BUILD_TEST_RELEASE.md)）。直したことは「未公開」の節に書き足します。
 
 ### 配る前に
 
-1. 2 つの `Program.cs` の 4 か所の番号を上げる（`grep -n "0.1.0"` で探す）。
+1. 2 つの `Program.cs` の 4 か所の番号を上げる（`grep -n "0.1.0"` で探す）。`CHANGELOG.md` の「未公開」の見出しを版の番号と日付にする。
 2. `.\Assembler\build.cmd`、`.\DisAssembler\build.cmd` でテストと実行ファイルを作る。
 3. `g850asm --version`、`g850dasm --version` で番号を確かめる。
 4. `Assembler/examples/sum.asm` をアセンブルし、`examples` の `.bin` `.ihx` `.lst` `.sym` と同じになるかを見る（違えば、出力の形が変わった理由を確かめ、例を作り直す）。テキストの出力の改行は OS のもの（Windows は CR LF）なので、比べるのは同じ OS で作ったものどうしにする。
