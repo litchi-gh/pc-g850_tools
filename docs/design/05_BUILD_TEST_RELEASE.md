@@ -223,14 +223,14 @@ sh DisAssembler/build.sh
 
 | ファイル | 場所 | 今の値 |
 |---|---|---|
-| `Assembler/src/G850Assembler.Cli/Program.cs` | `--version` の行（`g850asm 0.1.0 (Z80)`）と `--help` の 1 行目 | 0.1.0 |
-| `DisAssembler/src/G850Disassembler.Cli/Program.cs` | `--version` の行（`g850dasm 0.1.0 (Z80)`）と `--help` の 1 行目 | 0.1.0 |
+| `Assembler/src/G850Assembler.Cli/Program.cs` | `--version` の行（`g850asm 0.1.1 (Z80)`）と `--help` の 1 行目 | 0.1.1 |
+| `DisAssembler/src/G850Disassembler.Cli/Program.cs` | `--version` の行（`g850dasm 0.1.1 (Z80)`）と `--help` の 1 行目 | 0.1.1 |
 
 `*.csproj` には `Version` を書いていません（.NET の既定の 1.0.0.0 のまま）。画面版は版の番号を表示しません。変更の記録はリポジトリの直下の `CHANGELOG.md` に書きます（`G850Transfer`、`G850RomDump`、`g850asm`、`g850dasm`、`G850Disassembler`。VS Code 拡張は拡張の `CHANGELOG.md`。[12 章](12_EXTENSION_BUILD_TEST_RELEASE.md)）。直したことは「未公開」の節に書き足します。
 
 ### 配る前に
 
-1. 2 つの `Program.cs` の 4 か所の番号を上げる（`grep -n "0.1.0"` で探す）。`CHANGELOG.md` の「未公開」の見出しを版の番号と日付にする。
+1. 2 つの `Program.cs` の 4 か所の番号を上げる（`grep -n "0.1.1"` で探す）。`CHANGELOG.md` の「未公開」の見出しを版の番号と日付にする。
 2. `.\Assembler\build.cmd`、`.\DisAssembler\build.cmd` でテストと実行ファイルを作る。
 3. `g850asm --version`、`g850dasm --version` で番号を確かめる。
 4. `Assembler/examples/sum.asm` をアセンブルし、`examples` の `.bin` `.ihx` `.lst` `.sym` と同じになるかを見る（違えば、出力の形が変わった理由を確かめ、例を作り直す）。テキストの出力の改行は OS のもの（Windows は CR LF）なので、比べるのは同じ OS で作ったものどうしにする。
@@ -242,7 +242,7 @@ sh DisAssembler/build.sh
 利用者に配るものは、Windows で `scripts\package-tools.ps1` を動かして作ります。
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 -Version 0.1.0
+powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 -Version 0.1.1
 ```
 
 アセンブラと逆アセンブラのテストを動かし、通れば `dist\` に 5 つを作ります。win-x64 を作るときは、Windows のアプリ `G850Transfer` と `G850RomDump` のテストも動かし、それぞれの zip も作ります。最後に、全部の SHA-256 を並べた `SHA256.txt` を書きます。テストを飛ばすときは `-SkipTests`、作る種類を絞るときは `-Runtimes win-x64,linux-x64`、アプリの zip を作らないときは `-SkipApps` を付けます。

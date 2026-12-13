@@ -2,7 +2,7 @@
   "name": "pc-g850-devtools",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "litchi-gh",
   "license": "MIT",
   "repository": {

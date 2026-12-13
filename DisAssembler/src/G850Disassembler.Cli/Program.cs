@@ -18,7 +18,7 @@ static int Run(string[] args)
         switch (args[i].ToLowerInvariant())
         {
             case "-h": case "--help": Help(); return 0;
-            case "--version": Console.WriteLine("g850dasm 0.1.0 (Z80)"); return 0;
+            case "--version": Console.WriteLine("g850dasm 0.1.1 (Z80)"); return 0;
             case "-o": case "--output": output = Next(); break;
             case "-f": case "--format":
                 string f = Next().ToLowerInvariant();
@@ -91,7 +91,7 @@ static int Number(string text)
 }
 
 static void Help() => Console.WriteLine("""
-g850dasm 0.1.0 - SHARP PC-G850 series / Z80 disassembler
+g850dasm 0.1.1 - SHARP PC-G850 series / Z80 disassembler
 Usage: g850dasm input-file [options]
   -f, --format raw|hex|rom  raw: Z80 machine code (BIN), hex: Intel HEX, rom: PC-G850 ROM image
                             (default: .hex = hex, .rom = rom, anything else raw)
