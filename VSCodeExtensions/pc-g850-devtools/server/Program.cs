@@ -252,7 +252,12 @@ internal static class Program
         if (!force && frameClock.ElapsedMilliseconds < 16) return;
         var pixels = m.Pixels();
         var symbols = m.SymbolBits();
-        byte[] shades = lcdMode == "none" ? [] : m.Shades(lcdMode == "real");
+        // The shades are how long each dot was lit since the last frame, so they come only while it
+        // runs. At rest no frame follows to move them on: the glass shows what is in it, and the
+        // panel fades its afterimage to that. What the core counted meanwhile is thrown away.
+        byte[] shades = [];
+        if (running && lcdMode != "none") shades = m.Shades(lcdMode == "real");
+        else ResetShades(m);
         if (!force && pixels.AsSpan().SequenceEqual(lastPixels) && symbols == lastSymbols && shades.AsSpan().SequenceEqual(lastShades)) return;
         lastPixels = pixels; lastSymbols = symbols; lastShades = shades; frameClock.Restart();
         var body = Screen(m, pixels, false);

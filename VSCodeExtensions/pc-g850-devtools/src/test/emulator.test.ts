@@ -313,13 +313,22 @@ describe("emulator (g850dbg)", { skip: skipReason }, () => {
         assert.equal((await client.lcd(mode)).mode, mode);
         frames.length = 0;
         await client.loadState(base);
-        const frame = frames.at(-1);
+        // At rest the frame has no shades: the glass is what is in it, not the share of a time gone by.
+        assert.ok(frames.length > 0 && frames.every(f => f.shades === undefined), mode);
+        frames.length = 0;
+        await client.continue(0);
+        // The cursor blinks, so frames come while it runs.
+        for (let i = 0; i < 50 && !frames.some(f => f.shades); i++) await new Promise(r => setTimeout(r, 20));
+        await client.pause();
+        const frame = frames.find(f => f.shades);
+        if (mode === "none") { assert.equal(frame, undefined); assert.ok(frames.length > 0); continue; }
         assert.ok(frame, mode);
-        if (mode === "none") { assert.equal(frame.shades, undefined); continue; }
         const shades = Buffer.from(frame.shades ?? "", "base64");
         assert.equal(shades.length, 144 * 48, mode);
         // The prompt's ">" is dark; the corner below it is not.
         assert.ok(shades.some(v => v > 0) && shades[144 * 47 + 143] === 0, mode);
+        // The frame sent as it stopped has none.
+        assert.equal(frames.at(-1)?.shades, undefined, mode);
       }
       await assert.rejects(client.lcd("dim" as LcdMode));
       // A core before g850_pixels_scan (the emulator 0.2.0) cannot give "real".

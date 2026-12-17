@@ -302,8 +302,9 @@ internal sealed class MainForm : Form
         fileRow.Enabled = isSend;
         rangeRow.Enabled = Op == Operation.ReceiveMachineCode;
         contentTitle.Text = isSend ? "送るもの" : "受け取ったもの";
-        sent = false; waiting = false;
+        // ClearResult first: a W cut off halfway ends there as a failure, which waits again.
         ClearResult();
+        sent = false; waiting = false;
         if (isSend) ReadFile(quiet: true);
         else content.Text = "";
         UpdateAll();

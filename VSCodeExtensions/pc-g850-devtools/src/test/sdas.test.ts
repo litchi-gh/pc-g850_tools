@@ -116,6 +116,26 @@ describe("sdas: the extension's assembler", () => {
     assert.deepEqual([...dot.binary], [0x3e, 1, 1, 2, 0x04, 0xff, 0xff, 0x07, 0x01]);
     assert.equal(sdas("\t.area _CODE\n\t.rept 5000\n\t.db 0xAA\n\t.endm\n\tret\n").binary.length, 5001);
   });
+  it("stops a macro that calls itself twice at once, and takes any argument name", () => {
+    const sdas = (text: string) => assemble(text, { syntax: "sdas", host, filePath: path.join(root, "m.s") });
+    const codes = (r: ReturnType<typeof sdas>): string[] => r.issues.filter(i => i.severity === "error").map(i => i.code);
+    for (const body of ["m\nm", "\tnop\n\tnop\nm\nm"]) {
+      const started = Date.now();
+      const r = sdas(`\t.area _CODE\n.macro m\n${body}\n.endm\nm\n`);
+      assert.deepEqual(codes(r), ["ASM060"], body);
+      assert.ok(Date.now() - started < 5000, body);
+    }
+    // Macros that each call the next ten times stop at the lines in all, not at the depth.
+    const chain = Array.from({ length: 6 }, (_, n) => `.macro m${n}\n${`m${n + 1}\n`.repeat(10)}.endm\n`).join("");
+    const wide = sdas(`\t.area _CODE\n${chain}.macro m6\nx = 1\n.endm\nm0\n`);
+    assert.deepEqual(codes(wide), ["ASM060"]);
+    assert.match(errorsOf(wide)[0], /20 万行/);
+    // Characters of a regular expression in a name, and "$" in a value, are taken as they are.
+    const odd = sdas("\t.area _CODE\n.macro m [x\n\t.db [x\n.endm\n\tm 1\n.irp *r,2\n\t.db *r\n.endm\n");
+    assert.deepEqual([errorsOf(odd), [...odd.binary]], [[], [1, 2]]);
+    const dollar = sdas("\t.area _CODE\n.macro m x\n\t.db x\n.endm\n\tm 0x10+$$&\n");
+    assert.notEqual(dollar.binary[0], undefined);
+  });
   it("tells what sdasz80 does not take: RST, IM and BIT out of range, IN alone", () => {
     for (const line of ["\trst 38", "\trst 2", "\tim 3", "\tbit 9,a", "\tin"]) {
       const r = assemble(`\t.area _CODE\n${line}\n`, { syntax: "sdas", host, filePath: path.join(root, "r.s") });
