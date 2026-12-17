@@ -2,7 +2,9 @@
 
 このリポジトリのツールの変更の記録です。VS Code 拡張「PC-G850 開発ツール」（コマンド `g850` と npm の `pc-g850-tools` を含む）の変更は、拡張の [CHANGELOG.md](VSCodeExtensions/pc-g850-devtools/CHANGELOG.md) にあります。
 
-## 未公開
+## 0.1.2（2026-12-17）
+
+0.1.1 のあとで直したことです。
 
 ### G850Transfer
 
