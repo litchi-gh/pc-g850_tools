@@ -424,6 +424,8 @@ export function assembleSdas(source: string, options: AsmOptions = {}): AsmResul
     previousAreas = result.areas;
   }
 
+  function escapeRegExp(text: string): string { return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
   function sameSymbols(a: Map<string, number>, b: Map<string, number>): boolean { return a.size === b.size && [...a].every(([k, v]) => b.get(k) === v); }
   function sameAreas(a: Map<string, Area>, b: Map<string, Area>): boolean { return a.size === b.size && [...a].every(([k, v]) => b.get(k)?.size === v.size && b.get(k)?.base === v.base); }
 
@@ -449,6 +451,9 @@ export function assembleSdas(source: string, options: AsmOptions = {}): AsmResul
     let block = 0;
     // .rept bodies run in all (nested ones multiply): a bound so that a mistake does not hang the editor.
     let repeats = 0;
+    // The lines run in all: a macro that calls itself twice doubles at each depth, so the depth alone does not bound them.
+    // Once a bound is passed (or the depth), the pass stops there.
+    let ran = 0, tooMany = false;
     const pcOf = (): number => (area.abs ? area.offset : area.base + area.offset) & 0xffff;
 
     const report = (p: Place, start: number, end: number, code: string, message: string, severity: Severity = "error"): void => {
@@ -485,7 +490,7 @@ export function assembleSdas(source: string, options: AsmOptions = {}): AsmResul
       const undefinedName = /^Undefined:(.+)$/.exec(error.message);
       if (undefinedName) {
         const name = undefinedName[1];
-        const m = new RegExp(`(?<![\\w.$])${name.replace(/[.$]/g, "\\$&")}(?![\\w.$])`).exec(text);
+        const m = new RegExp(`(?<![\\w.$])${escapeRegExp(name)}(?![\\w.$])`).exec(text);
         const at = m ? text.indexOf(m[0]) : -1;
         const s0 = p.text.indexOf(text, Math.max(0, start - 1));
         const s = at >= 0 && s0 >= 0 ? s0 + at : start;
@@ -548,12 +553,19 @@ export function assembleSdas(source: string, options: AsmOptions = {}): AsmResul
     const expand = (body: readonly Place[], call: Place, name: string, swap: ReadonlyMap<string, string>): Place[] =>
       body.map(b => {
         let text = b.text;
-        for (const [param, value] of swap) text = text.replace(new RegExp(`(?<![\\w.$])${param.replace(/[.$]/g, "\\$&")}(?![\\w.$])`, "g"), value);
+        for (const [param, value] of swap) text = text.replace(new RegExp(`(?<![\\w.$])${escapeRegExp(param)}(?![\\w.$])`, "g"), () => value);
         return { ...call, text, made: name };
       });
 
     const run = (lines: readonly Place[], depth: number): void => {
-      if (depth > 32) { if (lines[0]) report(lines[0], 0, lines[0].text.length, "ASM060", L("マクロや .include が深すぎます（くり返していませんか）。", "Macros or .include go too deep (do they repeat?).")); return; }
+      if (tooMany) return;
+      // Either is told once, and nothing more is run.
+      if ((ran += lines.length) > 200_000) {
+        tooMany = true;
+        if (lines[0]) report(lines[0], 0, lines[0].text.length, "ASM060", L("マクロや .rept、.irp の行が多すぎます（全部で 20 万行まで。くり返していませんか）。", "Macros, .rept and .irp make too many lines (up to 200,000 in all; do they repeat?)."));
+        return;
+      }
+      if (depth > 32) { tooMany = true; if (lines[0]) report(lines[0], 0, lines[0].text.length, "ASM060", L("マクロや .include が深すぎます（くり返していませんか）。", "Macros or .include go too deep (do they repeat?).")); return; }
       const conds: Array<{ active: boolean; taken: boolean; outer: boolean }> = [];
       const active = (): boolean => conds.every(c => c.active);
       for (let k = 0; k < lines.length; k += 1) {
@@ -778,8 +790,8 @@ export function assembleSdas(source: string, options: AsmOptions = {}): AsmResul
   }
 
   issues.sort((a, b) => a.range.line - b.range.line || a.range.start - b.range.start);
-  const origin = chunks.length > 0 ? Math.min(...chunks.map(c => c.address)) : 0x100;
-  const end = chunks.length > 0 ? Math.max(...chunks.map(c => c.address + c.data.length)) : origin;
+  const origin = chunks.length > 0 ? chunks.reduce((m, c) => Math.min(m, c.address), 0xffff) : 0x100;
+  const end = chunks.length > 0 ? chunks.reduce((m, c) => Math.max(m, c.address + c.data.length), 0) : origin;
   const binary = new Uint8Array(Math.max(0, end - origin)).fill(options.fill ?? 0);
   const taken = new Uint8Array(binary.length);
   for (const c of chunks) {
