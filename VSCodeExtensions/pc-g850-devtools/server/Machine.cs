@@ -200,6 +200,17 @@ internal sealed class Machine : IDisposable
         return pixels;
     }
 
+    /// <summary>
+    /// How dark each of the 144 x 48 dots is, 0-255, for the time since the call before: the share of
+    /// time it was lit ("smooth"), or of the LCD's scans of its row it was lit at ("real").
+    /// </summary>
+    internal byte[] Shades(bool scan)
+    {
+        var shades = new byte[144 * 48];
+        if (scan) Native.g850_pixels_scan(Handle, shades); else Native.g850_pixels_duty(Handle, shades);
+        return shades;
+    }
+
     internal uint SymbolBits() => Native.g850_symbols(Handle);
     /// <summary>The names of the symbols lit.</summary>
     internal List<string> Symbols()

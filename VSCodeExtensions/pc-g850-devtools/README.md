@@ -72,7 +72,7 @@ ROM、エミュレータ、z88dk、SDCC は、この拡張機能に入ってい�
 | エミュレータ | `pcG850.speed`、`pcG850.openPanelOnDebug` | エミュレータの速さ（1 = 実機、2 = 2 倍、0 = 最高速）、デバッグでパネルを開く |
 | | `pcG850.appearance` | パネルの「本体」の表示で描く本体の外観（色と型番）。既定の `auto` は ROM から決める |
 
-エミュレータのパネルの表示は、既定が「画面だけ」（液晶だけ）で、「本体」に切り替えると本体の絵とキーを出します。
+エミュレータのパネルの表示は、既定が「画面だけ」（液晶だけ）で、「本体」に切り替えると本体の絵とキーを出します。液晶の残像は、パネルの上の欄で「残像なし」「見やすい残像」（既定）「実機に近い残像」から選べます（[21.7](https://github.com/litchi-gh/pc-g850_tools/blob/main/docs/tools/21_DEBUG.md#217-パネル)）。
 
 信頼していないフォルダでは、そのフォルダの設定にある実行ファイルの場所（`pcG850.emulatorPath`、`pcG850.romPath`、`pcG850.corePath`、`pcG850.serverPath`、`pcG850.asm.assemblerPath`、`pcG850.c.zccPath`、`pcG850.sdas.sdccPath`）を使いません。
 

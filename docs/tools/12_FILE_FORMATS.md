@@ -219,7 +219,7 @@ ROM ファイルは自分の実機から吸い出したものだけを使いま�
 
 ## 12.8 エミュレータのファイル
 
-PC-G850 エミュレータ（別に配っているもの。[5.5](05_INSTALL_WINDOWS.md#55-エミュレータ)）が保存するファイルです。エミュレータのソース（`src/shared/Core.cs`、`src/native/g850.cpp`、`src/desktop/Program.cs`）を読み、実際に保存して確かめました。使い方は [エミュレータの使い方](16_EMULATOR.md) §16.8 にあります。
+PC-G850 エミュレータ（別に配っているもの。[5.5](05_INSTALL_WINDOWS.md#55-エミュレータ)）が保存するファイルです。エミュレータのソース（`src/shared/Core.cs`、`src/native/g850.cpp`、0.1.0 の `src/desktop/Program.cs`）を読み、実際に保存して確かめました。0.2.0 では保存の部分が `src/avalonia/MainWindow.cs` と `Program.cs` に移り、下の表の 2 つのファイル（`joined.rom`、`running.lock`）が加わりました（エミュレータのソース、CHANGELOG 0.2.0）。使い方は [エミュレータの使い方](16_EMULATOR.md) §16.8 にあります。
 
 ### 12.8.1 置き場所
 
@@ -227,12 +227,14 @@ zip のエミュレータは `PC-G850.exe` のあるフォルダ（`app`）の�
 
 | ファイル | 中身 |
 |---|---|
-| `rom\*.rom` | ROM ファイル（自分で置く） |
+| `rom\*.rom`、`rom\*.bin` | ROM ファイル（自分で置く） |
+| `rom\joined.rom` | 頁ごとに分かれた ROM（`rom00.txt` など）を置いて起動したとき、エミュレータが頁をつないで作る（0.2.0 から） |
 | `state\settings.json` | 設定（外観、言語、テーマ、音量、液晶の表示など） |
 | `state\<ROM の SHA-256>.g850state` | 自動保存の状態（5 秒ごと、電源を切ったとき、終わるとき） |
 | `state\memory\<ROM の SHA-256>\internal-32KB.ram` | 内蔵 RAM（同じとき） |
 | `state\before-reset-<日時>.g850state` | オールリセットの直前の状態 |
 | `state\controller.json` | コントローラー（ゲームパッド）の割り当て |
+| `state\running.lock` | 動いている間の印。同じデータのフォルダで 2 つ目を起動させない（0.2.0 から） |
 | 好きな場所の `*.g850state` | 「ステータス保存」で保存した状態 |
 
 ROM ごとにフォルダとファイルの名前を分けるので、ROM を替えても、それぞれの RAM が残ります。

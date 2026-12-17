@@ -114,7 +114,7 @@ Expand-Archive G850RomDump-win-x64.zip -DestinationPath . -Force
 | ファイル | 中身 |
 |---|---|
 | `PC-G850V.ROM` など（［ROM ファイルを作る］） | base の 64 バイト（受け取ったとき）と、16KB の頁を頁 00 から順に並べたもの。PC-G850 エミュレータがそのまま読みます（エミュレータの README の「ROM」） |
-| `base.txt`、`rom00.txt`…（［g800 用に書き出す］） | g800 の形。頁は `W1000,4FFF` で取ったのと同じく `1000h`〜（RAM 8KB の機種は readrom と同じく `0000h`〜）の Intel HEX。ファイル名の番号は 16 進の小文字（`rom0a.txt`） |
+| `base.txt`、`rom00.txt`…（［g800 用に書き出す］） | g800 の形。頁は `W1000,4FFF` で取ったのと同じく `1000h`〜（RAM 8KB の機種は readrom と同じく `0000h`〜）の Intel HEX。ファイル名の番号は 16 進の小文字（`rom0a.txt`）。PC-G850 エミュレータも 0.2.0 から、この形のファイルを `rom` フォルダに置くと頁をつないで読みます（エミュレータの CHANGELOG 0.2.0） |
 | `received\*.hex`、`rejected\*.hex` | 受け取ったテキストそのもの |
 | `session.json` | 保存先の機種と頁数 |
 

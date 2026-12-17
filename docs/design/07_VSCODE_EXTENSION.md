@@ -208,7 +208,7 @@ bad.bas:2:9: warning G850040: 参照先の行番号 50 がありません。
 
 ### 本体の絵（media/pocket.js）
 
-本体の絵は `media/pocket.js` が描きます。PC-G850 エミュレータの Windows 版の `src/desktop/PocketSurface.cs`（ケース、キー、表示シンボル、液晶の描き方）、`src/ui/PocketLayout.cs`（キーの位置と刻印、液晶の範囲）、`src/ui/LcdGlass.cs`（表示シンボルの位置）、`src/ui/GraphicLogo.cs`（GRAPHIC のロゴの形）を JavaScript に移したものです。外形、色、印字、キーの位置と大きさ、表示シンボルの位置はエミュレータと同じ値（各機種の写真から測ったもの）で、GDI+ の描き方を canvas に置き換えています。印字の SHARP、C-LANGUAGE、PROGRAM FILE は、エミュレータでは絵（`src/desktop/Assets`）で描きますが、拡張はメーカーの印字の絵を持たず、同じ語を書体（Arial Black、Arial）で絵と同じ範囲に伸ばして描きます（ソース）。そのため、この 3 つの語の字形だけはエミュレータと違います。
+本体の絵は `media/pocket.js` が描きます。PC-G850 エミュレータ 0.1.0 の Windows 版の `src/desktop/PocketSurface.cs`（ケース、キー、表示シンボル、液晶の描き方）、`src/ui/PocketLayout.cs`（キーの位置と刻印、液晶の範囲）、`src/ui/LcdGlass.cs`（表示シンボルの位置）、`src/ui/GraphicLogo.cs`（GRAPHIC のロゴの形）を JavaScript に移したものです。外形、色、印字、キーの位置と大きさ、表示シンボルの位置はエミュレータと同じ値（各機種の写真から測ったもの）で、GDI+ の描き方を canvas に置き換えています。エミュレータ 0.2.0 は Windows 版を Avalonia に替え、同じ描き方を移した `src/avalonia/PocketView.cs`、`Paint.cs` で描きます。外形、色、印字とキーの位置と大きさの値は 0.1.0 と同じです（エミュレータのソース、CHANGELOG 0.2.0）。印字の SHARP、C-LANGUAGE、PROGRAM FILE は、エミュレータでは絵（0.1.0 は `src/desktop/Assets`、0.2.0 は `src/ui/Assets`）で描きますが、拡張はメーカーの印字の絵を持たず、同じ語を書体（Arial Black、Arial）で絵と同じ範囲に伸ばして描きます（ソース）。そのため、この 3 つの語の字形だけはエミュレータと違います。
 
 | 描くもの | 内容 |
 |---|---|
@@ -217,7 +217,17 @@ bad.bas:2:9: warning G850040: 参照先の行番号 50 がありません。
 | ケースの層 | ケース、PLAY BACK の枠、キー。キーを押したときと、大きさや外観が変わったときだけ描き直して取っておく |
 | 毎回描くもの | 表示シンボル（点灯は濃く、消灯は薄く）と液晶のドット。字の升の液晶（PC-E200 系、PC-G813 の本体）は升の間にドットを描かない |
 | リアル表示 | ドットが升の横 82 %、縦 86 % を占め、消えたドットも薄く出す。画面の 1 ピクセルに 1 ドットより小さくなるときは、ふつうの表示で描く（エミュレータと同じ） |
-| 書体 | Windows 版と同じ Arial、Arial Narrow、Arial Black、Century Gothic、Yu Gothic UI。ない OS では代わりの書体で描く。印字はエミュレータと同じく、測った幅と高さに伸ばして合わせる |
+| 液晶の残像 | ドットごとの濃さ（0〜255）でインクを重ねる。濃さは `media/afterimage.js` が、`g850dbg` の `frame` の `shades`（[8.5](08_DEBUG_SERVER.md#85-実行のループ)）から、時間を追って計算する（下） |
+| 書体 | エミュレータの Windows 版と同じ Arial、Arial Narrow、Arial Black、Century Gothic、Yu Gothic UI。ない OS では代わりの書体で描く。印字はエミュレータと同じく、測った幅と高さに伸ばして合わせる |
+
+**液晶の残像。** パネルの上の欄で「残像なし」「見やすい残像」（既定）「実機に近い残像」を選びます。ページは選んだものを `vscode.setState` の `afterimage` に覚え、`ready` と `lcd` のメッセージで `panel.ts` に渡します。`panel.ts` は、`info` の `lcdModes` にあればそれを、なければ `smooth` を `g850dbg` の `lcd` に渡し、使うものと選べるものをページに返します。ページは選べないものを選べない形にします。パネルを閉じるか別のマシンに移るときは `none` に戻します。ページは `frame` ごとに、各ドットの行き先（`shades` ÷ 255。`shades` がない `frame` では点・消の 0 か 1）を決め、`requestAnimationFrame` で次のように近づけて描きます。動いているドットがある間は描き続け、全部が行き先に着いたら止めます（ソース）。
+
+| 残像 | 動き | 描く濃さ |
+|---|---|---|
+| `smooth` | 濃くなるときは時定数 10 ms、薄くなるときは 20 ms | 近づいた値のまま |
+| `real` | 時定数 86 ms（両方とも） | 状態 u から f(u) = u^2.06 / (u^2.06 + 1.66 (1 − u)^2.06)。f はガラスとインクの光の量（相対輝度）を混ぜる割合で、それをインクを重ねる濃さに直す（`realTable`） |
+
+`real` の値（86 ms、2.06、1.66）は、PC-G850 エミュレータの作者が PC-G850VS の液晶を毎秒 120 コマで撮って測り、エミュレータの次の版（0.2.0 の次）に入れたものです（エミュレータの次の版のマニュアル 6 章「実機に近い残像」、`src/ui/LcdMotion.cs` の説明。0.2.0 にはまだない）。計算のコードはエミュレータから移さず、拡張で書きました（拡張は MIT、エミュレータは GPL のため）。エミュレータの「残像（フレーム補完）」（次の版では「見やすい残像（フレーム補完）」）にある、1 ドットずつ動くものを滑らせる補完は入れていません。
 
 **外観の決め方。** `src/emu/appearance.ts` の `appearanceFor` が、エミュレータ（`HardwareSettings.LookFor`、`Core.SuggestedAppearance`）と同じ順に決め、`panel.ts` が `state` の `appearance` でページに渡します。
 

@@ -2,14 +2,15 @@
 // The emulator in a VS Code panel: the LCD, the keys, run/pause/reset and the speed.
 import * as vscode from "vscode";
 import { newNonce } from "../lcd/shared";
-import { EmulatorClient, Screen, Stopped } from "./client";
+import { EmulatorClient, LcdMode, Screen, Stopped } from "./client";
 import { Attached, MachineHub } from "./hub";
 import { EditKind, Inspector } from "./inspector";
 import { appearanceFor } from "./appearance";
 import { isEnglish, L } from "../l10n";
 
 type FromView =
-  | { type: "ready" }
+  | { type: "ready"; lcd?: string }
+  | { type: "lcd"; mode: string }
   | { type: "key"; name: string; down: boolean }
   | { type: "type"; text: string }
   | { type: "inspect"; watches: string[] }
@@ -40,6 +41,8 @@ export class EmulatorPanel implements vscode.Disposable {
   static get isOpen(): boolean { return EmulatorPanel.instance !== undefined; }
 
   private inspecting = false;
+  // The afterimage chosen in the panel (kept by the page); "smooth" until the page says.
+  private lcdMode: LcdMode = "smooth";
 
   private constructor(private readonly panel: vscode.WebviewPanel, private readonly context: vscode.ExtensionContext, private readonly hub: MachineHub, private readonly start: () => Promise<void>) {
     panel.webview.html = this.html(context);
@@ -64,19 +67,37 @@ export class EmulatorPanel implements vscode.Disposable {
       return;
     }
     const client = attached.client;
-    const onFrame = (screen: Screen): void => this.post({ type: "frame", pixels: screen.pixels, width: screen.width, height: screen.height, symbols: screen.symbols });
+    const onFrame = (screen: Screen): void => this.post({ type: "frame", pixels: screen.pixels, width: screen.width, height: screen.height, symbols: screen.symbols, shades: screen.shades });
     // The look of the case, as the emulator decides it (src/emu/appearance.ts).
     const appearance = appearanceFor(client.info?.family, vscode.workspace.getConfiguration("pcG850").get<string>("appearance", "auto"));
     const onStopped = (stop: Stopped): void => this.post({ type: "state", attached: true, title: attached.label, running: false, appearance, speed: client.currentSpeed, message: stopText(stop) });
     const onContinued = (): void => this.post({ type: "state", attached: true, title: attached.label, running: true, appearance, speed: client.currentSpeed });
     const onExit = (): void => this.post({ type: "state", attached: false, title: L("終了しました", "Ended"), running: false });
     client.on("frame", onFrame).on("stopped", onStopped).on("continued", onContinued).on("exit", onExit);
-    this.unbind = () => { client.off("frame", onFrame).off("stopped", onStopped).off("continued", onContinued).off("exit", onExit); };
+    this.unbind = () => {
+      client.off("frame", onFrame).off("stopped", onStopped).off("continued", onContinued).off("exit", onExit);
+      // No one draws the afterimage now: the frames go back to the dots alone.
+      if (client.alive) client.lcd("none").catch(() => undefined);
+    };
     this.post({ type: "state", attached: true, title: attached.label, running: client.running, appearance, speed: client.currentSpeed });
     void client.screen().then(onFrame, () => undefined);
+    this.applyLcd(client);
+  }
+
+  /** Has the frames carry the shades of the afterimage chosen, as far as the emulator's core can give them. */
+  private applyLcd(client: EmulatorClient): void {
+    const modes = client.info?.lcdModes ?? ["none"];
+    const mode = modes.includes(this.lcdMode) ? this.lcdMode : modes.includes("smooth") ? "smooth" : "none";
+    this.post({ type: "lcd", mode, modes });
+    if (client.alive) client.lcd(mode).catch(() => undefined);
   }
 
   private async received(message: FromView): Promise<void> {
+    if (message.type === "lcd" || message.type === "ready") {
+      const mode = message.type === "lcd" ? message.mode : message.lcd;
+      if (mode === "none" || mode === "smooth" || mode === "real") this.lcdMode = mode;
+      if (message.type === "lcd") { const client = this.hub.current?.client; if (client) this.applyLcd(client); return; }
+    }
     if (message.type === "ready") {
       this.bind(this.hub.current);
       this.post({ type: "watches", list: this.context.workspaceState.get<string[]>("pcG850.watches", []) });
@@ -174,6 +195,7 @@ export class EmulatorPanel implements vscode.Disposable {
     const nonce = newNonce();
     const script = webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, "media", "emulator.js"));
     const pocket = webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, "media", "pocket.js"));
+    const afterimage = webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, "media", "afterimage.js"));
     const style = webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, "media", "emulator.css"));
     return `<!DOCTYPE html>
 <html lang="${isEnglish() ? "en" : "ja"}">
@@ -195,6 +217,9 @@ export class EmulatorPanel implements vscode.Disposable {
   </select>
   <select id="view" title="${L("表示", "View")}"><option value="screen">${L("画面だけ", "Screen only")}</option><option value="body">${L("本体", "Body")}</option></select>
   <label class="check" title="${L("ドットの間をあけて、実機の液晶のように表示します", "Space the dots apart, like the real LCD")}"><input type="checkbox" id="real">${L("リアル表示", "Real LCD")}</label>
+  <select id="afterimage" title="${L("液晶の残像", "The LCD's afterimage")}">
+    <option value="none">${L("残像なし", "No afterimage")}</option><option value="smooth">${L("見やすい残像", "Smooth afterimage")}</option><option value="real">${L("実機に近い残像", "Afterimage like the real LCD")}</option>
+  </select>
   <label class="check" title="${L("パネルの下に変数とウォッチを出します（実行中も更新）", "Show variables and watches under the panel (updated while running)")}"><input type="checkbox" id="showInspect">${L("変数・ウォッチ", "Variables & watch")}</label>
   <button id="copy" title="${L("LCD の文字をクリップボードへ", "Copy the LCD text to the clipboard")}">${L("文字をコピー", "Copy text")}</button>
   <button id="debugger" title="${L("レジスタ・メモリマップ・メモリ", "Registers, memory map and memory")}">${L("デバッグ画面", "Debug window")}</button>
@@ -226,6 +251,7 @@ export class EmulatorPanel implements vscode.Disposable {
   <p class="hint">${L("本体をクリックすると PC のキーボードで入力できます: Enter / BS / Ins / Tab / 矢印 / Esc=ON/BRK / F1=BASIC / F2=TEXT / F3=CLS / F4=2ndF。SHIFT はクリックすると次のキーまで押したままになります。", "Click the body to type with the PC keyboard: Enter / BS / Ins / Tab / arrows / Esc=ON/BRK / F1=BASIC / F2=TEXT / F3=CLS / F4=2ndF. A clicked SHIFT stays down for the next key.")}</p>
 </main>
 <script nonce="${nonce}" src="${pocket}"></script>
+<script nonce="${nonce}" src="${afterimage}"></script>
 <script nonce="${nonce}" src="${script}"></script>
 </body>
 </html>`;

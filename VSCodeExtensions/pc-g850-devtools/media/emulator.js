@@ -15,6 +15,7 @@
   const saved = vscode.getState() ?? {};
 
   const Pocket = /** @type {any} */ (globalThis).G850Pocket;
+  const Afterimage = /** @type {any} */ (globalThis).G850Afterimage;
 
   // ---- The case: the appearance (PC-G850V and the others) and its layout ----
   /** @typedef {{ id: string, label: string, x: number, y: number, w: number, h: number }} Key */
@@ -40,6 +41,36 @@
   let pixels = new Uint8Array(lcdWidth * lcdHeight / 8);
   /** @type {Set<string>} */
   let symbols = new Set();
+
+  // ---- The afterimage (media/afterimage.js): chosen in the bar, and the one the machine can give ----
+  /** @type {"none" | "smooth" | "real"} */
+  let afterimage = saved.afterimage === "none" || saved.afterimage === "real" ? saved.afterimage : "smooth";
+  /** @type {"none" | "smooth" | "real"} */
+  let lcdMode = "none";
+  // Each dot: where it goes (0-1, from the frames), where it is, and the ink drawn.
+  let target = new Float32Array(lcdWidth * lcdHeight), level = new Float32Array(lcdWidth * lcdHeight);
+  let shade = new Uint8Array(lcdWidth * lcdHeight);
+  const realTable = Afterimage.realTable(Pocket.INK, Pocket.GLASS);
+  // When the levels were last moved (seconds), or -1: they start where they go.
+  let levelAt = -1;
+  function setTarget(/** @type {string | undefined} */ shades) {
+    const count = lcdWidth * lcdHeight;
+    if (target.length !== count) { target = new Float32Array(count); level = new Float32Array(count); shade = new Uint8Array(count); levelAt = -1; }
+    if (shades) {
+      const bytes = atob(shades);
+      for (let i = 0; i < count; i++) target[i] = (bytes.charCodeAt(i) || 0) / 255;
+    } else for (let i = 0; i < count; i++) target[i] = (pixels[i >> 3] >> (7 - (i & 7))) & 1;
+  }
+  /** Moves the dots on to now; whether they are still on their way. */
+  function settle() {
+    const now = performance.now() / 1000;
+    let moving = false;
+    if (levelAt < 0) level.set(target);
+    else moving = Afterimage.step(level, target, Math.min(now - levelAt, 1), lcdMode);
+    levelAt = now;
+    Afterimage.shades(level, lcdMode, realTable, shade);
+    return moving;
+  }
 
   // ---- What is shown: the whole case, or the glass alone ----
   // The screen only unless the body was chosen in this panel.
@@ -84,7 +115,11 @@
     const area = viewArea();
     g.setTransform(scale, 0, 0, scale, -area.x * scale, -area.y * scale);
     Pocket.drawSymbols(g, lay, symbols);
-    Pocket.drawLcd(g, lay, pixels, lcdWidth, lcdHeight, real, scale);
+    let moving = false;
+    if (lcdMode === "none") Pocket.drawLcd(g, lay, pixels, lcdWidth, lcdHeight, real, scale);
+    else { moving = settle(); Pocket.drawLcd(g, lay, pixels, lcdWidth, lcdHeight, real, scale, shade); }
+    // The afterimage goes on fading (or darkening) after the frames stop.
+    if (moving) schedule();
   }
   let painting = false;
   const schedule = () => { if (painting) return; painting = true; requestAnimationFrame(() => { painting = false; paint(); }); };
@@ -177,6 +212,13 @@
   const realBox = /** @type {HTMLInputElement} */ ($("real"));
   realBox.checked = real;
   realBox.addEventListener("change", () => { real = realBox.checked; saved.real = real; vscode.setState(saved); schedule(); });
+  const afterimageBox = /** @type {HTMLSelectElement} */ ($("afterimage"));
+  afterimageBox.value = afterimage;
+  afterimageBox.addEventListener("change", () => {
+    afterimage = afterimageBox.value === "none" || afterimageBox.value === "real" ? afterimageBox.value : "smooth";
+    saved.afterimage = afterimage; vscode.setState(saved);
+    vscode.postMessage({ type: "lcd", mode: afterimage });
+  });
   const text = /** @type {HTMLTextAreaElement} */ ($("text"));
   $("send").addEventListener("click", () => {
     if (!text.value) return;
@@ -192,7 +234,14 @@
       if (m.width) lcdWidth = m.width;
       if (m.height) lcdHeight = m.height;
       symbols = new Set(m.symbols ?? []);
+      setTarget(m.shades);
       schedule();
+    } else if (m.type === "lcd") {
+      // The one in use: what was chosen, unless this machine's core cannot give it.
+      const modes = Array.isArray(m.modes) ? m.modes : ["none"];
+      for (const option of Array.from(afterimageBox.options)) option.disabled = !modes.includes(option.value);
+      afterimageBox.value = m.mode;
+      if (m.mode !== lcdMode) { lcdMode = m.mode; levelAt = -1; setTarget(undefined); schedule(); }
     } else if (m.type === "state") {
       running = !!m.running;
       if (m.speed !== undefined) /** @type {HTMLSelectElement} */ ($("speed")).value = String(m.speed);
@@ -360,6 +409,6 @@
   setInterval(poll, 500);
 
   resize();
-  vscode.postMessage({ type: "ready" });
+  vscode.postMessage({ type: "ready", lcd: afterimage });
   device.focus();
 })();

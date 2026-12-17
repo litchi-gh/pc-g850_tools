@@ -949,18 +949,28 @@
    * The dots (DrawLcd): packed, one dot a cell, or the real look, each dot apart, when the screen has a pixel or more a dot.
    * @param {CanvasRenderingContext2D} g in virtual units @param {Layout} lay @param {Uint8Array} pixels packed, 8 dots a byte, the top-left first
    * @param {number} width dots across @param {number} height dots down @param {boolean} real @param {number} scale screen pixels a virtual unit
+   * @param {Uint8Array} [shade] with the afterimage (media/afterimage.js): the ink's opacity of each dot, 0-255, in place of the packed dots
    */
-  function drawLcd(g, lay, pixels, width, height, real, scale) {
+  function drawLcd(g, lay, pixels, width, height, real, scale, shade) {
     const d = lay.dots, rows = Math.min(height, lay.rows);
-    const on = (/** @type {number} */ x, /** @type {number} */ y) => { const i = y * width + x; return ((pixels[i >> 3] ?? 0) >> (7 - (i & 7))) & 1; };
+    const ink = shade
+      ? (/** @type {number} */ x, /** @type {number} */ y) => shade[y * width + x] ?? 0
+      : (/** @type {number} */ x, /** @type {number} */ y) => { const i = y * width + x; return ((pixels[i >> 3] ?? 0) >> (7 - (i & 7))) & 1 ? 255 : 0; };
     const gap = (/** @type {number} */ x, /** @type {number} */ y) => lay.gaps && (x % 6 === 5 || y % 8 === 7);
     if (real && d.w * scale >= width && d.h * scale >= rows) {
       // RealLcd: each dot 82% of its cell across and 86% down; the dots that are off show faintly.
       const cw = d.w / width, ch = d.h / rows, dw = cw * 0.82, dh = ch * 0.86;
       g.fillStyle = css([INK[0], INK[1], INK[2], 18]);
-      for (let y = 0; y < rows; y++) for (let x = 0; x < width; x++) if (!gap(x, y) && !on(x, y)) g.fillRect(d.x + x * cw, d.y + y * ch, dw, dh);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < width; x++) if (!gap(x, y) && ink(x, y) < 255) g.fillRect(d.x + x * cw, d.y + y * ch, dw, dh);
       g.fillStyle = css(INK);
-      for (let y = 0; y < rows; y++) for (let x = 0; x < width; x++) if (!gap(x, y) && on(x, y)) g.fillRect(d.x + x * cw, d.y + y * ch, dw, dh);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < width; x++) {
+        const a = gap(x, y) ? 0 : ink(x, y);
+        if (a === 0) continue;
+        // Grey (the afterimage) over the faint dot that is off.
+        g.globalAlpha = a === 255 ? 1 : a / 255;
+        g.fillRect(d.x + x * cw, d.y + y * ch, dw, dh);
+      }
+      g.globalAlpha = 1;
       return;
     }
     if (typeof document === "undefined") return;
@@ -970,7 +980,7 @@
     const image = c.createImageData(width, rows), data = image.data;
     for (let y = 0; y < rows; y++) for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4;
-      data[i] = INK[0]; data[i + 1] = INK[1]; data[i + 2] = INK[2]; data[i + 3] = !gap(x, y) && on(x, y) ? 255 : 0;
+      data[i] = INK[0]; data[i + 1] = INK[1]; data[i + 2] = INK[2]; data[i + 3] = gap(x, y) ? 0 : ink(x, y);
     }
     c.putImageData(image, 0, 0);
     // The emulator draws into the region cut to whole units.
@@ -979,7 +989,7 @@
     g.restore();
   }
 
-  const api = { APPEARANCES, familyOf, layout, drawCase, drawGlass, drawSymbols, drawLcd };
+  const api = { APPEARANCES, familyOf, layout, drawCase, drawGlass, drawSymbols, drawLcd, INK, GLASS };
   /** @type {any} */ (root).G850Pocket = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

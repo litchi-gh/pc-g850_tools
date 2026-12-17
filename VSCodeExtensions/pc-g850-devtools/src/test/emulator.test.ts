@@ -7,7 +7,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { after, before, describe, it } from "node:test";
 import { AsmHost } from "../asm/assembler";
-import { EmulatorClient, Stopped } from "../emu/client";
+import { EmulatorClient, LcdMode, Screen, Stopped } from "../emu/client";
 import { Inspector } from "../emu/inspector";
 import { basicCall, loadProgram, startMachine } from "../emu/prepare";
 import { Program } from "../emu/program";
@@ -300,6 +300,34 @@ describe("emulator (g850dbg)", { skip: skipReason }, () => {
     const files = new Map([[path.join(repo, "twice.inc"), "        INC A\n        INC A\n"]]);
     const program = Program.build(path.join(repo, "t.asm"), "        ORG 100H\n        INCLUDE \"twice.inc\"\n        NOP\n        INCLUDE \"twice.inc\"\n        RET\n", { host: { readText: f => files.get(f), readBinary: () => undefined } });
     assert.deepEqual(program.codeAtOrAfter(path.join(repo, "twice.inc"), 0).map(l => l.address), [0x100, 0x103]);
+  });
+
+  it("sends with each frame how dark each dot was, for the panel's afterimage", async () => {
+    const modes = client.info?.lcdModes ?? [];
+    assert.ok(modes.includes("none") && modes.includes("smooth"));
+    const frames: Screen[] = [];
+    const onFrame = (screen: Screen): void => { frames.push(screen); };
+    client.on("frame", onFrame);
+    try {
+      for (const mode of modes) {
+        assert.equal((await client.lcd(mode)).mode, mode);
+        frames.length = 0;
+        await client.loadState(base);
+        const frame = frames.at(-1);
+        assert.ok(frame, mode);
+        if (mode === "none") { assert.equal(frame.shades, undefined); continue; }
+        const shades = Buffer.from(frame.shades ?? "", "base64");
+        assert.equal(shades.length, 144 * 48, mode);
+        // The prompt's ">" is dark; the corner below it is not.
+        assert.ok(shades.some(v => v > 0) && shades[144 * 47 + 143] === 0, mode);
+      }
+      await assert.rejects(client.lcd("dim" as LcdMode));
+      // A core before g850_pixels_scan (the emulator 0.2.0) cannot give "real".
+      if (!modes.includes("real")) await assert.rejects(client.lcd("real"));
+    } finally {
+      client.off("frame", onFrame);
+      await client.lcd("none");
+    }
   });
 
   it("disassembles around an address", async () => {
