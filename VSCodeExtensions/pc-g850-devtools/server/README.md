@@ -41,6 +41,7 @@ g850dbg --core <g850core.dll のパス> [--lang ja|en]
 | `key` / `tap` / `type` / `releaseKeys` | `name` `down` / `text` | キー |
 | `screen` | − | 液晶の点（`width` × `height`、1 バイトに 8 点）、表示シンボル、文字 |
 | `frames.on` | `on` | 画面の通知を送るか |
+| `lcd` | `mode` | 画面の通知に残像の濃さ（`shades`）を付けるか（`none`、`smooth`、`real`。`info` の `lcdModes` にあるもの） |
 | `mode` | − | BUSY、RUN、PRO |
 | `area` / `reserve` | `size` | 機械語の領域（0100h から）、モニタの `USER` での確保 |
 | `call` | `entry` `registers` | ルーチンを呼ぶ準備（戻り先は 0066h） |

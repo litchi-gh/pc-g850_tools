@@ -15,13 +15,16 @@ export interface Registers {
 
 export interface Frame { site: number; target: number; sp: number; interrupt: boolean }
 /** The LCD: width x height dots, eight to a byte, row by row (bit 7 the leftmost); the names of the symbols lit. */
-export interface Screen { pixels: string; width: number; height: number; symbols: string[]; text?: string }
+/** `shades`: with an afterimage on (lcd()), 144 x height bytes, how dark each dot was since the frame before (0-255). */
+export interface Screen { pixels: string; width: number; height: number; symbols: string[]; text?: string; shades?: string }
+/** The LCD's afterimage: none, the share of time lit ("smooth"), or of the LCD's scans lit at ("real", the emulator 0.2.0 and later). */
+export type LcdMode = "none" | "smooth" | "real";
 /** "read": an instruction read a watched byte (address); the instruction has run, pc is after it. */
 export interface Stopped { reason: "breakpoint" | "step" | "pause" | "return" | "read"; pc: number; registers?: Registers; address?: number }
 export interface RunResult { reason: "return" | "breakpoint" | "timeout" | "idle" | "read"; cycles: number; pc: number; registers?: Registers; address?: number }
 export interface Instruction { address: number; bytes: string; text: string; target?: number | null }
 /** What g850dbg says of the machine: the family by its ROM (G850V/VS, G850/G850S, E200/E220, G802, G813, G815), the LCD, the key that brings BASIC. */
-export interface MachineInfo { family: string; romKB: number; pages: number; cpuHz: number; width: number; height: number; basicKey: string }
+export interface MachineInfo { family: string; romKB: number; pages: number; cpuHz: number; width: number; height: number; basicKey: string; lcdModes?: LcdMode[] }
 
 export interface ClientOptions {
   /** g850dbg.exe, or g850dbg.dll to be run by dotnet. */
@@ -129,6 +132,8 @@ export class EmulatorClient extends EventEmitter {
   breakpoints(addresses: number[]): Promise<void> { return this.request("breakpoints", { addresses }); }
   callstack(): Promise<Frame[]> { return this.request("callstack"); }
   screen(): Promise<Screen> { return this.request("screen"); }
+  /** Which shades the frames carry from now on (the panel draws the afterimage from them). */
+  lcd(mode: LcdMode): Promise<{ mode: LcdMode; modes: LcdMode[] }> { return this.request("lcd", { mode }); }
   disassemble(address: number, count: number, before = 0): Promise<Instruction[]> { return this.request("disassemble", { address, count, before }); }
   /** The machine-code area of the monitor's USER: from 0100h (null while RAM is not set up). */
   area(): Promise<{ start: number; size: number } | null> { return this.request("area"); }

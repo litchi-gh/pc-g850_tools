@@ -76,7 +76,7 @@ flowchart TD
 |---|---|---|
 | `ready` | 起動してコアを読めたとき | `{"version": 1}` |
 | `fatal` | コアを読めなかったとき（このあと終わる） | `message` |
-| `frame` | 画面が変わったとき（1 秒に 60 回まで）、止まったとき、書き込みや RESET のあと | `pixels`、`width`、`height`、`symbols` |
+| `frame` | 画面が変わったとき（1 秒に 60 回まで）、止まったとき、書き込みや RESET のあと | `pixels`、`width`、`height`、`symbols`。`lcd` で残像を選んでいれば `shades` も |
 | `continued` | 実時間で動き始めたとき | なし |
 | `stopped` | 止まったとき | `reason`、`pc`。`return` なら `registers`、`read` なら `address` |
 | `output` | 読めない要求が来たとき | `text` |
@@ -182,7 +182,7 @@ JSON の中の日本語は、実際には `か` のような形で出ます（�
 | コマンド | 引数 | 応答の `body` | 内容 |
 |---|---|---|---|
 | `open` | `rom` | `info` と同じ | 前のマシンを捨て、ROM から本体を作る。ブレークポイントも消える |
-| `info` | − | `family` `romKB` `pages` `cpuHz` `width` `height` `basicKey` | 系統、ROM の KB と頁の数、1 秒のサイクル数、液晶、BASIC に入るキー |
+| `info` | − | `family` `romKB` `pages` `cpuHz` `width` `height` `basicKey` `lcdModes` | 系統、ROM の KB と頁の数、1 秒のサイクル数、液晶、BASIC に入るキー、`lcd` に渡せる残像 |
 | `boot` | − | `run` `pro` `screen` `log` | RAM を消して RESET し、BASIC の RUN モードのプロンプトまで動かす（8.8） |
 | `reset` | `clear` | なし | RESET。`clear` なら RAM を消してから。動いていたマシンは、初めから動き続ける |
 | `continue` | `speed` | なし | 実時間で動かす。`speed` は 1 で実機、0 で最高速 |
@@ -205,6 +205,7 @@ JSON の中の日本語は、実際には `か` のような形で出ます（�
 | `releaseKeys` | − | なし | 列を捨て、全部のキーを離す |
 | `screen` | − | `pixels` `width` `height` `symbols` `text` | 画面 |
 | `frames.on` | `on` | なし | `frame` の通知を送るか |
+| `lcd` | `mode` | `mode` `modes` | `frame` に `shades` を付けるか。`none`（付けない。始めはこれ）、`smooth`、`real`。コアが出せないものはエラー |
 | `mode` | − | `busy` `run` `pro` | 表示シンボルの BUSY、RUN、PRO |
 | `area` | − | `start` `size`、または `null` | 機械語の領域。0100h から [7FFEh] − 1 まで。[7FFEh] が 0100h 未満か 7700h 以上なら `null` |
 | `reserve` | `size` | `start` `size` `screen` | モニタの `USER` で領域を確保する（8.8） |
@@ -296,6 +297,8 @@ flowchart TD
 
 `SendFrame` は、前に送ってから 16 ms 以上たち、点か表示シンボルが変わったときだけ `frame` を送ります。止まったとき、`write`、`reset`、`state.load` のあとは必ず送ります。`frames.on` に `false` を渡すと送りません（テストやコマンド `g850` では要らないため）。
 
+**残像の濃さ（`shades`）。** 拡張のパネルは液晶の残像を描きます（[7.5](07_VSCODE_EXTENSION.md#75-エミュレータのパネル)）。そのために `lcd` で残像を選ぶと、`frame` に `shades` が付きます。144 × `height` バイトを base64 にしたもので、1 バイトが 1 ドット、前の `frame` からの間にそのドットが点いていた割合を 0（ずっと消えていた）〜255（ずっと点いていた）で表します。`smooth` はコアの `g850_pixels_duty`（時間で数えた割合）、`real` は `g850_pixels_scan`（液晶がその行を走査したときに点いていた割合）の値です。どちらもコアは呼ぶたびに数え直すので、`lcd` で選んだときと `open` のあとに 1 回呼んで、それまでの分を捨てます。`shades` が変わったときも `frame` を送ります。`info` の `lcdModes` は、コアにこの 2 つの関数があるかで決まります（`none` はいつもある）。始めは `none` なので、テストやコマンド `g850` の `frame` には付きません（ソース）。
+
 ## 8.6 コアの関数
 
 ふつうの関数（`Native.cs`）です。
@@ -306,6 +309,7 @@ flowchart TD
 | `g850_reset`、`g850_clock`、`g850_cycles`、`g850_rom_banks` | RESET、速さ、サイクル数、頁の数 |
 | `g850_key`、`g850_release_keys` | キー |
 | `g850_lcd_height`、`g850_pixels`、`g850_symbols`、`g850_symbol_count`、`g850_symbol_name` | 画面と表示シンボル |
+| `g850_pixels_duty`、`g850_pixels_scan` | 残像の濃さ（`lcd`）。なくても動く（下） |
 | `g850_audio` | ブザーの音 |
 | `g850_reg`、`g850_dump`、`g850_write`、`g850_memory` | レジスタ、メモリ。`g850_memory` は RAM 全体を書く（`boot` で消す） |
 | `g850_state_size`、`g850_save`、`g850_load` | 状態 |
@@ -322,6 +326,8 @@ flowchart TD
 | `g850_debug_call(m, entry, return)` | 戻り先を積んで飛ぶ。電源 OFF なら 0 |
 | `g850_debug_halt`、`g850_debug_status` | HALT を設定する。状態のビット（1 = 電源 OFF、2 = HALT） |
 | `g850_set_reg` | レジスタに書く |
+
+`g850_pixels_duty(m, out)` と `g850_pixels_scan(m, out)` は、残像の濃さ（144 × 48 バイト）を返します。`Native.Load` は、この 2 つがあるかを調べて覚えるだけで、なくても止まりません。`g850_pixels_duty` はエミュレータ 0.1.0 から、`g850_pixels_scan` は 0.2.0 の次の版からあります（エミュレータのソース `src/native/api.cpp`。0.2.0 の `g850core.dll` では `lcdModes` が `none`、`smooth` だけになることを、2026-12-17 に確かめた。実験）。
 
 `Native.Load` は、`g850_debug_run`、`g850_debug_step`、`g850_debug_frames`、`g850_debug_call`、`g850_debug_halt`、`g850_debug_watch_reads`、`g850_debug_status`、`g850_set_reg` があるかを調べ、1 つでもなければ「この g850core.dll にはデバッグ用の関数 … がありません」で止まります。拡張の「環境を確認」は、DLL の中に `g850_debug_run` の文字があるかだけを見ます（[7.6](07_VSCODE_EXTENSION.md#76-設定と探す順番)）。
 
@@ -367,7 +373,7 @@ flowchart TD
 
 押す時間は秒ではなくサイクル数で決めています（`Machine.cs` の `KeyDownCycles` など）。ROM は命令の数でキーを見るので、4 MHz の機種でも 8 MHz の機種と同じサイクル数だけ押します（`Machine.cs` の説明）。
 
-拡張の `EmulatorClient.typeAndRun` は、4 MHz の機種（`cpuHz` が 4000000 以下。PC-E220、G815 など）では文字を 1 つずつ送り、それぞれのあと 10 ms 動かします。PC-G850 シリーズ（8 MHz）はまとめて送ります。`g850dbg` が打つ速さでは、続けて押したキーを ROM が取りこぼした（`PRINT` が `PRNT` になった）ためです（`src/emu/client.ts` の説明）。
+拡張の `EmulatorClient.typeAndRun` は、4 MHz の機種（`cpuHz` が 4000000 以下。PC-E220、G815 など）では文字を 1 つずつ送り、それぞれのあと 10 ms 動かします。PC-G850 シリーズ（8 MHz）はまとめて送ります。`g850dbg` が打つ速さでは、続けて押したキーを ROM が取りこぼした（`PRINT` が `PRNT` になった）ためです（`src/emu/client.ts` の説明）。エミュレータ 0.2.0 のコアでは、4 MHz の機種で ROM が割り込みを止めている間に押されたキーを捨てていた不具合が直りました（エミュレータの CHANGELOG 0.2.0）。拡張は今も 1 つずつ送ります。0.2.0 のコアならまとめて送れるかは、確かめていません。
 
 ## 8.8 起動、機械語の領域、直接呼び出し
 

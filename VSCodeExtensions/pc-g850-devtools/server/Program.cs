@@ -40,6 +40,10 @@ internal static class Program
     static uint lastSymbols;
     static readonly Stopwatch frameClock = Stopwatch.StartNew();
     static bool framesOn = true;
+    // The afterimage the frames carry the shades for: "none" (the dots only), "smooth" (the share of
+    // time lit) or "real" (the share of the LCD's scans lit at). The panel draws the afterimage.
+    static string lcdMode = "none";
+    static byte[] lastShades = [];
     // S before a CALL that is stepped over, and a "call" not yet gone on from.
     static uint? stepS;
     static uint stepNext;
@@ -248,9 +252,32 @@ internal static class Program
         if (!force && frameClock.ElapsedMilliseconds < 16) return;
         var pixels = m.Pixels();
         var symbols = m.SymbolBits();
-        if (!force && pixels.AsSpan().SequenceEqual(lastPixels) && symbols == lastSymbols) return;
-        lastPixels = pixels; lastSymbols = symbols; frameClock.Restart();
-        Send(new JsonObject { ["event"] = "frame", ["body"] = Screen(m, pixels, false) });
+        byte[] shades = lcdMode == "none" ? [] : m.Shades(lcdMode == "real");
+        if (!force && pixels.AsSpan().SequenceEqual(lastPixels) && symbols == lastSymbols && shades.AsSpan().SequenceEqual(lastShades)) return;
+        lastPixels = pixels; lastSymbols = symbols; lastShades = shades; frameClock.Restart();
+        var body = Screen(m, pixels, false);
+        // 144 x rows bytes, 0 (off) to 255 (lit all the time), row by row.
+        if (shades.Length > 0) body["shades"] = Convert.ToBase64String(shades, 0, 144 * m.Rows);
+        Send(new JsonObject { ["event"] = "frame", ["body"] = body });
+    }
+
+    // The afterimages this core can give the shades for.
+    static JsonArray LcdModes() => new([.. new[] { "none", Native.HasDuty ? "smooth" : null, Native.HasScan ? "real" : null }.OfType<string>().Select(x => (JsonNode)x)]);
+
+    static JsonObject SetLcd(Machine? m, string mode)
+    {
+        if (!LcdModes().Any(x => x!.GetValue<string>() == mode))
+            throw new ArgumentException(Lang.L($"この g850core.dll では液晶の残像 {mode} を使えません。", $"This g850core.dll cannot give the LCD afterimage {mode}."));
+        lcdMode = mode;
+        lastShades = [];
+        // What the core counted before is thrown away: the shades start from now.
+        if (m is not null) ResetShades(m);
+        return new JsonObject { ["mode"] = lcdMode, ["modes"] = LcdModes() };
+    }
+
+    static void ResetShades(Machine m)
+    {
+        if (lcdMode != "none") m.Shades(lcdMode == "real");
     }
 
     static JsonObject Screen(Machine m, byte[] pixels, bool text)
@@ -343,7 +370,8 @@ internal static class Program
                 machine?.Dispose(); machine = null;
                 var m = new Machine(Str(args, "rom"));
                 machine = m;
-                lastPixels = []; lastSymbols = 0;
+                lastPixels = []; lastSymbols = 0; lastShades = [];
+                ResetShades(m);
                 return Info(m);
             }
             case "info": return Info(M);
@@ -361,6 +389,7 @@ internal static class Program
             }
             case "boot": return Boot(M, args);
             case "frames.on": framesOn = Bool(args, "on", true); return null;
+            case "lcd": return SetLcd(machine, Str(args, "mode"));
             case "continue":
             {
                 if (args["speed"] is not null) speed = args["speed"]!.GetValue<double>();
@@ -499,7 +528,7 @@ internal static class Program
     static JsonObject Info(Machine m) => new()
     {
         ["family"] = m.Family, ["romKB"] = m.Rom.Length / 1024, ["pages"] = Native.g850_rom_banks(m.Handle), ["cpuHz"] = m.CpuHz,
-        ["width"] = 144, ["height"] = m.Rows, ["basicKey"] = m.BasicKey
+        ["width"] = 144, ["height"] = m.Rows, ["basicKey"] = m.BasicKey, ["lcdModes"] = LcdModes()
     };
 
     static JsonObject Registers(Machine m)

@@ -110,7 +110,7 @@ g850asm ~/pockecom/pc-g850-tools/examples/sum.asm
 
 ## 7.5 エミュレータ
 
-PC-G850 エミュレータの macOS 版は、配布物を作るスクリプトだけがあり、Mac ではまだ確かめていません（エミュレータの README）。作った BIN は、エミュレータのある Windows か Ubuntu の PC に持っていって動かすか、実機に送ります（[実機へ送る](11_TRANSFER.md)）。ROM を逆アセンブルするだけなら、エミュレータは要りません（[10.6](10_COMMAND_LINE_MACOS.md#106-rom-の全頁)）。
+PC-G850 エミュレータの macOS 版は、0.2.0 ではコマンドラインの `pokecom-g850` だけです（ウィンドウのあるものはありません）。GitHub の Mac で作って起動を確かめたもので、Mac の実機ではまだ確かめていません（エミュレータの README）。入れ方はエミュレータのマニュアルの 1 章（macOS）にあります。作った BIN は、`pokecom-g850` で動かすか、Windows か Ubuntu の PC に持っていってウィンドウのあるエミュレータで動かすか、実機に送ります（[実機へ送る](11_TRANSFER.md)）。ROM を逆アセンブルするだけなら、エミュレータは要りません（[10.6](10_COMMAND_LINE_MACOS.md#106-rom-の全頁)）。
 
 ## 7.6 新しくする、消す
 
