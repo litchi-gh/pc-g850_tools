@@ -99,8 +99,8 @@ g850asm ~/pockecom/pc-g850-tools/examples/sum.asm
 
 | コマンド | 正しいとき（x64 の版を WSL の Ubuntu で確かめた。実験、2026-12-05） |
 |---|---|
-| 1 行目 | `g850asm 0.1.1 (Z80)` |
-| 2 行目 | `g850dasm 0.1.1 (Z80)` |
+| 1 行目 | `g850asm 0.1.2 (Z80)` |
+| 2 行目 | `g850dasm 0.1.2 (Z80)` |
 | 3 行目 | `OK: 11 bytes, origin=0100h -> /home/…/pockecom/pc-g850-tools/examples/sum.bin` |
 
 3 つとも出れば、入れ終わりです。arm64 の版は試していません。

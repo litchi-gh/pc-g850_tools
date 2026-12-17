@@ -44,8 +44,8 @@ npm run build:server
 | `npm run watch` | 同じで `-watch` | 保存のたびに `out/` |
 | `npm run build:server` | `dotnet build server -c Release -o out/server -nologo -v q` | `out/server/g850dbg.exe`、`g850dbg.dll`、`G850Disassembler.Core.dll`、`G850Assembler.Core.dll` など |
 | `npm run copy:skill` | リポジトリの `skills/` を拡張の `skills/` に写す（前のものは消す） | `skills/pc-g850/` |
-| `npm run package` | `compile`、`build:server`、`npx @vscode/vsce package` | `pc-g850-devtools-0.1.1.vsix` |
-| `npm run package:npm` | `compile`、`build:server`、`copy:skill`、`node scripts/npm-package.js` | `npm-dist/pc-g850-tools-0.1.1.tgz`（コマンド `g850` の npm のパッケージ） |
+| `npm run package` | `compile`、`build:server`、`npx @vscode/vsce package` | `pc-g850-devtools-0.1.2.vsix` |
+| `npm run package:npm` | `compile`、`build:server`、`copy:skill`、`node scripts/npm-package.js` | `npm-dist/pc-g850-tools-0.1.2.tgz`（コマンド `g850` の npm のパッケージ） |
 | `node scripts/icons.js media` | アイコン（`file-asm.svg`、`file-basic.svg`、`icon.svg`、`icon.png`）を四角の組み合わせから描き直す | `media/` の 4 つ |
 
 TypeScript の設定（`tsconfig.json`）は `ES2022`、`Node16`、`strict`、`sourceMap` で、`src/**/*.ts` を `out/` に出します。コンパイルが通ることを確かめました（実験）。
@@ -153,7 +153,7 @@ node --test out/test/basicEmulator.test.js
 
 ## 12.5 版と配布
 
-版の番号は `package.json` の `version`（今は 0.1.1）だけです。`g850 --version` もここを読みます。版を上げたら `CHANGELOG.md` に書きます。
+版の番号は `package.json` の `version`（今は 0.1.2）だけです。`g850 --version` もここを読みます。版を上げたら `CHANGELOG.md` に書きます。
 
 ### リポジトリに入れないもの
 
