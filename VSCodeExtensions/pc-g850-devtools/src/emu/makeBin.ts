@@ -5,7 +5,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
-import { AsmHost } from "../asm/assembler";
+import { AsmHost, sameFile } from "../asm/assembler";
 import { intelHex } from "../cli/output";
 import { assemblerOptions } from "./config";
 import { hex4, Program } from "./program";
@@ -35,7 +35,7 @@ export async function makeBin(resource: vscode.Uri | undefined, host: AsmHost, o
   const stem = uri.fsPath.replace(/\.[^./\\]*$/, "");
   const bin = `${stem}.bin`, hex = `${stem}.ihx`;
   try {
-    const used = program.inputFiles.find(f => [bin, hex].some(t => path.resolve(f).toLowerCase() === path.resolve(t).toLowerCase()));
+    const used = program.inputFiles.find(f => [bin, hex].some(t => sameFile(f, t)));
     if (used) throw new Error(L(`プログラムが使うファイルです（INCBIN など）: ${used}`, `The program uses that file (INCBIN ...): ${used}`));
     await fs.promises.writeFile(bin, program.binary);
     await fs.promises.writeFile(hex, intelHex(program.result));

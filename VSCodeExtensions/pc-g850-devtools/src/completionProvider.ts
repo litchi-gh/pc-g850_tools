@@ -3,6 +3,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { sameFile } from "./asm/assembler";
 import { completionContext } from "./asm/completion";
 import { Definition, maskLineNumber } from "./asm/definition";
 import { registerText } from "./asm/hover";
@@ -38,7 +39,7 @@ export class AsmCompletionProvider implements vscode.CompletionItemProvider {
       for (const e of entries) {
         if (seen.has(e.name.toLowerCase()) || e.name.startsWith(".")) continue;
         if (!e.isDirectory() && (include ? !/\.(inc|asm|s)$/i.test(e.name) : /\.(asm|s|inc|md|json|ts|js|ps1)$/i.test(e.name))) continue;
-        if (path.join(folder, e.name).toLowerCase() === document.uri.fsPath.toLowerCase()) continue;
+        if (sameFile(path.join(folder, e.name), document.uri.fsPath)) continue;
         seen.add(e.name.toLowerCase());
         const item = new vscode.CompletionItem({ label: e.name, description: own ? firstComment(path.join(folder, e.name)) : "" }, e.isDirectory() ? vscode.CompletionItemKind.Folder : vscode.CompletionItemKind.File);
         item.insertText = e.isDirectory() ? e.name + "/" : e.name;
@@ -100,7 +101,7 @@ export class AsmCompletionProvider implements vscode.CompletionItemProvider {
     for (const places of known.values()) {
       const d: Definition = places[0];
       const doc = d.comment ? new vscode.MarkdownString().appendText(d.comment) : undefined;
-      const at = d.file.toLowerCase() === path.resolve(here).toLowerCase() ? L(`${d.line + 1} 行`, `line ${d.line + 1}`) : `${path.basename(d.file)}:${d.line + 1}`;
+      const at = sameFile(d.file, here) ? L(`${d.line + 1} 行`, `line ${d.line + 1}`) : `${path.basename(d.file)}:${d.line + 1}`;
       const constant = d.value !== undefined;
       add(d.name, constant ? vscode.CompletionItemKind.Constant : vscode.CompletionItemKind.Reference, (branch ? constant : !constant) ? "2b" : "2a", constant ? `= ${d.value}` : L(`ラベル（${at}）`, `Label (${at})`), doc);
     }

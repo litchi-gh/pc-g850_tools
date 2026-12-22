@@ -2,6 +2,7 @@
 // The explanation shown for a word in an assembly source.
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { sameFile } from "./asm/assembler";
 import { Definition, maskLineNumber } from "./asm/definition";
 import { asmWordAt, OPERATIONS, registerText } from "./asm/hover";
 import { DIRECTIVE_INFO, formLines, INSTRUCTIONS, legend } from "./asm/instructions";
@@ -76,7 +77,7 @@ export class AsmHoverProvider implements vscode.HoverProvider {
     // A name of g850.inc is told from the table, which says more than the one line of the file.
     if (rom && (!d || /^g850(?:_sdas)?\.inc$/i.test(path.basename(d.file)))) return new vscode.Hover(romEntryMarkdown(rom), range);
     if (!d) return undefined;
-    const here = d.file.toLowerCase() === path.resolve(document.uri.fsPath).toLowerCase();
+    const here = sameFile(d.file, document.uri.fsPath);
     const doc = new vscode.MarkdownString();
     doc.appendCodeblock(d.value !== undefined ? `${d.name} EQU ${d.value}` : `${d.name}:`, "pc-g850-asm");
     if (d.comment) doc.appendText(d.comment + "\n\n");
