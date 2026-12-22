@@ -327,7 +327,7 @@ flowchart TD
 | `g850_debug_halt`、`g850_debug_status` | HALT を設定する。状態のビット（1 = 電源 OFF、2 = HALT） |
 | `g850_set_reg` | レジスタに書く |
 
-`g850_pixels_duty(m, out)` と `g850_pixels_scan(m, out)` は、残像の濃さ（144 × 48 バイト）を返します。`Native.Load` は、この 2 つがあるかを調べて覚えるだけで、なくても止まりません。`g850_pixels_duty` はエミュレータ 0.1.0 から、`g850_pixels_scan` は 0.2.0 の次の版からあります（エミュレータのソース `src/native/api.cpp`。0.2.0 の `g850core.dll` では `lcdModes` が `none`、`smooth` だけになることを、2026-12-17 に確かめた。実験）。
+`g850_pixels_duty(m, out)` と `g850_pixels_scan(m, out)` は、残像の濃さ（144 × 48 バイト）を返します。`Native.Load` は、この 2 つがあるかを調べて覚えるだけで、なくても止まりません。`g850_pixels_duty` はエミュレータ 0.1.0 から、`g850_pixels_scan` は 0.3.0 からあります（エミュレータのソース `src/native/api.cpp`。v0.3.0 のタグで確かめた。0.2.0 の `g850core.dll` では `lcdModes` が `none`、`smooth` だけになることを、2026-12-17 に確かめた。実験）。
 
 `Native.Load` は、`g850_debug_run`、`g850_debug_step`、`g850_debug_frames`、`g850_debug_call`、`g850_debug_halt`、`g850_debug_watch_reads`、`g850_debug_status`、`g850_set_reg` があるかを調べ、1 つでもなければ「この g850core.dll にはデバッグ用の関数 … がありません」で止まります。拡張の「環境を確認」は、DLL の中に `g850_debug_run` の文字があるかだけを見ます（[7.6](07_VSCODE_EXTENSION.md#76-設定と探す順番)）。
 

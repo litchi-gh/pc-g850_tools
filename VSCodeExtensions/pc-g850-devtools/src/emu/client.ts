@@ -17,7 +17,7 @@ export interface Frame { site: number; target: number; sp: number; interrupt: bo
 /** The LCD: width x height dots, eight to a byte, row by row (bit 7 the leftmost); the names of the symbols lit. */
 /** `shades`: with an afterimage on (lcd()), 144 x height bytes, how dark each dot was since the frame before (0-255). */
 export interface Screen { pixels: string; width: number; height: number; symbols: string[]; text?: string; shades?: string }
-/** The LCD's afterimage: none, the share of time lit ("smooth"), or of the LCD's scans lit at ("real", the emulator 0.2.0 and later). */
+/** The LCD's afterimage: none, the share of time lit ("smooth"), or of the LCD's scans lit at ("real", the emulator 0.3.0 and later). */
 export type LcdMode = "none" | "smooth" | "real";
 /** "read": an instruction read a watched byte (address); the instruction has run, pc is after it. */
 export interface Stopped { reason: "breakpoint" | "step" | "pause" | "return" | "read"; pc: number; registers?: Registers; address?: number }

@@ -29,7 +29,7 @@ internal static class Native
 
     /// <summary>The core gives the share of time each dot was lit (g850_pixels_duty).</summary>
     internal static bool HasDuty { get; private set; }
-    /// <summary>The core gives the share of the LCD's scans each dot was lit at (g850_pixels_scan; the emulator 0.2.0 and later).</summary>
+    /// <summary>The core gives the share of the LCD's scans each dot was lit at (g850_pixels_scan; the emulator 0.3.0 and later).</summary>
     internal static bool HasScan { get; private set; }
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern IntPtr g850_create(byte[] rom, int size, int kind);
