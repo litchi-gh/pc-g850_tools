@@ -100,6 +100,8 @@ public sealed class Assembler
         long Eval(string text) => new Expression(text, s => throw new AssemblyException($"Unknown symbol: {s}"), address).Evaluate();
         return new InstructionEncoder(Eval, address, true).Encode(mnemonic, operands);
     }
+    private static readonly HashSet<string> Registers = new(StringComparer.OrdinalIgnoreCase)
+        { "A", "B", "C", "D", "E", "H", "L", "I", "R", "AF", "BC", "DE", "HL", "SP", "IX", "IY", "IXH", "IXL", "IYH", "IYL" };
     private static bool Name(string s) => Regex.IsMatch(s, @"^[A-Za-z_\.][A-Za-z_0-9\.]*$");
     private static Statement Parse(SourceLine line)
     {
@@ -196,9 +198,11 @@ public sealed class Assembler
     {
         if (options.Origin is < 0 or > 0xffff) throw new AssemblyException("Origin must be 0000h..FFFFh");
         var knownNames = new HashSet<string>(options.Defines.Keys, StringComparer.OrdinalIgnoreCase);
-        foreach (string name in knownNames) if (!Name(name)) throw new AssemblyException($"Invalid symbol: {name}");
+        foreach (string name in knownNames) if (!Name(name) || Registers.Contains(name)) throw new AssemblyException($"Invalid symbol: {name}");
         foreach (var s in statements)
         {
+            // An operand C is the register, so a symbol C would never be used: say so.
+            if (s.Label != null && Registers.Contains(s.Label)) throw At(s.Source, $"The name of a register is not a symbol: {s.Label}");
             if (s.Label != null && !knownNames.Add(s.Label)) throw At(s.Source, $"Duplicate symbol: {s.Label}");
             if (s.Op == "EQU" && s.Label == null) throw At(s.Source, "EQU requires a label");
         }

@@ -315,10 +315,18 @@ internal sealed class MainForm : Form
 
     private void Tick()
     {
-        if (receiver.Active && DateTime.Now - lastData > Silence)
+        if (DateTime.Now - lastData <= Silence) return;
+        if (receiver.Active)
         {
             Log($"{Silence.TotalSeconds:0} 秒データが来ないので、受信を打ち切りました");
             receiver.Flush();
+        }
+        // BREAK on the machine stops the automatic helper before its end-of-file code: the run is over all the same.
+        if (sentPages is not null && receivedParts > 0)
+        {
+            Log("本体からのデータが止まりました（本体の BREAK で止めたようです）。足りない分は、もう一度 R ↵ →［補助プログラムを送る］→ G100 ↵ で送れます");
+            sentPages = null;
+            UpdateAll();
         }
     }
 
@@ -417,8 +425,8 @@ internal sealed class MainForm : Form
         var list = auto ? AutoList() : null;
         string what = auto ? $"「おまかせ」の補助プログラム（{(list!.Count == 0 ? "base だけ" : $"{list.Count} 頁と base")}を送る）" : "補助プログラム";
         if (MessageBox.Show(this, $"本体のモニタで {(auto ? PocketModel.AutoUserCommand : Model.UserCommand)} ↵ のあと R ↵ を打ちましたか？\n［OK］で {Model.Name} 用の{what}を送ります。", Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-        var hex = auto ? HelperProgram.AutoIntelHex(Model, list!, true) : HelperProgram.IntelHex(Model);
-        int size = auto ? HelperProgram.AssembleAuto(Model, list!, true).Binary.Length : HelperProgram.Assemble(Model).Binary.Length;
+        var hex = auto ? HelperProgram.AutoIntelHex(Model, list!) : HelperProgram.IntelHex(Model);
+        int size = auto ? HelperProgram.AssembleAuto(Model, list!).Binary.Length : HelperProgram.Assemble(Model).Binary.Length;
         var lines = hex.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         sending = true; UpdateAll();
         try
@@ -458,7 +466,7 @@ internal sealed class MainForm : Form
         if (session is null) return;
         bool auto = autoMode.Checked;
         var list = auto ? AutoList() : null;
-        var binary = auto ? HelperProgram.AssembleAuto(Model, list!, true).Binary : HelperProgram.Assemble(Model).Binary;
+        var binary = auto ? HelperProgram.AssembleAuto(Model, list!).Binary : HelperProgram.Assemble(Model).Binary;
         var text = new StringBuilder();
         text.AppendLine($"{Model.Name} 用の{(auto ? $"「おまかせ」の補助プログラム（{(list!.Count == 0 ? "base だけ" : $"{list.Count} 頁と base")}を送る）" : "補助プログラム")}（{binary.Length} バイト）");
         if (auto) text.AppendLine("打ち込むより［補助プログラムを送る（R）］のほうが楽です。最後の FF までの部分が送る頁の一覧です");
@@ -471,7 +479,7 @@ internal sealed class MainForm : Form
         text.AppendLine(HelperProgram.TypingList(binary));
         text.AppendLine();
         text.AppendLine("ソース（g850asm の書き方）:");
-        text.AppendLine((auto ? HelperProgram.AutoSource(Model, list!, true) : HelperProgram.Source(Model)).Replace("\n", "\r\n"));
+        text.AppendLine((auto ? HelperProgram.AutoSource(Model, list!) : HelperProgram.Source(Model)).Replace("\n", "\r\n"));
         if (auto)
         {
             sentPages = list; sentParts = list!.Count * Model.ChunksPerPage + 1; receivedParts = 0;
@@ -502,7 +510,7 @@ internal sealed class MainForm : Form
                 var reader = new HexReceiver();
                 reader.Completed += transfers.Add;
                 reader.Feed(File.ReadAllText(file, Encoding.Latin1));
-                if (reader.Flush() is { } rest && rest.Records.Count != 0 && !transfers.Contains(rest)) transfers.Add(rest);
+                if (reader.Flush() is { } rest && rest.Records.Count != 0) transfers.Add(rest);
                 if (transfers.Count == 0) { Log($"{Path.GetFileName(file)}: × Intel HEX の行がありません"); continue; }
                 var guess = transfers.Count == 1 ? session.GuessFromFileName(file) : null;
                 foreach (var t in transfers)
@@ -595,7 +603,7 @@ internal sealed class MainForm : Form
     internal void TestSent(List<int> list)
     {
         sentPages = list; sentParts = list.Count * Model.ChunksPerPage + 1; receivedParts = 0;
-        expectedInfo = $"INFO:0100-{HelperProgram.Origin + HelperProgram.AssembleAuto(Model, list, true).Binary.Length - 1:X4}";
+        expectedInfo = $"INFO:0100-{HelperProgram.Origin + HelperProgram.AssembleAuto(Model, list).Binary.Length - 1:X4}";
         UpdateAll();
     }
     /// <summary>Text as if it came from the port.</summary>

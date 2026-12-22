@@ -13,13 +13,14 @@ import { core, extensionRoot, rom, server, skipReason } from "./places";
 installVscode({ "pcG850.corePath": core, "pcG850.romPath": rom, "pcG850.serverPath": server, "pcG850.openPanelOnDebug": false, "pcG850.speed": 0 });
 
 /** An adapter and the messages it sends. */
-function start(): { adapter: { handleMessage(m: unknown): void; dispose(): void }; until: (match: (m: Msg) => boolean) => Promise<Msg>; request: (command: string, args?: unknown) => Promise<Msg>; seq: () => number } {
+function start(): { adapter: { handleMessage(m: unknown): void; dispose(): void }; hub: import("../emu/hub.js").MachineHub; until: (match: (m: Msg) => boolean) => Promise<Msg>; request: (command: string, args?: unknown) => Promise<Msg>; seq: () => number } {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { BasicDebugAdapter } = require("../debug/basicAdapter") as typeof import("../debug/basicAdapter.js");
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { MachineHub } = require("../emu/hub") as typeof import("../emu/hub.js");
   const messages: Msg[] = [];
-  const adapter = new BasicDebugAdapter(new MachineHub() as never, extensionRoot, () => undefined);
+  const hub = new MachineHub();
+  const adapter = new BasicDebugAdapter(hub as never, extensionRoot, () => undefined);
   adapter.onDidSendMessage(m => messages.push(m as Msg));
   let seq = 1;
   const until = async (match: (m: Msg) => boolean): Promise<Msg> => {
@@ -31,7 +32,7 @@ function start(): { adapter: { handleMessage(m: unknown): void; dispose(): void 
     adapter.handleMessage({ seq: id, type: "request", command, arguments: args });
     return until(m => m.type === "response" && m.request_seq === id);
   };
-  return { adapter, until, request, seq: () => seq++ };
+  return { adapter, hub, until, request, seq: () => seq++ };
 }
 
 describe("BASIC debug adapter (DAP), at the first line", { skip: skipReason }, () => {
@@ -51,6 +52,23 @@ describe("BASIC debug adapter (DAP), at the first line", { skip: skipReason }, (
       const array = (await request("variables", { variablesReference: 1 })).body.variables.find((v: { name: string }) => v.name.startsWith("P"));
       const part = (await request("variables", { variablesReference: array.variablesReference, filter: "indexed", start: 100, count: 51 })).body.variables;
       assert.deepEqual([part.length, part[0].name, part[20].value], [51, "P(100)", "7"]);
+    } finally { adapter.dispose(); fs.rmSync(file, { force: true }); }
+  });
+  it("goes on from the panel as from the debugger: past the line stopped at, to the next breakpoint", async () => {
+    const file = path.join(os.tmpdir(), `g850-dap2-${process.pid}.bas`);
+    fs.writeFileSync(file, "10 A=1\r\n20 B=2\r\n30 C=3\r\n40 GOTO 40\r\n");
+    const { adapter, hub, until, request, seq } = start();
+    const line = async (): Promise<string> => { await until(m => m.event === "stopped"); return (await request("stackTrace", { threadId: 1 })).body.stackFrames[0].name; };
+    try {
+      await request("initialize");
+      adapter.handleMessage({ seq: seq(), type: "request", command: "launch", arguments: { program: file, speed: 0 } });
+      await request("setBreakpoints", { source: { path: file }, breakpoints: [{ line: 2 }, { line: 4 }] });
+      await request("configurationDone");
+      assert.equal(await line(), "20 行");
+      // The panel's run: not line 20 again (the ROM reads a line's first token twice).
+      assert.ok(hub.current?.resume);
+      await hub.current.resume();
+      assert.equal(await line(), "40 行");
     } finally { adapter.dispose(); fs.rmSync(file, { force: true }); }
   });
 });

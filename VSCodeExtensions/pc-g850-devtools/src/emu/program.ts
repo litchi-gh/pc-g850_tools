@@ -2,7 +2,7 @@
 // A program assembled for running in the emulator: its bytes, where they go, and
 // which source line every address came from (breakpoints, the call stack).
 import * as path from "node:path";
-import { AsmHost, AsmLine, AsmResult, assemble } from "../asm/assembler";
+import { AsmHost, AsmLine, AsmResult, assemble, sameFile } from "../asm/assembler";
 import { readImage, Segment } from "../asm/disassembler";
 import { evaluate } from "../asm/expression";
 import { L } from "../l10n";
@@ -34,9 +34,6 @@ export interface BuildOptions {
 export const MACHINE_CODE_BOTTOM = 0x0100;
 /** The end of RAM the monitor's USER can give (the ROM keeps 7700h and up for itself). */
 export const MACHINE_CODE_TOP = 0x7700;
-
-const sameFile = (a: string, b: string): boolean =>
-  process.platform === "win32" ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase() : path.resolve(a) === path.resolve(b);
 
 export class Program {
   readonly lines: readonly AsmLine[];

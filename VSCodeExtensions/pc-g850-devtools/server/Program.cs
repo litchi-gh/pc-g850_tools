@@ -39,7 +39,6 @@ internal static class Program
     static byte[] lastPixels = [];
     static uint lastSymbols;
     static readonly Stopwatch frameClock = Stopwatch.StartNew();
-    static bool framesOn = true;
     // The afterimage the frames carry the shades for: "none" (the dots only), "smooth" (the share of
     // time lit) or "real" (the share of the LCD's scans lit at). The panel draws the afterimage.
     static string lcdMode = "none";
@@ -248,7 +247,6 @@ internal static class Program
 
     static void SendFrame(Machine m, bool force)
     {
-        if (!framesOn) return;
         if (!force && frameClock.ElapsedMilliseconds < 16) return;
         var pixels = m.Pixels();
         var symbols = m.SymbolBits();
@@ -393,7 +391,6 @@ internal static class Program
                 return null;
             }
             case "boot": return Boot(M, args);
-            case "frames.on": framesOn = Bool(args, "on", true); return null;
             case "lcd": return SetLcd(machine, Str(args, "mode"));
             case "continue":
             {

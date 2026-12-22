@@ -6,7 +6,7 @@ import { execFile } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
-import { AsmHost } from "./asm/assembler";
+import { fileHost, sameFile as same } from "./asm/assembler";
 import { assemblerInvocation, Invocation } from "./asm/invocation";
 import { checkAsm } from "./asmCheck";
 import { chooseSyntax } from "./asm/builtinSyntax";
@@ -41,23 +41,6 @@ import { SetupPanel } from "./setup/panel";
 const basicSource = "pc-g850-basic";
 const asmSource = "pc-g850-asm";
 
-export const fileHost: AsmHost = {
-  readText(filePath: string): string | undefined {
-    try {
-      return fs.readFileSync(filePath, "utf8");
-    } catch {
-      return undefined;
-    }
-  },
-  readBinary(filePath: string): Uint8Array | undefined {
-    try {
-      return fs.readFileSync(filePath);
-    } catch {
-      return undefined;
-    }
-  }
-};
-
 function toDiagnostic(result: LintIssue, source: string): vscode.Diagnostic {
   const severity = result.severity === "error"
     ? vscode.DiagnosticSeverity.Error
@@ -73,8 +56,6 @@ function toDiagnostic(result: LintIssue, source: string): vscode.Diagnostic {
   diagnostic.source = source;
   return diagnostic;
 }
-
-const same = (a: string, b: string): boolean => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 
 async function openAs(languageId: string, displayName: string, resource: vscode.Uri | undefined, refresh: (document: vscode.TextDocument) => void): Promise<void> {
   const uri = resource ?? vscode.window.activeTextEditor?.document.uri;
@@ -129,14 +110,20 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   };
 
-  // Editing a source (a root, or another file it INCLUDEs) changes the issues of the open files checked in that root: they are checked again a moment later.
+  // An ASM file is checked a moment after typing stops: the check assembles the whole root.
+  const refreshLater = (document: vscode.TextDocument): void => {
+    const key = document.uri.toString();
+    clearTimeout(asmLater.get(key));
+    asmLater.set(key, setTimeout(() => { asmLater.delete(key); if (!document.isClosed) refresh(document); }, 300));
+  };
+
+  // Editing a source (a root, or another file it INCLUDEs) changes the issues of the open files checked in that root.
   const refreshIncluded = (changed: vscode.TextDocument): void => {
     if (changed.uri.scheme !== "file") return;
     for (const other of vscode.workspace.textDocuments) {
       const key = other.uri.toString();
       if (other === changed || other.languageId !== asmSource || !(asmFiles.get(key) ?? []).some(file => same(file, changed.uri.fsPath))) continue;
-      clearTimeout(asmLater.get(key));
-      asmLater.set(key, setTimeout(() => { asmLater.delete(key); if (!other.isClosed) refresh(other); }, 300));
+      refreshLater(other);
     }
   };
 
@@ -225,8 +212,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.languages.registerHoverProvider(basicSource, new BasicHoverProvider()),
     vscode.workspace.onDidOpenTextDocument(refresh),
     vscode.workspace.onDidChangeTextDocument(event => {
-      refresh(event.document);
-      if (event.document.languageId === asmSource) refreshIncluded(event.document);
+      if (event.document.languageId !== asmSource) { refresh(event.document); return; }
+      refreshLater(event.document);
+      refreshIncluded(event.document);
     }),
     // INCLUDE / INCBIN contents are read from disk, so re-lint the open ASM files whenever a file is saved
     // (and look again for the sources that include them: their INCLUDEs may have changed).

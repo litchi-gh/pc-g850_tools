@@ -123,7 +123,11 @@ export class EmulatorPanel implements vscode.Disposable {
         }
         case "control":
           switch (message.action) {
-            case "continue": await client.continue(); break;
+            case "continue": {
+              const attached = this.hub.current!;
+              await (attached.resume ? attached.resume() : client.continue());
+              break;
+            }
             case "pause": {
               const attached = this.hub.current!;
               if (!attached.pause) { await client.pause(); break; }

@@ -45,14 +45,14 @@ const operand = (kind: Kind, text: string, code = 0, prefix = 0, expr?: string, 
 const squeeze = (s: string): string => s.toUpperCase().replace(/\s+/g, "");
 
 /** Whether text is in one pair of parentheses from the first character to the last: (nn) and not (1+2)*3. */
-function wrapped(t: string): boolean {
+function wrapped(t: string, builtin: boolean): boolean {
   if (t.length < 2 || t[0] !== "(" || t[t.length - 1] !== ")") return false;
   let depth = 0;
   let quote = "";
   for (let i = 0; i < t.length; i += 1) {
     const c = t[i];
     if (quote) {
-      if (c === "\\") i += 1;
+      if (c === "\\" && !builtin) i += 1; // the built-in assembler's strings have no escapes
       else if (c === quote) quote = "";
       continue;
     }
@@ -78,7 +78,7 @@ function parseOperand(text: string, builtin = false): Operand {
     case "IX": return operand("RP", t, 2, 0xdd); case "IY": return operand("RP", t, 2, 0xfd);
     case "AF": return operand("AF", t); case "AF'": return operand("AFX", t);
   }
-  if (wrapped(t)) {
+  if (wrapped(t, builtin)) {
     const inner = t.slice(1, -1).trim(), ui = squeeze(inner);
     if (ui === "HL") return operand("M", t, 6);
     if (["BC", "DE", "SP", "C"].includes(ui)) return operand("Ind", ui);

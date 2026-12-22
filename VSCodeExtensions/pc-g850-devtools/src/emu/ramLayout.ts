@@ -35,9 +35,3 @@ export async function memoryLayout(read: Read, variableTop: number, page: number
   return regions.filter(r => r.end > r.start);
 }
 
-/** What the bus has at an address. */
-export function areaName(a: number, page: number): string {
-  if (a >= 0xc000) return L(`ROM（頁 ${page}）`, `ROM (page ${page})`);
-  if (a >= 0x8000) return L("ROM（頁 0）", "ROM (page 0)");
-  return "RAM";
-}

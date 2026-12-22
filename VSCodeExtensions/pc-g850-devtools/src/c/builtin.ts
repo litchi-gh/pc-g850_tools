@@ -15,31 +15,18 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { charCode } from "../emu/basic";
+import { sameFile as samePath } from "../asm/assembler";
 import { L } from "../l10n";
-
-export const C_SOURCE = /\.c$/i;
 
 // ---- Which compiler ----
 
 export type CCompiler = "builtin" | "z88dk";
-export type CCompilerSetting = "auto" | CCompiler;
 
 export interface CompilerChoice {
   readonly compiler: CCompiler;
   /** Why: the setting, or what in the source told it. */
   readonly reason: string;
 }
-
-/** The library functions of the built-in C, as the ROM's table of names has them (and docs/manual/07_C_LANGUAGE.md). */
-export const BUILTIN_FUNCTIONS: readonly string[] = [
-  "abort", "abs", "acos", "acosh", "angle", "asin", "asinh", "atan", "atanh", "beep", "breakpt", "call", "calloc", "circle",
-  "clearerr", "clrscr", "cos", "cosh", "exit", "exp", "fclose", "feof", "fflush", "fgetc", "fgets", "flof", "fopen", "fprintf",
-  "fputc", "fputs", "free", "fscanf", "gcursor", "getc", "getch", "getchar", "gets", "gotoxy", "gprint", "hdcopy", "inport",
-  "isalnum", "isalpha", "iscntrl", "isdigit", "isgraph", "islower", "isprint", "ispunct", "isspace", "isupper", "isxdigit",
-  "kbhit", "line", "log", "log10", "malloc", "miniget", "miniput", "outport", "paint", "peek", "pioget", "pioput", "pioset",
-  "point", "poke", "pow", "preset", "printf", "pset", "putc", "putchar", "puts", "scanf", "sin", "sinh", "sprintf", "sqrt",
-  "sscanf", "strcat", "strchr", "strcmp", "strcpy", "strlen", "tan", "tanh", "tolower", "toupper"
-];
 
 /** What only z88dk takes: a standard header, #pragma, inline assembly, z88dk's own keywords. */
 const Z88DK_ONLY = /^\s*#\s*(?:include\s*<|pragma\b|asm\b|endasm\b)|\b__(?:asm|endasm|z88dk\w*|naked|critical|at|sfr|smallc|sdcccall|preserves_regs|banked|far)\b/m;
@@ -323,9 +310,6 @@ export function buildBuiltinProgram(mainFile: string, read: SourceReader): { pro
   walk(first.source, 0);
   return { program: issues.some(i => i.severity === "error") ? undefined : { main: first.source, includes }, issues };
 }
-
-const samePath = (a: string, b: string): boolean =>
-  process.platform === "win32" || process.platform === "darwin" ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase() : path.resolve(a) === path.resolve(b);
 
 /** Lines of the machine's TEXT format: number (high first), length, text, 0Dh. */
 function linesImage(lines: ReadonlyArray<{ number: number; bytes: Uint8Array }>): Uint8Array {

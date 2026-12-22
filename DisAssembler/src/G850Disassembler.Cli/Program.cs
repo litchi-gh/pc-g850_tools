@@ -36,9 +36,7 @@ static int Run(string[] args)
     }
     if (input == null) { Help(); return args.Length == 0 ? 0 : 1; }
     format ??= pageText != null ? InputFormat.Rom : InputImage.Guess(input);
-    // A ROM saved as .bin is told by its size: whole 16 KiB pages and more than the 64 KiB a Z80 BIN can be.
-    if (format == InputFormat.Raw && origin == null && File.Exists(input) && new FileInfo(input).Length > 0x10000)
-        try { InputImage.RomLayout(new FileInfo(input).Length); format = InputFormat.Rom; } catch (DisassemblyException) { }
+    if (format == InputFormat.Raw && origin == null && InputImage.RomBySize(input)) format = InputFormat.Rom;
     var settings = new DisassemblerOptions { GenerateLabels = labels, ShowAddresses = addresses, ShowBytes = bytes };
     string inputPath = Path.GetFullPath(input);
     // Windows と macOS の標準のファイルシステムは大文字小文字を区別しない。Linux では a.asm と A.ASM は別のファイル
@@ -50,15 +48,14 @@ static int Run(string[] args)
     {
         if (origin != null) throw new DisassemblyException("--org with ROM input needs one page (--page N)");
         int pages = InputImage.RomLayout(new FileInfo(inputPath).Length).Pages;
-        string basePath = Path.ChangeExtension(output ?? input, null);
-        for (int page = 0; page < pages; page++) jobs.Add(($"{basePath}_p{page:D2}.asm", page, false));
+        for (int page = 0; page < pages; page++) jobs.Add((InputImage.PageSource(output ?? input, page), page, false));
     }
     else
     {
         int? page = null;
         if (pageText != null)
             page = int.TryParse(pageText, NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? number : throw new DisassemblyException("--page takes a page number (0, 1, 2 ...) or all");
-        jobs.Add((output ?? (page == null ? Path.ChangeExtension(input, ".asm") : Path.ChangeExtension(input, null) + $"_p{page:D2}.asm"), page, output != null));
+        jobs.Add((output ?? (page == null ? Path.ChangeExtension(input, ".asm") : InputImage.PageSource(input, page.Value)), page, output != null));
     }
     foreach (var job in jobs)
     {

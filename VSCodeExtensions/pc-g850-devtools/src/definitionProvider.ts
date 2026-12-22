@@ -2,14 +2,13 @@
 // Go to Definition (Ctrl+click, F12) in assembly sources, and the names a source can use.
 import * as path from "node:path";
 import * as vscode from "vscode";
-import { AsmHost, AsmOptions } from "./asm/assembler";
+import { AsmHost, AsmOptions, sameFile as same } from "./asm/assembler";
 import { Definition, definitionAt, definitions } from "./asm/definition";
 
 const SOURCES = "**/*.{asm,s,inc}";
 /** How long the names of the sources that include a file are kept, in ms. */
 const KEEP = 5000;
 
-const same = (a: string, b: string): boolean => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 
 /** What the workspace's sources that include a file are. */
 interface Includers {
@@ -75,11 +74,22 @@ export class AsmNames {
     const all = new Map<string, Definition[]>();
     const includers: Array<{ file: string; seen: Set<string> }> = [];
     let complete = true;
+    // One search reads each file once: most sources INCLUDE the same files (g850.inc and the like).
+    const texts = new Map<string, string | undefined>();
+    const options = (uri: vscode.Uri): AsmOptions => {
+      const o = this.options(document, uri), host = o.host!;
+      const readText = (f: string): string | undefined => {
+        const k = path.resolve(f).toLowerCase();
+        if (!texts.has(k)) texts.set(k, host.readText(f));
+        return texts.get(k);
+      };
+      return { ...o, host: { readText, readBinary: f => host.readBinary(f) } };
+    };
     for (const uri of await vscode.workspace.findFiles(SOURCES, "**/node_modules/**", 500)) {
       if (token.isCancellationRequested) { this.kept.delete(document.uri.toString()); complete = false; break; }
       if (same(uri.fsPath, file)) continue;
       const seen = new Set<string>();
-      const names = definitions(uri.fsPath, this.options(document, uri), new Map(), seen);
+      const names = definitions(uri.fsPath, options(uri), new Map(), seen);
       if (!seen.has(file)) continue;
       includers.push({ file: path.resolve(uri.fsPath), seen });
       for (const [name, places] of names) {

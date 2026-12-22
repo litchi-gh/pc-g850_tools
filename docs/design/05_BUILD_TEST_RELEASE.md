@@ -245,7 +245,7 @@ sh DisAssembler/build.sh
 powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 -Version 0.1.2
 ```
 
-アセンブラと逆アセンブラのテストを動かし、通れば `dist\` に 5 つを作ります。win-x64 を作るときは、Windows のアプリ `G850Transfer` と `G850RomDump` のテストも動かし、それぞれの zip も作ります。最後に、全部の SHA-256 を並べた `SHA256.txt` を書きます。テストを飛ばすときは `-SkipTests`、作る種類を絞るときは `-Runtimes win-x64,linux-x64`、アプリの zip を作らないときは `-SkipApps` を付けます。
+`-Version` は省けません（`README.txt` に書く版の番号で、既定の値を置くと版を上げるときに直し忘れるためです）。アセンブラと逆アセンブラのテストを動かし、通れば `dist\` の前のファイルを消してから 5 つを作ります。前のものを消すのは、`SHA256.txt` とリリースに古いファイルが混ざらないようにするためです。win-x64 を作るときは、Windows のアプリ `G850Transfer` と `G850RomDump` のテストも動かし、それぞれの zip も作ります。最後に、全部の SHA-256 を並べた `SHA256.txt` を書きます。テストを飛ばすときは `-SkipTests`、作る種類を絞るときは `-Runtimes win-x64,linux-x64`、アプリの zip を作らないときは `-SkipApps` を付けます。
 
 | ファイル | 中身 |
 |---|---|

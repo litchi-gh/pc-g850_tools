@@ -1,24 +1,18 @@
 // Copied from pc-e500_tools/VSCodeExtensions/pc-e500-devtools/src/emu/testController.ts (2026-12-01) and made over for the PC-G850 (Z80).
 // Test Explorer: *.g850test.json files, each test a routine call (or a BASIC line) checked in the emulator.
-import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
-import { AsmHost } from "../asm/assembler";
+import { fileHost } from "../asm/assembler";
 import { assemblerOptions, cCompilerFor, cOptions, documentReader, isSdasSource, machineConfig, sdasOptions, showSetupError, usesBuiltinAssembler } from "./config";
 import { buildSdas, missingSdas, sdasIssueLines } from "../asm/sdas";
 import { machineOfFiles } from "./machineGuess";
 import { startMachine } from "./prepare";
 import { Program } from "./program";
-import { builtinCTarget, machineAssembler, parseTestFile, runTests, TestFile, testLine, TestTarget, testTarget } from "./testfile";
+import { BASIC_FILE, builtinCTarget, machineAssembler, parseTestFile, runTests, TestFile, testLine, TestTarget, testTarget } from "./testfile";
 import { L } from "../l10n";
 import { buildC, C_FILE, issueLines, missingZccFor } from "../c/zcc";
 
 const PATTERN = "**/*.g850test.json";
-
-const fileHost: AsmHost = {
-  readText: f => { try { return fs.readFileSync(f, "utf8"); } catch { return undefined; } },
-  readBinary: f => { try { return fs.readFileSync(f); } catch { return undefined; } }
-};
 
 export function registerTests(context: vscode.ExtensionContext): void {
   const controller = vscode.tests.createTestController("pcG850.tests", "PC-G850");
@@ -169,10 +163,13 @@ export function registerTests(context: vscode.ExtensionContext): void {
     const { spec } = await read(item.uri);
     const test = spec?.tests.find(t => t.name === item.label);
     if (!spec || !test) return;
-    if (test.basic !== undefined || !/\.asm$|\.s$/i.test(spec.program)) { void vscode.window.showInformationMessage(L("BASIC のテストはデバッグできません。ブレークポイントを置いて通常のデバッグで CALL してください。", "A BASIC test cannot be debugged. Set a breakpoint and CALL it in a normal debug session.")); return; }
+    const program = path.resolve(path.dirname(item.uri.fsPath), spec.program);
+    // The debugger calls a routine of an assembly program, a C program of z88dk or an Intel HEX.
+    if (test.basic !== undefined || BASIC_FILE.test(program)) { void vscode.window.showInformationMessage(L("BASIC のテストはデバッグできません。ブレークポイントを置いて通常のデバッグで CALL してください。", "A BASIC test cannot be debugged. Set a breakpoint and CALL it in a normal debug session.")); return; }
+    if (C_FILE.test(program) && cCompilerFor(program).compiler === "builtin") { void vscode.window.showInformationMessage(L("本体の C のテストはデバッグできません（本体の C は動かすだけです）。テストの「実行」を使ってください。", "A test of the built-in C cannot be debugged (the built-in C only runs). Use the test's Run.")); return; }
     await vscode.debug.startDebugging(vscode.workspace.getWorkspaceFolder(item.uri), {
       type: "pc-g850", request: "launch", name: L(`テスト: ${test.name}`, `Test: ${test.name}`),
-      program: path.resolve(path.dirname(item.uri.fsPath), spec.program),
+      program, assembler: spec.assembler,
       mode: "direct", entry: test.call, registers: test.registers, memory: test.memory,
       stopOnEntry: true, stopOnReturn: true
     });

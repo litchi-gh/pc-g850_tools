@@ -59,11 +59,6 @@ export class BasicSession {
     return new BasicSession(client, fileName, lines);
   }
 
-  /** The lines of the program in RAM. */
-  static async readLines(client: EmulatorClient): Promise<BasicLine[]> {
-    return (await readProgram((a, n) => client.read(a, n))).lines;
-  }
-
   /** The variables now. */
   async variables(): Promise<BasicVariable[]> {
     return (await this.variablesAndLetters()).variables;

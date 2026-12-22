@@ -56,14 +56,15 @@ internal sealed class InstructionEncoder(Func<string, long> evaluate, int pc, bo
     }
 
     /// <summary>Whether text is in one pair of parentheses from the first character to the last: (nn) and not (1+2)*3.</summary>
-    private static bool Wrapped(string t)
+    private bool Wrapped(string t)
     {
         if (t.Length < 2 || t[0] != '(' || t[^1] != ')') return false;
         int depth = 0; char quote = '\0';
         for (int i = 0; i < t.Length; i++)
         {
             char c = t[i];
-            if (quote != '\0') { if (c == '\\') i++; else if (c == quote) quote = '\0'; continue; }
+            // The built-in assembler's strings have no escapes: '\' is the one character.
+            if (quote != '\0') { if (c == '\\' && !builtin) i++; else if (c == quote) quote = '\0'; continue; }
             if (c is '\'' or '"') { if (!Syntax.IsAfQuote(t, i)) quote = c; }
             else if (c == '(') depth++;
             else if (c == ')' && --depth == 0) return i == t.Length - 1;

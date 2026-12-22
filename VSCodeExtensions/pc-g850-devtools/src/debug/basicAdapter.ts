@@ -5,6 +5,7 @@
 // the two-letter names and arrays of the variables' area).
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { sameFile } from "../asm/assembler";
 import { BasicVariable, findVariable, isShown, sourceLineNumbers } from "../emu/basic";
 import { BasicSession } from "../emu/basicSession";
 import { EmulatorClient, Stopped } from "../emu/client";
@@ -111,8 +112,7 @@ export class BasicDebugAdapter implements vscode.DebugAdapter {
       case "evaluate": return this.evaluate(request, String(a.expression ?? ""), a.context);
       case "continue":
         this.respond(request, true, { allThreadsContinued: true });
-        this.stepping = false;
-        await this.basic.continue();
+        await this.resume();
         return;
       case "next":
       case "stepIn":
@@ -166,7 +166,7 @@ export class BasicDebugAdapter implements vscode.DebugAdapter {
       if (this.ended) { session.dispose(); return; }
       this.session = session;
       this.setReady(session);
-      this.hub.attach({ client, label: L(`デバッグ: ${path.basename(this.file)}`, `Debugging: ${path.basename(this.file)}`), debugging: true, pause: () => this.pause(), changed: () => {
+      this.hub.attach({ client, label: L(`デバッグ: ${path.basename(this.file)}`, `Debugging: ${path.basename(this.file)}`), debugging: true, pause: () => this.pause(), resume: () => this.resume(), changed: () => {
         this.lastVariables = [];
         this.event("invalidated", { areas: ["variables"] });
       }, editor: {
@@ -220,7 +220,7 @@ export class BasicDebugAdapter implements vscode.DebugAdapter {
   // A breakpoint goes on the BASIC line that starts on that editor line or below it.
   private async setBreakpoints(request: Message, a: { source: { path?: string }; breakpoints?: Array<{ line: number }> }): Promise<void> {
     const session = await this.ready;
-    const same = !!a.source.path && !!this.file && path.resolve(a.source.path).toLowerCase() === this.file.toLowerCase();
+    const same = !!a.source.path && !!this.file && sameFile(a.source.path, this.file);
     const result: unknown[] = [];
     const numbers: number[] = [];
     for (const bp of a.breakpoints ?? []) {
@@ -246,6 +246,12 @@ export class BasicDebugAdapter implements vscode.DebugAdapter {
   private async pause(): Promise<void> {
     this.pausing = true;
     await this.basic.pause();
+  }
+
+  // The debugger's continue and the panel's: past the line stopped at, then to the breakpoints.
+  private async resume(): Promise<void> {
+    this.stepping = false;
+    await this.basic.continue();
   }
 
   // Only at the start of a line: elsewhere the interpreter may be using the variable.

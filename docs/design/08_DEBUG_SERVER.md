@@ -204,7 +204,6 @@ JSON の中の日本語は、実際には `か` のような形で出ます（�
 | `type` | `text` | `skipped` | 文字を押して離すのを列に積む。キーのない文字は `skipped` に返す |
 | `releaseKeys` | − | なし | 列を捨て、全部のキーを離す |
 | `screen` | − | `pixels` `width` `height` `symbols` `text` | 画面 |
-| `frames.on` | `on` | なし | `frame` の通知を送るか |
 | `lcd` | `mode` | `mode` `modes` | `frame` に `shades` を付けるか。`none`（付けない。始めはこれ）、`smooth`、`real`。コアが出せないものはエラー |
 | `mode` | − | `busy` `run` `pro` | 表示シンボルの BUSY、RUN、PRO |
 | `area` | − | `start` `size`、または `null` | 機械語の領域。0100h から [7FFEh] − 1 まで。[7FFEh] が 0100h 未満か 7700h 以上なら `null` |
@@ -295,7 +294,7 @@ flowchart TD
 
 ### 画面
 
-`SendFrame` は、前に送ってから 16 ms 以上たち、点か表示シンボルが変わったときだけ `frame` を送ります。止まったとき、`write`、`reset`、`state.load` のあとは必ず送ります。`frames.on` に `false` を渡すと送りません（テストやコマンド `g850` では要らないため）。
+`SendFrame` は、前に送ってから 16 ms 以上たち、点か表示シンボルが変わったときだけ `frame` を送ります。止まったとき、`write`、`reset`、`state.load` のあとは必ず送ります。
 
 **残像の濃さ（`shades`）。** 拡張のパネルは液晶の残像を描きます（[7.5](07_VSCODE_EXTENSION.md#75-エミュレータのパネル)）。そのために `lcd` で残像を選ぶと、`frame` に `shades` が付きます。144 × `height` バイトを base64 にしたもので、1 バイトが 1 ドット、前の `frame` からの間にそのドットが点いていた割合を 0（ずっと消えていた）〜255（ずっと点いていた）で表します。`smooth` はコアの `g850_pixels_duty`（時間で数えた割合）、`real` は `g850_pixels_scan`（液晶がその行を走査したときに点いていた割合）の値です。どちらもコアは呼ぶたびに数え直すので、`lcd` で選んだときと `open` のあとに 1 回呼んで、それまでの分を捨てます。止まっているとき（止まったとき、ステップ、`run`、書き込み、`state.load` などのあと）の `frame` には `shades` を付けず、数えた分を捨てます。止まっている間は次の `frame` が来ないので、直前の割合を送るとパネルの絵がその濃さのまま残り、液晶の中身と違ってしまうからです。パネルは `pixels` の点・消へ残像を薄れさせながら近づけます。`shades` が変わったときも `frame` を送ります。`info` の `lcdModes` は、コアにこの 2 つの関数があるかで決まります（`none` はいつもある）。始めは `none` なので、テストやコマンド `g850` の `frame` には付きません（ソース）。
 

@@ -1,10 +1,9 @@
 // Copied from pc-e500_tools/VSCodeExtensions/pc-e500-devtools/src/debug/adapter.ts (2026-12-01) and made over for the PC-G850 (Z80).
 // The debugger for PC-G850 assembly: a Debug Adapter Protocol implementation that
 // runs inside the extension and drives g850dbg through EmulatorClient.
-import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
-import { AsmHost } from "../asm/assembler";
+import { fileHost } from "../asm/assembler";
 import { typeName } from "../c/debugInfo";
 import { CFrame, cFrames, CValue, CValues, valueOf } from "../c/values";
 import { buildC, C_FILE, CIssue, issueLines, missingZccFor } from "../c/zcc";
@@ -52,11 +51,6 @@ type Message = { seq: number; type: string; command?: string; arguments?: any; e
 
 const THREAD = 1;
 const REGISTERS = 1, SYMBOLS = 2;
-
-const fileHost: AsmHost = {
-  readText: f => { try { return fs.readFileSync(f, "utf8"); } catch { return undefined; } },
-  readBinary: f => { try { return fs.readFileSync(f); } catch { return undefined; } }
-};
 
 const hexWidth = (n: number, width: number): string => n.toString(16).toUpperCase().padStart(width, "0") + "h";
 const reference = (address: number): string => "0x" + (address & 0xffff).toString(16).toUpperCase().padStart(4, "0");
@@ -646,7 +640,8 @@ export class G850DebugAdapter implements vscode.DebugAdapter {
       }
       const value = evaluateExpression(expression, registers, this.program);
       const n = Number(value);
-      const isAddress = this.program?.labels.some(([name]) => name === expression.trim().toUpperCase());
+      // g850asm's labels are in capitals; those of C and sdasz80 as written.
+      const isAddress = this.program?.labels.some(([name]) => name.toUpperCase() === expression.trim().toUpperCase());
       this.respond(request, true, { result: L(`${hexWidth(n < 0 ? n >>> 0 : n, 2)}（${value}）`, `${hexWidth(n < 0 ? n >>> 0 : n, 2)} (${value})`), variablesReference: 0, ...(isAddress ? { memoryReference: reference(n) } : {}) });
     } catch (error) {
       // A hover over a word that is no symbol says nothing.

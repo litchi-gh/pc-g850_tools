@@ -7,6 +7,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { AsmLine } from "../asm/assembler";
+import { quoted } from "../asm/sdas";
 import { Program } from "../emu/program";
 import { L } from "../l10n";
 import { CDebugInfo, readDebugInfo } from "./debugInfo";
@@ -143,8 +144,6 @@ export function zccIssues(output: string, source: string): CIssue[] {
 export function issueLines(issues: readonly CIssue[], severity: "error" | "warning" = "error"): string[] {
   return issues.filter(i => i.severity === severity).map(i => `${path.basename(i.file)}(${i.line}): ${i.message}`);
 }
-
-const quoted = (a: string): string => /[\s"]/.test(a) ? `"${a}"` : a;
 
 interface Prepared { zcc: string; args: string[]; folder: string; out: string; ihx: string; map: string; command: string; env: NodeJS.ProcessEnv }
 

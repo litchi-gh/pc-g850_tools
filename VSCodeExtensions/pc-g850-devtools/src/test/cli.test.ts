@@ -119,6 +119,7 @@ describe("command line", () => {
       assert.equal(g850("asm", main, "-o", target).code, 2, target);
       assert.equal(g850("asm", main, "-o", "keep/x.bin", "-l", target).code, 2, target);
       assert.equal(g850("bin", main, "-o", target).code, 2, target);
+      assert.equal(g850("run", main, "--png", target).code, 2, target);
     }
     assert.equal(g850("bin", main).code, 2); // main.bin is in the program
     assert.deepEqual(all(), before);

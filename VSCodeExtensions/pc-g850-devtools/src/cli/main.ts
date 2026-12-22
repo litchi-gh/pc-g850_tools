@@ -8,7 +8,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as os from "node:os";
-import { AsmHost, assemble, lintAsm } from "../asm/assembler";
+import { AsmHost, assemble, fileHost as host, lintAsm, sameFile as samePath } from "../asm/assembler";
 import { disassemble, DisassemblyError, guessFormat, InputFormat, readImage, SIGNATURE } from "../asm/disassembler";
 import { LintIssue } from "../core";
 import { pcG850Dialect } from "../dialects/pcG850";
@@ -36,11 +36,6 @@ import { intelHex, listingText, symbolText } from "./output";
 
 const print = (text = ""): void => { process.stdout.write(text + "\n"); };
 const note = (text: string): void => { process.stderr.write(text + "\n"); };
-
-const host: AsmHost = {
-  readText: f => { try { return fs.readFileSync(f, "utf8"); } catch { return undefined; } },
-  readBinary: f => { try { return fs.readFileSync(f); } catch { return undefined; } }
-};
 
 // What the other parts of the extension give, when they are there: the templates of new
 // programs (src/project/templates.ts) and the skill for AI assistants (src/cli/skill.ts).
@@ -154,11 +149,6 @@ const machineCode = (file: string, a: Arguments): Program =>
   C_FILE.test(file) ? cBuild(file, a).program! : isSdas(file, a) ? sdasBuild(file, a).program! : HEX_FILE.test(file) ? Program.fromHex(path.resolve(file), read(file)) : Program.build(path.resolve(file), read(file), asmOptions(a));
 
 // --- asm, dis ----------------------------------------------------------------
-
-const samePath = (a: string, b: string): boolean => {
-  const [x, y] = [path.resolve(a), path.resolve(b)];
-  return process.platform === "linux" ? x === y : x.toLowerCase() === y.toLowerCase();
-};
 
 /** Refuses outputs that are files the program is made of. */
 function keepSources(targets: readonly string[], sources: readonly string[]): void {
@@ -383,8 +373,10 @@ async function runCommand(a: Arguments): Promise<number> {
     return 1;
   }
   const log = note, png = last(a, "png");
+  // The files the program is made of (INCLUDE and INCBIN too), not to be written over.
+  const inputs = basic || builtin ? [file] : machineCode(file, a).inputFiles;
   // What is wrong in the command is said before the program runs.
-  if (png) keepSources([png], [file]);
+  if (png) keepSources([png], inputs);
   if (png && fs.existsSync(png) && fs.statSync(png).isDirectory()) throw new UsageError(L(`出力がフォルダです: ${png}`, `The output is a folder: ${png}`));
   if (png) {
     try {
@@ -403,7 +395,7 @@ async function runCommand(a: Arguments): Promise<number> {
   for (const k of keys) if (/^wait:/i.test(k) && !/^wait:\d+(\.\d+)?$/i.test(k)) throw new UsageError(L(`wait:秒 の秒が数ではありません: ${k}`, `wait:SECONDS needs a number: ${k}`));
   for (const m of a.options.get("memory") ?? []) if (!/^.+:\d+$|^[^:]+$/.test(m)) throw new UsageError(L(`--memory は アドレス:バイト数 です: ${m}`, `--memory is ADDRESS:BYTES: ${m}`));
   // An assembly program that includes e200.inc or g815.inc runs on that machine's ROM (unless --rom says).
-  const guessed = basic || builtin ? undefined : machineOfFiles(machineCode(file, a).inputFiles);
+  const guessed = basic || builtin ? undefined : machineOfFiles(inputs);
   const client = await startMachine(machine(a, guessed), log);
   let session: BasicSession | undefined, cSession: BuiltinCSession | undefined;
   try {

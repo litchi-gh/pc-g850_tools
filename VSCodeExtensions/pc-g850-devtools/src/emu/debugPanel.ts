@@ -123,6 +123,8 @@ export class DebugPanel implements vscode.Disposable {
         return;
       }
       case "register": {
+        // As in the emulator panel (EditKind "asm"): the interpreter of a BASIC program being debugged is using them.
+        if (this.hub.current?.editor) { this.note(L("BASIC のデバッグ中は、レジスタを書き換えられません（BASIC の処理が使っています）。", "Registers cannot be changed while a BASIC program is debugged (its interpreter is using them).")); return; }
         await new Inspector(client, this.hub.current?.program).set(message.name, message.text);
         this.note(L(`${message.name} を書き換えました。`, `Changed ${message.name}.`));
         this.hub.current?.changed?.();

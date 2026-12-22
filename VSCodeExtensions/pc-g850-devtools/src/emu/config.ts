@@ -11,6 +11,7 @@ import { GuessedMachine, missingRom, romForMachine } from "./machineGuess";
 import { DEFAULT_C_OPTIONS, findZcc } from "../c/zcc";
 import { DEFAULT_LINK_OPTIONS, findSdas } from "../asm/sdas";
 import { chooseSyntax } from "../asm/builtinSyntax";
+import { sameFile } from "../asm/assembler";
 import { chooseCCompiler, CompilerChoice, readFromDisk, SourceReader } from "../c/builtin";
 
 export class SetupError extends Error {
@@ -162,7 +163,6 @@ export function documentReader(): SourceReader {
   };
 }
 
-const sameFile = (a: string, b: string): boolean => process.platform === "win32" ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase() : path.resolve(a) === path.resolve(b);
 
 /** Which compiler a C file is for: launch.json's "compiler", else the setting pcG850.c.compiler ("auto": from the source). */
 export function cCompilerFor(file: string, given?: string): CompilerChoice {

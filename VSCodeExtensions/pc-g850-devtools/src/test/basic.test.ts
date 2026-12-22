@@ -8,6 +8,8 @@ import { describe, it } from "node:test";
 import { basicContext, basicNames, basicWordAt, keywordsFor } from "../basic/completion";
 import { BASIC_HELP, forms, keywordOf, notes } from "../basic/help";
 import { LintIssue } from "../core";
+import { encodeNumber, formatNumber } from "../emu/basic";
+import { errorOnScreen } from "../emu/basicState";
 import { checkedAbbreviation, DIRECT_ONLY, KEYWORD_CODES, keywordAt, OTHER_MODEL_STATEMENTS, pcG850Dialect } from "../dialects/pcG850";
 import { setLanguage } from "../l10n";
 import { encodedLength, lint } from "../linter/parser";
@@ -193,5 +195,22 @@ describe("BASIC editing", () => {
       text = text.replace(/\\\$/g, "$").replace(/\$0/g, "").trim();
       assert.deepEqual(check(text), [], `${prefix}: ${text}`);
     }
+  });
+});
+
+// Without a ROM: numbers as BASIC keeps them, and the error a stopped program has left on the screen.
+describe("basic numbers and errors", () => {
+  it("keeps a number as exponent, sign and ten BCD digits, rounded to ten", () => {
+    assert.equal(Buffer.from(encodeNumber("0.0012")).toString("hex"), "9970120000000000");
+    assert.equal(formatNumber(encodeNumber("-1.5")), "-1.5");
+    assert.equal(formatNumber(encodeNumber("9999999999.5")), "1E+10");
+    assert.throws(() => encodeNumber("1E100"));
+  });
+
+  it("finds the error, but not one a prompt follows (shown by the program)", () => {
+    assert.equal(errorOnScreen("ERROR 21 IN 20\n>", false), undefined);
+    assert.equal(errorOnScreen("X\nERROR 21 IN 20", false), "ERROR 21 IN 20");
+    assert.equal(errorOnScreen("BREAK IN 30", true), undefined);
+    assert.equal(errorOnScreen("BREAK IN 30", false), "BREAK IN 30");
   });
 });

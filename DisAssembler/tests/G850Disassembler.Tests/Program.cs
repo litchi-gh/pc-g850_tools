@@ -1,3 +1,4 @@
+using System.Text;
 using G850Assembler;
 using G850Disassembler;
 
@@ -59,6 +60,18 @@ result: DB 0
 var program = RoundTrip(Raw(known, 0x100));
 Check(program.Source.Contains("L0106:") && program.Source.Contains("DJNZ   L0106") && program.Source.Contains("CALL   Z,L"), "labels for branch targets\n" + program.Source);
 Check(program.Source.Contains("LD     A,(IX+$02)") && program.Source.Contains("SET    3,(IY-$01)"), "index operands\n" + program.Source);
+
+// A default output replaces only what this disassembler wrote (with a BOM too), never a source of the user's.
+string mine = Path.Combine(Path.GetTempPath(), $"g850dasm-{Guid.NewGuid():N}.asm");
+try
+{
+    Check(Disassembler.MayReplace(mine), "a missing file may be written");
+    File.WriteAllText(mine, program.Source, new UTF8Encoding(true));
+    Check(Disassembler.MayReplace(mine), "an output of ours (BOM) may be replaced");
+    File.WriteAllText(mine, "        ORG 100h\n");
+    Check(!Disassembler.MayReplace(mine), "a source of the user's must be kept");
+}
+finally { File.Delete(mine); }
 
 // What the decoder says each documented opcode is (independent of the encoder: Zilog mnemonics written out).
 foreach (var (bytes, text) in new (byte[], string)[]

@@ -114,6 +114,10 @@ Reject("LD (HL),(HL)", "memory");
 Reject("LD H,IXL", "H/L");
 Reject("LD IXH,IYL", "IX and IY");
 Reject("LD IXH,(IX+1)", "IXH");
+Reject("C EQU 5\nLD A,C", "register");
+Reject("I: NOP\nLD A,I", "register");
+try { assembler.AssembleText("NOP\n", new AssemblerOptions { Defines = new Dictionary<string, long> { ["HL"] = 1 } }); throw new Exception("-D HL"); }
+catch (AssemblyException e) { Check(e.Message.Contains("Invalid symbol"), e.Message); }
 Reject("LD A,(IX+128)", "displacement");
 Reject("ORG $1000\nJR $1100", "out of range");
 Reject("RST 3", "RST");
@@ -174,6 +178,8 @@ BuiltinGolden("10 LD A,4142H\n20 DB 4142H\n30 DB 256\n40 DB -1\n50 DB 100/7\n60 
 // Strings: alone in DB its characters, else a value of 1 or 2 characters; '' is a quote.
 BuiltinGolden("10 DB 'AB'+1\n20 LD A,'AB'\n40 DB ''''\n50 DB 'A;B'\n60 DB 'AB',1,'C'\n70 DW 'A'\n80 DB 'a'\n90 LD HL,'AB'\n100 DW 'AB','CD',5678H\n110 DB ''\n120 DB 'ｱｲ'\n", "433E42274 13B42414201434100612142414241444378 5600B1B2");
 // Operands, spaces, tabs, labels with @ ? [ ] _, names of instructions as labels.
+// No escapes in the built-in syntax's strings: '\' is the one character, in parentheses too.
+BuiltinGolden("10 LD A,(';')\n20 LD A,('\\')\n", "3A3B003A5C00");
 BuiltinGolden("10 LD A, B\n20 LD A , B\n30 DB 1 + 2\n40\tLD\tA,C\n50LBL :NOP\n60LB2:NOP\n70 LD A,(LB2+1)\n80 LD A,(2+3)\n", "7878037900003A06013A0500");
 BuiltinGolden("10NOP: NOP\n20LD: NOP\n50A1: NOP\n60@?[]_: NOP\n70 JP @?[]_\n100END: NOP\n110ORG: NOP\n120DB: NOP\n", "00000000C303010000 00");
 BuiltinGolden("10 LD A,(IX)\n20 JP (IX)\n40 IN A,(C)\n50 OUT (C),A\n60 IN A,(10H)\n70 OUT (11H),A\n90 LD (IY+-3),5\n", "DD7E00DDE9ED78ED79DB10D311FD36FD05");

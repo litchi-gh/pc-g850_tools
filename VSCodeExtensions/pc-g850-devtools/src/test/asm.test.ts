@@ -138,7 +138,7 @@ describe("Z80 assembler", () => {
       ["BIT 8,A", "ASM040", "ビット番号"], ["EX DE,IX", "ASM021"], ["ADD IX,HL", "ASM021"], ["ADC IX,BC", "ASM021"], ["ADD B,C", "ASM021"],
       ["OUT (C),1", "ASM021", "OUT (C)"], ["JP (IX+1)", "ASM021"], ["JR PO,$", "ASM021", "条件"], ["RLC IXH", "ASM021"], ["BIT 0,(IX+1),A", "ASM021"],
       ["SET 0,B,A", "ASM021"], ["LD A,(B)", "ASM021", "間接"], ["LD A,256", "ASM040", "範囲外"], ["PUSH SP", "ASM021"], ["FOO A", "ASM020", "FOO"],
-      ["LD A,undefined", "ASM031", "undefined"], ["x: NOP\nx: NOP", "ASM030", "x"], ["ORG $FFFF\nLD HL,0", "ASM050", "16 ビット"],
+      ["LD A,undefined", "ASM031", "undefined"], ["x: NOP\nx: NOP", "ASM030", "x"], ["C EQU 5\nLD A,C", "ASM030", "レジスタ"], ["I: NOP\nLD A,I", "ASM030", "レジスタ"], ["ORG $FFFF\nLD HL,0", "ASM050", "16 ビット"],
       ["ORG $100\nNOP\nORG $100\nNOP", "ASM050", "重複"], ["ORG $10000", "ASM040"], ["DB 256", "ASM040"], ["ALIGN 0", "ASM040"], ["DS -1", "ASM040"],
       ["DB 1/0", "ASM040"], ["NOP 1", "ASM021"], ["DB 1,", "ASM010"], ["ASSERT 0", "ASM070"], ["a1 EQU a1\nDB a1", "ASM032"],
       ["a1 EQU a2\na2 EQU a1\nDB a1", "ASM032"], ["a1 EQU a1+1", "ASM001"], ["a1 EQU missing\nDB a1", "ASM031"], ["DB \"bad", "ASM010"],
@@ -185,6 +185,10 @@ describe("Z80 assembler", () => {
     golden("DB 12/later\nlater EQU 3", "04");
     golden(`${Array.from({ length: 50 }, (_, i) => `e${i} EQU e${i + 1}+1\n`).join("")}e50 EQU 0\nDW e0`, "3200");
     reject(`DB ${"(".repeat(300)}1${")".repeat(300)}`, "ASM010");
+  });
+
+  it("takes no register name for a define", () => {
+    assert.deepEqual(lintAsm("        NOP\n", { defines: { HL: 1 } }).map(i => i.code), ["ASM030"]);
   });
 
   it("says that a define is not a number", () => {

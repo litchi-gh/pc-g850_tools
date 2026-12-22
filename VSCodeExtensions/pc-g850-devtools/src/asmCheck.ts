@@ -1,8 +1,7 @@
 // The checks of an assembly source in the editor: a file that another source of the workspace INCLUDEs
 // is assembled in that source, so that the names it uses from the other files are defined.
-import * as path from "node:path";
 import * as vscode from "vscode";
-import { assemble, AsmHost, AsmOptions, issuesIn, lintAsm } from "./asm/assembler";
+import { assemble, AsmHost, AsmOptions, issuesIn, lintAsm, sameFile as same } from "./asm/assembler";
 import { LintIssue } from "./core";
 import { AsmNames } from "./definitionProvider";
 
@@ -14,7 +13,6 @@ export interface AsmCheck {
   readonly files: readonly string[];
 }
 
-const same = (a: string, b: string): boolean => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 
 export type AsmSettings =(resource: vscode.Uri) => Pick<AsmOptions, "includeDirectories" | "defines" | "syntax">;
 

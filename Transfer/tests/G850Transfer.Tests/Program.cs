@@ -119,6 +119,7 @@ byte[] code = [0x11, 0x22, 0x33, 0x3A, 0x01, 0x01, 0x32, 0x80, 0x01, 0xC9];
     Check(told && BasicText.ReadingNames.Length == Enum.GetValues<BasicText.Reading>().Length, "bytes that are not UTF-8, read as UTF-8, are told");
     var (back, unknown) = BasicText.FromMachine([.. "10A=1\r20B$=\""u8, 0xb1, 0x5c, 0xec, .. "\"\n30END\r\n"u8, 0x1a, .. "junk"u8]);
     Check(back == "10A=1\r\n20B$=\"ｱ\\?\"\r\n30END\r\n" && unknown == 1, "from machine: " + back);
+    Check(BasicText.FromMachine("10\tA\r\n"u8) == ("10\tA\r\n", 0), "a tab from the machine stays a tab");
 }
 
 // ---- Sources for the machine's assembler and C (TEXT's Sio Load) ----

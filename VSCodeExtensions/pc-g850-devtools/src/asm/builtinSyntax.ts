@@ -18,7 +18,6 @@ import { InstructionEncoder, MNEMONICS } from "./encoder";
 import { AssemblyError, isAfQuote } from "./expression";
 
 export type AsmSyntax = "builtin" | "g850asm" | "sdas";
-export type AsmSyntaxSetting = "auto" | AsmSyntax;
 
 export interface SyntaxChoice {
   readonly syntax: AsmSyntax;

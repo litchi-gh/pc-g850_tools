@@ -101,7 +101,7 @@ public static class HelperProgram
     /// so stay in view. The entries are the ones the monitor's W calls (BCE8h open, BFAFh one character, BCEBh close)
     /// and are the same on the PC-G850V and the PC-E220. BREAK stops it.
     /// </summary>
-    public static string AutoSource(PocketModel model, IReadOnlyList<int> pages, bool withBase)
+    public static string AutoSource(PocketModel model, IReadOnlyList<int> pages)
     {
         if (pages.Count > MaxAutoPages) throw new ArgumentException($"一度に送れるのは {MaxAutoPages} 頁までです", nameof(pages));
         if (pages.Any(p => p < 0 || p >= model.MaxPages)) throw new ArgumentException($"{model.Name} の頁は 00〜{model.MaxPages - 1:X2} です", nameof(pages));
@@ -216,7 +216,7 @@ public static class HelperProgram
                     JR NC,PART
                     LD HL,(LISTP)
                     JR NEXTP
-            BASE:   LD A,{(withBase ? 1 : 0)}
+            BASE:   LD A,1              ; always the base (kept so that the bytes stay those tried on the machine)
                     OR A
                     JR Z,DONE
                     LD HL,0             ; the RAM at 0000h-003Fh (g800's base.txt)
@@ -333,9 +333,9 @@ public static class HelperProgram
     public const string NgLine = "#ROMDUMP NG";
 
     /// <summary>Assembles the automatic helper twice: the second time with the sum of its checked part (SUMV).</summary>
-    public static AssemblyResult AssembleAuto(PocketModel model, IReadOnlyList<int> pages, bool withBase)
+    public static AssemblyResult AssembleAuto(PocketModel model, IReadOnlyList<int> pages)
     {
-        string source = AutoSource(model, pages, withBase);
+        string source = AutoSource(model, pages);
         AssemblyResult Pass(long sum) => new Assembler().AssembleText(source, new AssemblerOptions { Origin = Origin, Defines = new Dictionary<string, long> { ["SUMV"] = sum } }, "romdump_auto.asm");
         var first = Pass(0);
         int body = (int)first.Symbols["BODY"] - Origin, end = (int)first.Symbols["ENDP"] - Origin;
@@ -356,8 +356,8 @@ public static class HelperProgram
         return pages;
     }
 
-    public static string AutoIntelHex(PocketModel model, IReadOnlyList<int> pages, bool withBase) =>
-        G850RomDump.IntelHex.Format(AssembleAuto(model, pages, withBase).Blocks(), 16);
+    public static string AutoIntelHex(PocketModel model, IReadOnlyList<int> pages) =>
+        G850RomDump.IntelHex.Format(AssembleAuto(model, pages).Blocks(), 16);
 
     /// <summary>
     /// The bytes as lines for typing with the monitor's S command, 16 to a line like the D command, with the sum D shows

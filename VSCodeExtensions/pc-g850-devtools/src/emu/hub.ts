@@ -16,6 +16,8 @@ export interface Attached {
   readonly editor?: VariableEditor;
   /** How the panel pauses it, when not just by stopping the CPU (a BASIC program: at its next line). */
   readonly pause?: () => Promise<void>;
+  /** How the panel runs it on, when not just by running the CPU (a BASIC program: past the line it stopped at, to the breakpoints). */
+  readonly resume?: () => Promise<void>;
   /** A register or memory was changed from a panel: the debugger's own lists are out of date. */
   readonly changed?: () => void;
 }

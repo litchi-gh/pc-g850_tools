@@ -46,13 +46,13 @@ foreach (var model in PocketModel.All)
 // The automatic helper fits under USER0300 with the longest list, for every model, and carries its list.
 foreach (var model in PocketModel.All)
 {
-    var longest = HelperProgram.AssembleAuto(model, [.. Enumerable.Range(0, HelperProgram.MaxAutoPages).Select(i => i % model.MaxPages)], true);
+    var longest = HelperProgram.AssembleAuto(model, [.. Enumerable.Range(0, HelperProgram.MaxAutoPages).Select(i => i % model.MaxPages)]);
     Check(HelperProgram.Origin + longest.Binary.Length <= Convert.ToInt32(PocketModel.AutoUserCommand[4..], 16) + 1, $"{model.Name}: automatic helper ends at {HelperProgram.Origin + longest.Binary.Length:X4}");
-    var two = HelperProgram.AssembleAuto(model, [3, 0x0E], false).Binary;
+    var two = HelperProgram.AssembleAuto(model, [3, 0x0E]).Binary;
     Check(two.AsSpan().IndexOf(new byte[] { 3, 0x0E, 0xff }) > 0, "list in the helper");
-    Check(HelperProgram.AutoIntelHex(model, [0], true).EndsWith(":00000001FF\r\n"), "auto hex");
+    Check(HelperProgram.AutoIntelHex(model, [0]).EndsWith(":00000001FF\r\n"), "auto hex");
 }
-try { HelperProgram.AutoSource(PocketModel.All[0], [.. Enumerable.Range(0, HelperProgram.MaxAutoPages + 1)], true); throw new Exception("too many pages"); }
+try { HelperProgram.AutoSource(PocketModel.All[0], [.. Enumerable.Range(0, HelperProgram.MaxAutoPages + 1)]); throw new Exception("too many pages"); }
 catch (ArgumentException) { checks++; }
 
 // Port 19h picks 16 pages at most (bits 4-6 are the EX bank, which hides the ROM's SIO routines): page counts and
@@ -61,8 +61,8 @@ catch (ArgumentException) { checks++; }
     var e220 = Model("PC-E220");
     Check(e220.MaxPages == 16 && Model("PC-G850VS").MaxPages == 64, "max pages");
     try { DumpSession.InMemory(e220, 17); throw new Exception("17 pages on port 19h"); } catch (ArgumentOutOfRangeException) { checks++; }
-    try { HelperProgram.AssembleAuto(e220, [0x10], true); throw new Exception("page 10h on port 19h"); } catch (ArgumentException) { checks++; }
-    Check(HelperProgram.AssembleAuto(e220, [3], true).Binary.AsSpan().IndexOf(new byte[] { 0xE6, 0x0F }) > 0, "auto helper masks the page");
+    try { HelperProgram.AssembleAuto(e220, [0x10]); throw new Exception("page 10h on port 19h"); } catch (ArgumentException) { checks++; }
+    Check(HelperProgram.AssembleAuto(e220, [3]).Binary.AsSpan().IndexOf(new byte[] { 0xE6, 0x0F }) > 0, "auto helper masks the page");
     Check(HelperProgram.Assemble(e220).Binary.AsSpan().IndexOf(new byte[] { 0xE6, 0x0F }) > 0, "manual helper masks the page");
 }
 

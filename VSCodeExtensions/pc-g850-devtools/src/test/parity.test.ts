@@ -249,6 +249,7 @@ describe("parity with g850asm", { skip }, () => {
     same("bplain", " ORG 0100H\nSTART: LD B,10\n XOR A\nLOOP: ADD A,B\n DJNZ LOOP\n LD (RESULT),A\n RET\nRESULT: DB 0\n END\n", [], "builtin");
     same("bauto", "; syntax: builtin\n ORG 0200H\nMSG: DB 'HELLO',0\n DW 'AB',MSG+2*3\n", [], "auto");
     same("bforms", builtinForms(), [], "builtin");
+    same("bslash", "10 LD A,(';')\n20 LD A,('\\')\n", [], "builtin");
     same("bdata", [
       "5;comment", "6 ", "10 ORG 0100H", "20START:", "30 LD B,10", "40lbl: ret", "50 JP LBL", "60 JP start",
       "70 DB 0B,1BH,101B,0FFH,1010b,0ffh,'a'", "80 DB 2*-3,-2*3,+5,2--3,'AB'+1,'AB'-'A',4142H,256,-1,100/7,2+3*4,10-2*3",

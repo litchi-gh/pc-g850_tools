@@ -13,11 +13,6 @@ const MACHINES: Readonly<Record<GuessedMachine, Machine>> = {
   G815: { include: "g815.inc", name: "PC-G815", family: "G815", file: "PC-G815.ROM" }
 };
 
-/** The name of the machine for messages ("PC-E200 / E220"). */
-export const machineName = (m: GuessedMachine): string => MACHINES[m].name;
-/** The family g850dbg says for the machine's ROM (MachineInfo.family). */
-export const machineFamily = (m: GuessedMachine): string => MACHINES[m].family;
-
 /** The machine of the files taken in (Program.inputFiles); an Error when both include files are there. */
 export function machineOfFiles(files: readonly string[]): GuessedMachine | undefined {
   const names = new Set(files.map(f => path.basename(f).toLowerCase()));

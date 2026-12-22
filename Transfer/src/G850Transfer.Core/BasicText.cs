@@ -158,7 +158,7 @@ public static partial class BasicText
     }
 
     /// <summary>
-    /// Makes PC text of what the machine sent: CR LF, CR or LF as CR LF, ¥ (5Ch) as \, the katakana as half-width
+    /// Makes PC text of what the machine sent: CR LF, CR or LF as CR LF, a tab as a tab, ¥ (5Ch) as \, the katakana as half-width
     /// katakana, and the bytes that have no character on the PC (graphics such as the card suits) as ?. The end-of-file
     /// code at the end is dropped.
     /// </summary>
@@ -173,6 +173,7 @@ public static partial class BasicText
             byte x = data[i];
             if (x == 0x0d) { text.Append("\r\n"); if (i + 1 < data.Length && data[i + 1] == 0x0a) i++; }
             else if (x == 0x0a) text.Append("\r\n");
+            else if (x == 0x09) text.Append('\t');
             else if (x is >= 0x20 and <= 0x7e) text.Append((char)x);
             else if (x is >= 0xa1 and <= 0xdf) text.Append((char)('｡' + x - 0xa1));
             else if (x == 0x00) { }

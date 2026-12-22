@@ -271,7 +271,7 @@ export function sdasIssueLines(issues: readonly SdasIssue[], severity: "error" |
 
 // ---- Building ----
 
-const quoted = (a: string): string => /[\s"]/.test(a) ? `"${a}"` : a;
+export const quoted = (a: string): string => /[\s"]/.test(a) ? `"${a}"` : a;
 
 interface Prepared {
   tools: SdasTools; source: string; folder: string; rel: string; lst: string; rst: string; ihx: string; map: string;

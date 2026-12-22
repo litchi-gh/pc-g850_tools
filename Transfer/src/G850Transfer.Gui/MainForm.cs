@@ -283,16 +283,7 @@ internal sealed class MainForm : Form
         if (loading) return;
         // The line end is part of what is sent: make it again.
         if (Op is Operation.SendBasic or Operation.SendMachineCode or Operation.SendSource) ReadFile(quiet: true);
-        text = NewCollector(text);
         UpdateAll();
-    }
-
-    private TextCollector NewCollector(TextCollector old)
-    {
-        if (old.EndOfFile == Settings().EndOfFile) return old;
-        var c = new TextCollector(Settings().EndOfFile);
-        c.Completed += TextCompleted;
-        return c;
     }
 
     private void OperationChanged()
@@ -407,11 +398,10 @@ internal sealed class MainForm : Form
         return string.Join("\r\n", lines);
     }
 
+    // As g850asm takes an address: 100, 100h, &H100, $100 or 0x100.
     private static int? ParseAddress(string s)
     {
-        s = s.Trim().TrimEnd('h', 'H');
-        if (s.StartsWith("&H", StringComparison.OrdinalIgnoreCase)) s = s[2..];
-        return int.TryParse(s, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out int v) && v is >= 0 and <= 0xffff ? v : null;
+        try { return Assembler.ParseAddress(s) is int v and >= 0 and <= 0xffff ? v : null; } catch (AssemblyException) { return null; }
     }
 
     private (int Start, int End)? Range() =>
@@ -453,6 +443,8 @@ internal sealed class MainForm : Form
         lastData = DateTime.Now;
         if (!waiting)
         {
+            // Line ends and the end-of-file code the machine sends after a transfer are no data to warn about.
+            if (data.All(b => b is 0x0d or 0x0a or 0x1a)) return;
             ignoredBytes += data.Length;
             if (ignoredBytes == data.Length) Log("［受け取る］を押していないときにデータが来ました。受け取るには［受け取る］を押してから、本体でもう一度送ってください");
             return;

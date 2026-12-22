@@ -20,6 +20,14 @@ public sealed record InputImage(IReadOnlyList<Segment> Segments, InputFormat For
     /// The address the Z80 sees a ROM page at: page 0 sits at 8000h..BFFFh all the time, the others come in at C000h..FFFFh when port 69h selects them.
     /// </summary>
     public static int RomPageAddress(int page) => page == 0 ? 0x8000 : 0xC000;
+    /// <summary>Whether a .bin is a ROM saved under that name: whole 16 KiB pages and more than the 64 KiB a Z80 BIN can be.</summary>
+    public static bool RomBySize(string path)
+    {
+        try { long length = new FileInfo(path).Length; if (length <= 0x10000) return false; RomLayout(length); return true; }
+        catch (Exception e) when (e is DisassemblyException or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
+    }
+    /// <summary>The source of one page of a ROM: NAME_p00.asm, NAME_p01.asm ...</summary>
+    public static string PageSource(string path, int page) => Path.ChangeExtension(path, null) + $"_p{page:D2}.asm";
     /// <summary>The number of 16 KiB pages in a ROM image, and the length of the RAM header before them (0 or 64).</summary>
     public static (int Pages, int Header) RomLayout(long fileLength)
     {

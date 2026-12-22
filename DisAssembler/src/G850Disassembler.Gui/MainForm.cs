@@ -62,9 +62,7 @@ internal sealed class MainForm : Form
     {
         input.Text = path; preview.Clear();
         var guess = InputImage.Guess(path);
-        // A ROM saved as .bin is told by its size: whole 16 KiB pages and more than 64 KiB.
-        try { if (guess == InputFormat.Raw && new FileInfo(path).Length > 0x10000) { InputImage.RomLayout(new FileInfo(path).Length); guess = InputFormat.Rom; } }
-        catch (Exception e) when (e is DisassemblyException or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
+        if (guess == InputFormat.Raw && InputImage.RomBySize(path)) guess = InputFormat.Rom;
         format.SelectedIndex = guess switch { InputFormat.IntelHex => 1, InputFormat.Rom => 2, _ => 0 };
         FormatChanged();
     }
@@ -91,7 +89,7 @@ internal sealed class MainForm : Form
     {
         if (input.TextLength == 0) return;
         output.Text = SelectedFormat != InputFormat.Rom ? Path.ChangeExtension(input.Text, ".asm")
-            : SelectedPage is int n ? Path.ChangeExtension(input.Text, null) + $"_p{n:D2}.asm" : Path.ChangeExtension(input.Text, ".asm");
+            : SelectedPage is int n ? InputImage.PageSource(input.Text, n) : Path.ChangeExtension(input.Text, ".asm");
     }
     private void BrowseOutput(object? sender, EventArgs e)
     {
@@ -120,7 +118,7 @@ internal sealed class MainForm : Form
             if (selected == InputFormat.Rom && SelectedPage == null)
             {
                 int pages = InputImage.RomLayout(new FileInfo(inPath).Length).Pages;
-                for (int i = 0; i < pages; i++) jobs.Add((Path.ChangeExtension(outPath, null) + $"_p{i:D2}.asm", i));
+                for (int i = 0; i < pages; i++) jobs.Add((InputImage.PageSource(outPath, i), i));
             }
             else jobs.Add((outPath, SelectedPage));
             if (jobs.Any(j => string.Equals(j.Path, inPath, StringComparison.OrdinalIgnoreCase))) throw new DisassemblyException("出力先は入力ファイルと別の名前にしてください");

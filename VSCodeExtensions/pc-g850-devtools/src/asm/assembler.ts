@@ -1,10 +1,11 @@
 // Copied from pc-e500_tools/VSCodeExtensions/pc-e500-devtools/src/asm/assembler.ts (2026-12-01) and made over for the PC-G850 (Z80).
 // Port of Assembler/src/G850Assembler.Core/Assembler.cs, adapted to collect diagnostics
 // for an editor instead of stopping at the first error.
+import * as fs from "node:fs";
 import * as path from "node:path";
 import { IncludeStep, LintIssue, Severity, SourceRange } from "../core";
 import { L } from "../l10n";
-import { InstructionEncoder, MNEMONICS } from "./encoder";
+import { InstructionEncoder, MNEMONICS, REGISTERS } from "./encoder";
 import { AssemblyError, evaluate, parseBytes, parseString, splitOperands, stripComment, ValueError } from "./expression";
 import { assembleBuiltin, AsmSyntax, chooseSyntax } from "./builtinSyntax";
 import { assembleSdas } from "./sdasSyntax";
@@ -15,6 +16,20 @@ export interface AsmHost {
   /** Bytes of a file, or undefined when it does not exist. */
   readBinary(filePath: string): Uint8Array | undefined;
 }
+
+const isRegister = (name: string): boolean => (REGISTERS as readonly string[]).includes(name.toUpperCase());
+
+/** The files on the disk. */
+export const fileHost: AsmHost = {
+  readText: f => { try { return fs.readFileSync(f, "utf8"); } catch { return undefined; } },
+  readBinary: f => { try { return fs.readFileSync(f); } catch { return undefined; } }
+};
+
+/** Whether two paths are one file: case ignored where the file system does (Windows, macOS). */
+export const sameFile = (a: string, b: string): boolean => {
+  const [x, y] = [path.resolve(a), path.resolve(b)];
+  return process.platform === "linux" ? x === y : x.toLowerCase() === y.toLowerCase();
+};
 
 export interface AsmOptions {
   /** Path of the document being linted; needed to resolve INCLUDE / INCBIN. */
@@ -308,7 +323,7 @@ export function assemble(source: string, options: AsmOptions = {}): AsmResult {
   const top: Location = { line: 0, start: 0, end: 1 };
   const defines = new Map<string, bigint>();
   for (const [name, value] of Object.entries(options.defines ?? {})) {
-    if (!NAME_PATTERN.test(name)) {
+    if (!NAME_PATTERN.test(name) || isRegister(name)) {
       issues.push(issue("ASM030", L(`設定 pcG850.asm.defines のシンボル名 ${name} が不正です。`, `Invalid symbol name ${name} in the setting pcG850.asm.defines.`), "error", top));
       continue;
     }
@@ -327,7 +342,11 @@ export function assemble(source: string, options: AsmOptions = {}): AsmResult {
     const prefix = s.where ? `${s.where}: ` : "";
     if (s.label !== undefined) {
       const key = s.label.toUpperCase();
-      if (knownNames.has(key)) {
+      // An operand C is the register, so a symbol C would never be used: say so.
+      if (isRegister(key)) {
+        issues.push(issue("ASM030", L(`レジスタの名前はシンボルにできません: ${s.label}`, `The name of a register is not a symbol: ${s.label}`), "error", s.labelAt, prefix));
+        broken.add(s);
+      } else if (knownNames.has(key)) {
         issues.push(issue("ASM030", L(`シンボル ${s.label} が重複しています。`, `Duplicate symbol ${s.label}.`), "error", s.labelAt, prefix));
         broken.add(s);
         duplicates.add(s);

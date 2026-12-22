@@ -1,9 +1,9 @@
 // Copied from pc-e500_tools/VSCodeExtensions/pc-e500-devtools/src/setup/check.ts (2026-12-01) and made over for the PC-G850 (Z80).
 // Looks over everything the extension uses, and says what is there and what to do.
+import { sameFile as same } from "../asm/assembler";
 import { L } from "../l10n";
 import { assemblerInWorkspace, assemblerOnPath, EmulatorFolder, emulatorInstalled, emulatorInWorkspace, emulatorOnPath, hasDebugger, hasRuntime, inEmulatorFolder, Places } from "./find";
 import * as fs from "node:fs";
-import * as path from "node:path";
 
 export type State = "ok" | "warn" | "error" | "info";
 /** What a button does: pick a file or folder, put a path in the settings, or open the settings. */
@@ -45,7 +45,6 @@ export interface Tools {
 
 const isFile = (f: string): boolean => { try { return fs.statSync(f).isFile(); } catch { return false; } };
 const isFolder = (f: string): boolean => { try { return fs.statSync(f).isDirectory(); } catch { return false; } };
-const same = (a: string, b: string): boolean => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e)).trim().split(/\r?\n/)[0];
 
 /** Whether a file is a ROM image g850dbg takes: 16KB pages, 64 bytes in front allowed. */

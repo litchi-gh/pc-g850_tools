@@ -3,6 +3,7 @@
 // records, written as __CDBINFO__ symbols). docs/design/09_DEBUGGER.md, docs/tools/31_C_DEBUG.md.
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { sameFile } from "../asm/assembler";
 
 /** A line of the map: "NAME = $ADDR ; kind, scope, def, module, section, where". */
 export interface MapSymbol {
@@ -93,9 +94,6 @@ export interface CLine {
   readonly level?: number;
   readonly block?: number;
 }
-
-const sameFile = (a: string, b: string): boolean =>
-  process.platform === "win32" ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase() : path.resolve(a) === path.resolve(b);
 
 /** "{6}DA3x,SI:S": six bytes, an array of 3 signed int. */
 export function parseType(record: string): CType | undefined {
