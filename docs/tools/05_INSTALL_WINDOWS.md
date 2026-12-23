@@ -87,8 +87,8 @@ g850asm C:\PockeCom\pc-g850-tools\examples\sum.asm
 
 | コマンド | 正しいとき（実験、2026-12-05） |
 |---|---|
-| 1 行目 | `g850asm 0.1.2 (Z80)` |
-| 2 行目 | `g850dasm 0.1.2 (Z80)` |
+| 1 行目 | `g850asm 0.1.3 (Z80)` |
+| 2 行目 | `g850dasm 0.1.3 (Z80)` |
 | 3 行目 | `OK: 11 bytes, origin=0100h -> C:\PockeCom\pc-g850-tools\examples\sum.bin` |
 
 3 つとも出れば、入れ終わりです。次は [8.4](08_COMMAND_LINE_WINDOWS.md#84-1-本を作って確かめる) で、プログラムを書いてアセンブルします。

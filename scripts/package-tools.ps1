@@ -1,6 +1,6 @@
 ﻿# Packages g850asm and g850dasm (and, on Windows, G850Disassembler) so that they run without the repository, Git
 # or .NET: one archive per system in dist/. Each program is a self-contained single file.
-#   powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 -Version 0.1.2 [-Runtimes win-x64,linux-x64] [-SkipTests] [-SkipApps]
+#   powershell -ExecutionPolicy Bypass -File scripts\package-tools.ps1 -Version 0.1.3 [-Runtimes win-x64,linux-x64] [-SkipTests] [-SkipApps]
 # With win-x64 it also makes G850Transfer-win-x64.zip and G850RomDump-win-x64.zip (the Windows apps; -SkipApps leaves them out).
 # Windows gets a .zip; Linux and macOS get a .tar.gz, written here with the programs' mode 755 (a zip made on
 # Windows loses the mode, and the programs would not run). Needs the .NET 10 SDK. Works in Windows PowerShell 5.1.

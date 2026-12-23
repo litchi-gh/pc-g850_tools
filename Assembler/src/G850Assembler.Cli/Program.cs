@@ -17,7 +17,7 @@ static int Run(string[] args)
         switch (args[i])
         {
             case "--help": case "-h": Help(); return 0;
-            case "--version": Console.WriteLine("g850asm 0.1.2 (Z80)"); return 0;
+            case "--version": Console.WriteLine("g850asm 0.1.3 (Z80)"); return 0;
             case "-o": case "--output": output = Next(); break;
             case "-f": case "--format": format = Next().ToLowerInvariant(); break;
             case "-l": case "--listing": listing = Next(); break;
@@ -83,7 +83,7 @@ static int Run(string[] args)
 }
 
 static void Help() => Console.WriteLine("""
-g850asm 0.1.2 - SHARP PC-G850 series / Z80 cross assembler
+g850asm 0.1.3 - SHARP PC-G850 series / Z80 cross assembler
 Usage: g850asm source.asm [options]
   -o, --output PATH     Output path (default: source.bin / source.ihx)
   -f, --format FORMAT   bin (raw binary, default) or hex (Intel HEX, without the gaps between ORG)

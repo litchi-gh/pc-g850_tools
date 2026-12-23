@@ -72,7 +72,7 @@ node --test "out/test/**/*.test.js"
 
 ```powershell
 npm run package
-code --install-extension pc-g850-devtools-0.1.2.vsix
+code --install-extension pc-g850-devtools-0.1.3.vsix
 ```
 
 `npm run package` は、コンパイル、`g850dbg` のビルド、AI 用のスキルの写し（`skills/pc-g850` の全部。`references` と `scripts` も）、`vsce package` を順に行います（`package.json`）。VS Code の画面からは、拡張機能のビューの「…」→「VSIX からのインストール…」で同じことができます。
@@ -85,7 +85,7 @@ code --install-extension pc-g850-devtools-0.1.2.vsix
 npm run package:npm
 ```
 
-コンパイル、`g850dbg` のビルド、スキルの写しのあと、`scripts/npm-package.js` が `npm-dist/pc-g850-tools-0.1.2.tgz` を作ります（`node scripts/npm-package.js フォルダ` で置き場所を変えられる）。中身はコマンド `g850`（`out/`。テストと `.map`、`.pdb` を除く）、`inc`、`skills`、`schemas` です。作った tgz を空のフォルダに `npm install` して、`g850 --version`、`g850 guide`、`g850 asm` が動くことを確かめました（実験）。`g850 setup` は、AI 用のスキルの入口をホームの `.claude/skills/pc-g850` と `.agents/skills/pc-g850` に置きます（本文は `g850 guide` が出す）。npm に出したものは `npm install -g pc-g850-tools` で入ります（[19.4](19_COMMAND_LINE_G850.md#npm-のパッケージ)）。`npm-dist/` と VSIX はリポジトリに入れません（拡張の `.gitignore`）。
+コンパイル、`g850dbg` のビルド、スキルの写しのあと、`scripts/npm-package.js` が `npm-dist/pc-g850-tools-0.1.3.tgz` を作ります（`node scripts/npm-package.js フォルダ` で置き場所を変えられる）。中身はコマンド `g850`（`out/`。テストと `.map`、`.pdb` を除く）、`inc`、`skills`、`schemas` です。作った tgz を空のフォルダに `npm install` して、`g850 --version`、`g850 guide`、`g850 asm` が動くことを確かめました（実験）。`g850 setup` は、AI 用のスキルの入口をホームの `.claude/skills/pc-g850` と `.agents/skills/pc-g850` に置きます（本文は `g850 guide` が出す）。npm に出したものは `npm install -g pc-g850-tools` で入ります（[19.4](19_COMMAND_LINE_G850.md#npm-のパッケージ)）。`npm-dist/` と VSIX はリポジトリに入れません（拡張の `.gitignore`）。
 
 ## 17.2 エミュレータとつなぐ
 
