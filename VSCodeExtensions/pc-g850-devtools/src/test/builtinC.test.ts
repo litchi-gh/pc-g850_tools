@@ -11,6 +11,8 @@ import {
   readCScreen, readFromDisk, readSourceFile, textImage
 } from "../c/builtin";
 import { BuiltinCSession } from "../emu/builtinC";
+import { EmulatorClient } from "../emu/client";
+import { loadText } from "../emu/textArea";
 import { startMachine } from "../emu/prepare";
 import { builtinCTarget, parseTestFile, runTests } from "../emu/testfile";
 import { templates } from "../project/templates";
@@ -115,6 +117,23 @@ describe("files for the built-in C", () => {
     await putFile(read, write, a, lines(3, "A"));
     assert.deepEqual(await files(), ["a.h 76", "b.h 48"]);
     assert.equal((await ramLayout(read)).textTop, before.textTop - 28);
+  });
+  it("puts what shrinks first, so a TEXT that shrinks makes the room for a file that grows", async () => {
+    // TEXT holds 200 bytes and 50 are free: the new TEXT is 1 line, the new file 5 lines (84 bytes with its header).
+    const ram = new Uint8Array(0x10000);
+    const w16 = (a: number, v: number): void => { ram[a] = v & 0xff; ram[a + 1] = v >> 8; };
+    const p = 0x1020, end = p + 1 + 200;
+    w16(0x7ffe, 0x1000); w16(0x1012, 0x20); w16(0x77b9, p); ram[p] = 0xff; w16(0x7973, p);
+    ram.fill(0x41, p + 1, end); ram[end] = 0xff; w16(0x7975, end);
+    ram[end + 1] = 0xff; w16(0x79e1, end + 1); ram[end + 2] = 0xff; w16(0x79e3, end + 2); w16(0x79fc, end + 2 + 51);
+    const client = {
+      mode: async () => ({ busy: false, run: true, pro: false }), saveState: async () => "",
+      read: async (a: number, n: number) => ram.slice(a, a + n), write: async (a: number, d: Uint8Array) => { ram.set(d, a); },
+    } as unknown as EmulatorClient;
+    const main = readSourceFile("m.c", "main(){}\n", "utf8").source;
+    const file = readSourceFile("a.h", "int a;\n".repeat(5), "utf8", "a.h").source;
+    await loadText(client, main, [file]);
+    assert.deepEqual((await programFiles(async (a, n) => ram.slice(a, a + n))).map(f => `${nameText(f.name)} ${f.length}`), ["a.h 84"]);
   });
   it("numbers lines as SIO does, empty lines left out, and keeps line numbers written", () => {
     const { source, issues } = readSourceFile("x.c", "main()\n\n{\n\tputs(\"ﾃｽﾄ\");\n}\n", "utf8");

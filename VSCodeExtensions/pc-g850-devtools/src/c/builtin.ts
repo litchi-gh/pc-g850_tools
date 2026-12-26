@@ -456,17 +456,17 @@ export async function putText(read: Read, write: Write, lines: Uint8Array): Prom
   return { start, end: start + lines.length };
 }
 
-/** What the files and TEXT will take beyond what is there now; an Error when RAM has not been set up. */
-export async function growth(read: Read, files: ReadonlyArray<{ name: Uint8Array; size: number }>, textSize: number): Promise<{ need: number; free: number }> {
+/**
+ * What the files and TEXT will take beyond what is there now: in all (`need`), each file (`files`) and TEXT (`text`);
+ * an Error when RAM has not been set up.
+ */
+export async function growth(read: Read, files: ReadonlyArray<{ name: Uint8Array; size: number }>, textSize: number): Promise<{ need: number; free: number; files: number[]; text: number }> {
   const r = await ramLayout(read);
   if (!sane(r)) throw new Error(L("RAM の中の TEXT や RAM ディスクの場所が分かりません（RAM が初期化されていないようです）。", "The TEXT area and the RAM disk were not found (RAM does not seem to be set up)."));
   const there = await programFiles(read);
-  let need = textSize - (r.textEnd - r.textTop - 1);
-  for (const f of files) {
-    const old = there.find(t => t.name.every((b, i) => b === f.name[i]));
-    need += HEADER + f.size - (old?.length ?? 0);
-  }
-  return { need, free: freeBytes(r) };
+  const text = textSize - (r.textEnd - r.textTop - 1);
+  const each = files.map(f => HEADER + f.size - (there.find(t => t.name.every((b, i) => b === f.name[i]))?.length ?? 0));
+  return { need: each.reduce((a, b) => a + b, text), free: freeBytes(r), files: each, text };
 }
 
 /** RAM's layout in a line, for the log. */

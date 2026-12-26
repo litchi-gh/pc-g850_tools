@@ -34,16 +34,23 @@ export async function loadText(client: EmulatorClient, main: SourceFile, files: 
   const step = (stepBytes[0] | stepBytes[1] << 8) || 10;
   const text = textImage(main, step);
   const images = files.map(f => ({ f, name: ramDiskName(f.name!)!, image: textImage(f, step) }));
-  const { need, free } = await growth(read, images.map(x => ({ name: x.name, size: x.image.bytes.length })), text.bytes.length);
-  if (need > free) throw new Error(L(`空きが足りません（TEXT${files.length > 0 ? " と RAM ディスク" : ""}に ${need} バイト必要、空き ${free} バイト）。ほかのファイルを消すか、機械語の領域（モニタの USER）を小さくしてください。`, `Not enough free memory (${files.length > 0 ? "TEXT and the RAM disk need" : "TEXT needs"} ${need} bytes, ${free} are free). Delete other files, or make the machine-code area (the monitor's USER) smaller.`));
-  for (const { f, name, image } of images) {
-    const put = await putFile(read, write, name, image.bytes);
-    log(L(`${nameText(name)} を RAM ディスクに${put.replaced ? "置き換えました" : "置きました"}（${image.lines} 行、${34 + image.bytes.length} バイト、${f.file}）。`,
-      `${put.replaced ? "Replaced" : "Put"} ${nameText(name)} on the RAM disk (${image.lines} lines, ${34 + image.bytes.length} bytes, ${f.file}).`));
-  }
-  await putText(read, write, text.bytes);
-  log(L(`${path.basename(main.file)} を TEXT に入れました（${text.lines} 行、行番号 ${text.first}〜${text.last}${main.numbered ? "、ソースのまま" : `、増分 ${step}`}）。`,
-    `Put ${path.basename(main.file)} into TEXT (${text.lines} lines, numbered ${text.first}-${text.last}${main.numbered ? " as in the source" : ` by ${step}`}).`));
+  const g = await growth(read, images.map(x => ({ name: x.name, size: x.image.bytes.length })), text.bytes.length);
+  if (g.need > g.free) throw new Error(L(`空きが足りません（TEXT${files.length > 0 ? " と RAM ディスク" : ""}に ${g.need} バイト必要、空き ${g.free} バイト）。ほかのファイルを消すか、機械語の領域（モニタの USER）を小さくしてください。`, `Not enough free memory (${files.length > 0 ? "TEXT and the RAM disk need" : "TEXT needs"} ${g.need} bytes, ${g.free} are free). Delete other files, or make the machine-code area (the monitor's USER) smaller.`));
+  // Each write needs the room free at its time, so what shrinks goes first: then none fails while the total fits.
+  // The others keep their order (new files go on the RAM disk in the order of the #includes).
+  const all = [
+    ...images.map(({ f, name, image }, i) => ({ delta: g.files[i], put: async (): Promise<void> => {
+      const put = await putFile(read, write, name, image.bytes);
+      log(L(`${nameText(name)} を RAM ディスクに${put.replaced ? "置き換えました" : "置きました"}（${image.lines} 行、${34 + image.bytes.length} バイト、${f.file}）。`,
+        `${put.replaced ? "Replaced" : "Put"} ${nameText(name)} on the RAM disk (${image.lines} lines, ${34 + image.bytes.length} bytes, ${f.file}).`));
+    } })),
+    { delta: g.text, put: async (): Promise<void> => {
+      await putText(read, write, text.bytes);
+      log(L(`${path.basename(main.file)} を TEXT に入れました（${text.lines} 行、行番号 ${text.first}〜${text.last}${main.numbered ? "、ソースのまま" : `、増分 ${step}`}）。`,
+        `Put ${path.basename(main.file)} into TEXT (${text.lines} lines, numbered ${text.first}-${text.last}${main.numbered ? " as in the source" : ` by ${step}`}).`));
+    } },
+  ];
+  for (const p of [...all.filter(x => x.delta < 0), ...all.filter(x => x.delta >= 0)]) await p.put();
   log(layoutText(await ramLayout(read)));
   return { text, step, before };
 }
