@@ -228,7 +228,7 @@ IX=7D06  DE=02 00         IX=7D06  DE=02 01
 IY=7C0A  HL=E1 5E         IY=7C0A  HL=E1 5E
 ```
 
-PC は `CALL REGOUT` の次の番地、SP は `CALL` する前の値です。B が 1 回目から 0 で、E は 1 つずつ増えています。`REGOUT` は画面の 0〜3 行目を使うので、表示が自分の出した文字と重なることがあります。調べ終わったら、入れた `CALL REGOUT` を消します。
+PC は `CALL REGOUT` の次の番地（`010Dh`）より 1 小さい値（[ROM のエントリ](../analysis/09_ROM_ENTRIES.md) §9.10.4）、SP は `CALL` する前の値です。B が 1 回目から 0 で、E は 1 つずつ増えています。`REGOUT` は画面の 0〜3 行目を使うので、表示が自分の出した文字と重なることがあります。調べ終わったら、入れた `CALL REGOUT` を消します。
 
 A だけを見るなら `AOUT`（`BD09h`）、HL だけなら `HLOUT`（`BD0Fh`）もあります（[機械語を実機で動かす](../analysis/11_MACHINE_CODE.md) §11.6）。
 

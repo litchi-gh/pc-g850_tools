@@ -21,7 +21,7 @@
 | モニタに入る | RUN モードで `MON` `ENTER`。`*` が出る。ほかのモードのキーで出る | `docs/manual/09_MONITOR.md` §9.1 |
 | 機械語エリアを取る | モニタで `USER` と終わりの番地（`USER0130`）。`FREE:0100-0130` と出る。`USER` だけで今の範囲、`USER00FF` で返す（`FREE:NOT RESERVED`） | `docs/manual/09_MONITOR.md` §9.2 |
 | 機械語を打つ | モニタで `S0100`。今の値が出るので 2 桁の 16 進を打って `ENTER`、次の番地へ進む。`D0100` で 16 バイトずつ見る（左の数は 16 バイトの和の下位） | `docs/tools/11_TRANSFER.md` §11.2 |
-| 機械語を動かす | RUN モードで `CALL &H010A`（行の最後に置く）、モニタなら `G010A` | `docs/analysis/11_MACHINE_CODE.md` §11.4 |
+| 機械語を動かす | RUN モードで `CALL &H010A`（`:` でつながず 1 行に `CALL` だけ）、モニタなら `G010A` | `docs/analysis/11_MACHINE_CODE.md` §11.4 |
 | PC から受ける | TEXT → `Sio` → `Format` で設定（最初は 1200 bps、8 ビット、パリティなし、CR LF、`line number` yes、RS/CS）→ `Load`。PC から最後に `1Ah` を送る | `docs/manual/06_TEXT_MODE.md` §6.5 |
 | TEXT を BASIC にする | TEXT → `Basic` → `B`。`BASIC` キーで RUN モードへ | `docs/manual/06_TEXT_MODE.md` §6.7 |
 | データファイルを作る | TEXT → `Rfile` → `Init` で名前と大きさを決める（BASIC の `OPEN` では作れない） | `docs/manual/06_TEXT_MODE.md` §6.8 |
@@ -84,7 +84,7 @@ calc.bin: 49 バイト、0100〜0130、開始 010A
 
 ■ 困ったとき
   CALL の後、止まる・おかしくなる  2 をやり直し、D の和を確かめます
-  ERROR 10                       CALL を行の最後に打ちます
+  ERROR 10                       CALL を 1 行に 1 つだけ打ちます（: でつながない）
   MEMORY ERROR（USER のとき）     BASIC のプログラムやファイルを減らします
   固まる                         ON を押してから RESET を押し、
                                  MEMORY CLEAR O.K.? には N を押します

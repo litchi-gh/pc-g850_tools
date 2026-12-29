@@ -31,22 +31,22 @@
 
 | 場所 | ファイル数 | 行数 | 内容 |
 |---|---|---|---|
-| `src/`（直下） | 8 | 853 | `extension.ts`（起動と登録）、`core.ts`（診断の形）、`l10n.ts`（日本語と英語）、`jsonc.ts`（コメント付き JSON）、`asmCheck.ts`（INCLUDE されるファイルの診断）、ASM の候補・説明・定義の入口 |
-| `src/asm/` | 13 | 3903 | TypeScript のアセンブラと逆アセンブラ（`g850asm`、`g850dasm` の移植）、本体の内蔵アセンブラの書式（`builtinSyntax.ts`）、sdasz80 の書式（`sdas.ts`、`sdasSyntax.ts`。[14 章](14_SDAS.md)）、命令の表、`g850.inc` の読み取り、候補、説明、定義 |
-| `src/basic/`、`src/linter/`、`src/dialects/` | 6 | 1006 | BASIC の文法チェック、キーワードの表と説明、候補 |
-| `src/c/` | 4 | 1365 | z88dk の C のビルドと `.map` の読み取り、本体の C（[9.5](09_DEBUGGER.md#95-c)、[7.11](07_VSCODE_EXTENSION.md#711-本体の-c)） |
-| `src/emu/` | 21 | 3648 | `g850dbg` とのやり取り、マシンの準備、BASIC のプログラムと変数、本体の C とアセンブラ、パネルと本体の外観、デバッグ画面、テストの実行 |
-| `src/debug/` | 3 | 1242 | デバッグアダプター（ASM・z88dk の C・sdasz80、BASIC、本体の C） |
+| `src/`（直下） | 8 | 851 | `extension.ts`（起動と登録）、`core.ts`（診断の形）、`l10n.ts`（日本語と英語）、`jsonc.ts`（コメント付き JSON）、`asmCheck.ts`（INCLUDE されるファイルの診断）、ASM の候補・説明・定義の入口 |
+| `src/asm/` | 13 | 3938 | TypeScript のアセンブラと逆アセンブラ（`g850asm`、`g850dasm` の移植）、本体の内蔵アセンブラの書式（`builtinSyntax.ts`）、sdasz80 の書式（`sdas.ts`、`sdasSyntax.ts`。[14 章](14_SDAS.md)）、命令の表、`g850.inc` の読み取り、候補、説明、定義 |
+| `src/basic/`、`src/linter/`、`src/dialects/` | 6 | 996 | BASIC の文法チェック、キーワードの表と説明、候補 |
+| `src/c/` | 4 | 1486 | z88dk の C のビルドと `.map` の読み取り、本体の C（[9.5](09_DEBUGGER.md#95-c)、[7.11](07_VSCODE_EXTENSION.md#711-本体の-c)） |
+| `src/emu/` | 21 | 3701 | `g850dbg` とのやり取り、マシンの準備、BASIC のプログラムと変数、本体の C とアセンブラ、パネルと本体の外観、デバッグ画面、テストの実行 |
+| `src/debug/` | 3 | 1246 | デバッグアダプター（ASM・z88dk の C・sdasz80、BASIC、本体の C） |
 | `src/lcd/` | 7 | 739 | ドットエディタ（`.lcd`、`.pixels`、`.spr`） |
-| `src/setup/` | 3 | 421 | 環境を確認（探す場所、確かめる中身、ページ） |
+| `src/setup/` | 3 | 420 | 環境を確認（探す場所、確かめる中身、ページ） |
 | `src/project/` | 3 | 641 | 新しいプログラム、新しいドット絵、INCLUDE ファイルのコピー、スキルを置く、本体の C の IntelliSense |
-| `src/cli/` | 6 | 1157 | コマンド `g850` |
-| `src/test/` | 37 | 5886 | テスト（`node --test`、[12 章](12_EXTENSION_BUILD_TEST_RELEASE.md)） |
-| `media/` | 14 | JS 2679 | ウェブビューのページ（`pocket.js` は本体の絵） |
-| `server/` | 4（`.cs`） | 956 | `g850dbg` |
+| `src/cli/` | 6 | 1150 | コマンド `g850` |
+| `src/test/` | 38 | 6266 | テスト（`node --test`、[12 章](12_EXTENSION_BUILD_TEST_RELEASE.md)） |
+| `media/` | 15 | JS 2819 | ウェブビューのページ（`pocket.js` は本体の絵） |
+| `server/` | 4（`.cs`） | 1053 | `g850dbg` |
 | `inc/` | 18 と `sdas/` の 3 | 3215 と 1136 | INCLUDE ファイル（[10 章](10_EXTENSION_INCLUDE_FILES.md)、[14.6](14_SDAS.md#146-include-ファイル)） |
 
-行数は 2026-12-04 に数えたものです（実験）。テストは `src/test/` だけにあり、`out/test/` にコンパイルされます。
+行数は 2026-12-30 に数えたものです（実験）。テストは `src/test/` だけにあり、`out/test/` にコンパイルされます。
 
 ### 起動のとき
 
@@ -114,7 +114,7 @@ flowchart LR
 | ウェブビュー | パネル、デバッグ画面、ドットエディタ、環境の確認のページ。`postMessage` だけで拡張とやり取りする | パネルを閉じるまで。パネル 2 つとドットエディタは隠れても中身を保つ（`retainContextWhenHidden`） |
 | `g850dbg` | 1 台のマシン。デバッグの 1 回、パネルの 1 台、テストのファイル 1 つ、`g850` の 1 回ごとに 1 つ起動する | 標準入力が閉じると終わる。`dispose` は標準入力を閉じ、1 秒後にまだ動いていれば止める（`src/emu/client.ts`） |
 
-信頼していないフォルダ（Restricted Mode）では、そのフォルダの設定にある実行ファイルの場所を使いません。`package.json` の `capabilities.untrustedWorkspaces.restrictedConfigurations` に、場所の設定の 7 つ（`pcG850.asm.assemblerPath`、`pcG850.emulatorPath`、`pcG850.corePath`、`pcG850.romPath`、`pcG850.serverPath`、`pcG850.c.zccPath`、`pcG850.sdas.sdccPath`）が並んでいます。探す場所にもワークスペースのフォルダを入れません（`workspacePlaces`、`src/emu/config.ts`）。コマンド `g850` は、作業中のフォルダの設定を読まず、利用者の VS Code の設定（`settings.json`）だけを読みます（`src/cli/options.ts`）。
+信頼していないフォルダ（Restricted Mode）では、そのフォルダの設定にある実行ファイルの場所を使いません。`package.json` の `capabilities.untrustedWorkspaces.restrictedConfigurations` に、場所の設定の 7 つ（`pcG850.asm.assemblerPath`、`pcG850.emulatorPath`、`pcG850.corePath`、`pcG850.romPath`、`pcG850.serverPath`、`pcG850.c.zccPath`、`pcG850.sdas.sdccPath`）と、外のプログラムに渡すオプションの 2 つ（`pcG850.c.options`、`pcG850.sdas.linkOptions`）が並んでいます。探す場所にもワークスペースのフォルダを入れません（`workspacePlaces`、`src/emu/config.ts`）。コマンド `g850` は、作業中のフォルダの設定を読まず、利用者の VS Code の設定（`settings.json`）だけを読みます（`src/cli/options.ts`）。
 
 ウェブビューのページには Content-Security-Policy を付け、スクリプトは毎回作る `nonce` のものだけ、読める場所は拡張の `media/` だけにしています（`src/emu/panel.ts`、`debugPanel.ts`、`lcd/lcdPage.ts`、`setup/panel.ts`）。
 

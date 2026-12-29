@@ -41,7 +41,7 @@
 
 `pcG850.emulatorPath` の説明には「環境を確認」のリンクがあり、足りないものを調べて直せます（[17.2](17_VSCODE_EXTENSION.md#172-エミュレータとつなぐ)）。場所の設定には `${workspaceFolder}`、先頭の `~`、ワークスペースからの相対パスを書けます（ソース）。
 
-**信頼していないフォルダ**（Restricted Mode）では、そのフォルダの設定にある場所の 7 つを使いません。知らないフォルダの設定で、別のプログラムを動かされないためです（`package.json` の `restrictedConfigurations`）。
+**信頼していないフォルダ**（Restricted Mode）では、そのフォルダの設定にある 9 つ（プログラムやファイルの場所の 7 つと、`pcG850.c.options`、`pcG850.sdas.linkOptions`）を使いません。知らないフォルダの設定で、別のプログラムを動かされないためです（`package.json` の `restrictedConfigurations`）。
 
 ### BASIC
 

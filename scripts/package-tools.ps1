@@ -5,7 +5,7 @@
 # Windows gets a .zip; Linux and macOS get a .tar.gz, written here with the programs' mode 755 (a zip made on
 # Windows loses the mode, and the programs would not run). Needs the .NET 10 SDK. Works in Windows PowerShell 5.1.
 # リポジトリも Git も .NET もなしに動く g850asm と g850dasm（Windows では G850Disassembler も）を、OS ごとの 1 つのファイルにまとめて dist/ に置く。
-# Windows は .zip、Linux と macOS は実行の権限（755）を付けた .tar.gz。名前に版を入れない。SHA256.txt も書く。docs/tools/05〜07 の「ダウンロードして使う」。
+# Windows は .zip、Linux と macOS は実行の権限（755）を付けた .tar.gz。名前に版を入れない。SHA256.txt も書く。docs/tools/05〜07 の「取って展開する」（5.2、6.2、7.2）。
 # win-x64 のときは、Windows のアプリ G850Transfer と G850RomDump の zip も作る（docs/tools/29、RomDump/README.md）。
 param(
     # The number written in README.txt: no default, which would stay behind when the version goes up.

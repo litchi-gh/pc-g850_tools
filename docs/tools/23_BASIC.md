@@ -150,7 +150,7 @@ BASIC は書きやすく、機械語は速い、という違いがあります�
 | 実機 → PC | TEXT の `Basic` の `T` でテキストにする → `Sio` の `Save` で送る → VS Code で開く（カナがあれば Shift JIS で開き直す） |
 | ケーブルなし | PRO モードで手で打つ |
 
-くわしくは [24 章](24_BASIC_FILES.md)と [11.5](11_TRANSFER.md#115-text-の-sio-で-basic-やソースを送る) にあります。ケーブルで送ることは、実機では確かめていません。
+くわしくは [24 章](24_BASIC_FILES.md)と [11.5](11_TRANSFER.md#115-text-の-sio-で-basic-やソースを送る) にあります。ケーブルで送ることは、この手順では実機で確かめていません（G850Transfer で PC-G850VS の実機の転送が動いたことは [29 章](29_TRANSFER_APP.md)）。
 
 ## 23.8 命令を調べる
 

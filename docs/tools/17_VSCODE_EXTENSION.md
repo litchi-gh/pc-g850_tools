@@ -60,7 +60,7 @@ npm run build:server
 node --test "out/test/**/*.test.js"
 ```
 
-最後に `ℹ tests 257`、`ℹ pass 254`、`ℹ fail 0`、`ℹ skipped 3` と出れば通っています。飛ばしたのは、z88dk の `zcc` が環境変数 `G850_ZCC` にも PATH にもないときの C のテストです（2026-12-05、実験。約 100 秒）。リポジトリの `Samples` と拡張の `examples` のテストも、この中で全部動かします。
+最後に `ℹ tests 280`、`ℹ pass 277`、`ℹ fail 0`、`ℹ skipped 3` と出れば通っています。飛ばした 3 件は、PC-E220 の ROM とリポジトリの隣の `mole.c` がないときのテストです。z88dk の `zcc` が環境変数 `G850_ZCC` にも PATH にもないと、C のテストの組は件数に入らずに飛びます（2026-12-30、実験。約 65 秒）。リポジトリの `Samples` と拡張の `examples` のテストも、この中で全部動かします。
 
 ### 開発ホストで使う
 
@@ -120,7 +120,7 @@ npm run package:npm
 
 F5 などでエミュレータを起動するときに足りないものがあれば、知らせにボタンが付きます。「フォルダを選択」で選んだフォルダは、利用者の設定の `pcG850.emulatorPath` に書かれます。
 
-**信頼していないフォルダ**（Restricted Mode）では、そのフォルダの設定にある `pcG850.emulatorPath`、`pcG850.romPath`、`pcG850.corePath`、`pcG850.serverPath`、`pcG850.asm.assemblerPath`、`pcG850.c.zccPath`、`pcG850.sdas.sdccPath` の 7 つを使いません。知らないフォルダの設定で、別のプログラムを動かされないためです（`package.json`）。
+**信頼していないフォルダ**（Restricted Mode）では、そのフォルダの設定にある `pcG850.emulatorPath`、`pcG850.romPath`、`pcG850.corePath`、`pcG850.serverPath`、`pcG850.asm.assemblerPath`、`pcG850.c.zccPath`、`pcG850.c.options`、`pcG850.sdas.sdccPath`、`pcG850.sdas.linkOptions` の 9 つを使いません。知らないフォルダの設定で、別のプログラムを動かされないためです（`package.json`）。
 
 ## 17.3 設定
 
@@ -163,7 +163,7 @@ F5 などでエミュレータを起動するときに足りないものがあ�
 | `pcG850.sdas.linkOptions` | `["-b", "_CODE=0x100"]` | sdasz80 の書式のソースをリンクするとき `sdldz80` に渡す、区域の置き場所（[34 章](34_SDAS.md) §34.4） |
 | `pcG850.asm.assembler` | `g850asm` | `F5` とテストで組むアセンブラ。`builtin` は TEXT に入れて本体のアセンブラで組む（[33 章](33_BUILTIN_ASM.md) §33.4） |
 
-`INCLUDE` は、ソースのフォルダ、`includeDirectories`、拡張の `inc` の順に探します。拡張の `inc` にある 10 個（`g850.inc`、`hardware.inc`、`keycode.inc`、`screen.inc`、`sprite.inc`、`pad.inc`、`text.inc`、`screen_part.inc`、`game.inc`、`random.inc`）は、コピーしなくても `INCLUDE` できます（ソース）。それぞれの使い方は [26 章](26_INCLUDE_FILES.md)にあります。
+`INCLUDE` は、ソースのフォルダ、`includeDirectories`、拡張の `inc` の順に探します。拡張の `inc` にある PC-G850 用の 10 個（`g850.inc`、`hardware.inc`、`keycode.inc`、`screen.inc`、`sprite.inc`、`pad.inc`、`text.inc`、`screen_part.inc`、`game.inc`、`random.inc`）と、PC-E200 / E220・PC-G815 用の 8 個は、コピーしなくても `INCLUDE` できます（ソース）。それぞれの使い方は [26 章](26_INCLUDE_FILES.md)にあります。
 
 ### C
 
@@ -177,7 +177,7 @@ F5 などでエミュレータを起動するときに足りないものがあ�
 | 設定 | 既定 | 内容 |
 |---|---|---|
 | `pcG850.basic.requireLineNumbers` | `true` | 行番号で始まらない行を報告する |
-| `pcG850.basic.checkMissingTargets` | `true` | `GOTO`、`GOSUB`、`RESTORE` の飛び先の行番号があるかを確かめる |
+| `pcG850.basic.checkMissingTargets` | `true` | `GOTO`、`GOSUB`、`RESTORE` の飛び先の行番号とラベルがあるかを確かめる（`G850040`、`G850041`） |
 
 プロジェクトの `.vscode/settings.json` の例です。
 

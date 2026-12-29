@@ -41,7 +41,7 @@ flowchart LR
 | 9 | [デバッガー](09_DEBUGGER.md) | ASM と BASIC のデバッグアダプター。`watchReads` で BASIC の行の始まりを捕まえるしくみ、変数 |
 | 10 | [INCLUDE ファイル（拡張）](10_EXTENSION_INCLUDE_FILES.md) | `hardware.inc`、`keycode.inc`、`screen.inc`、`sprite.inc`、`pad.inc`、`text.inc`、`screen_part.inc`、`game.inc`、`random.inc` と、PC-E200 / E220・PC-G815 用のファイル |
 | 11 | [テストの実行](11_EXTENSION_TESTS.md) | `*.g850test.json` を読んで動かし、確かめるしくみ |
-| 12 | [テスト、ビルド、配布（拡張）](12_EXTENSION_BUILD_TEST_RELEASE.md) | コンパイル、`g850dbg` のビルド、67 組 257 件のテスト、VSIX |
+| 12 | [テスト、ビルド、配布（拡張）](12_EXTENSION_BUILD_TEST_RELEASE.md) | コンパイル、`g850dbg` のビルド、69 組 280 件のテスト、VSIX |
 | 14 | [sdasz80 の書式（拡張）](14_SDAS.md) | SDCC の `sdasz80`・`sdldz80` を動かして `.rst` から行と番地を読むしくみ、エラーの行の直し方、拡張の中の sdasz80 の書式のアセンブラ、`inc/sdas` の作り方 |
 
 ## 目的から読む

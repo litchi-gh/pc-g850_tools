@@ -29,6 +29,7 @@
 | `src/G850Transfer.Gui/Program.cs` | 起動と `--shot` |
 | `tests/G850Transfer.Tests/Program.cs` | 単体のテスト |
 | `tests/G850Transfer.Tests/EndToEnd.cs`、`Emulator.cs` | エミュレータのコアで ROM を動かすテストと、コアを呼ぶ部分（`g850dbg` から写したもの） |
+| `tests/G850Transfer.Tests/Z88dk.cs` | z88dk の `zcc +g800` で作った `.ihx` を、エミュレータのモニタの `R` に送って `G` で動かすテスト |
 
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 1000}}}%%
@@ -91,8 +92,8 @@ public interface ISioLink : IDisposable
 | 関数 | 使う所 | 中身 |
 |---|---|---|
 | `Format(model, settings)` | 手順の 2 番 | 本体の Format にする値。flow は `HasFlowSetting` のときだけ |
-| `Steps(model, op, settings, image, range)` | 左の欄 | 準備、すること、設定の注意、うまくいかないとき |
-| `Next(model, op, settings, phase, image, range, result)` | 黄色い欄 | 今の段（`Phase`）で次にすること |
+| `Steps(model, op, settings, image, range, source)` | 左の欄 | 準備、すること、設定の注意、うまくいかないとき |
+| `Next(model, op, settings, phase, image, range, result, source)` | 黄色い欄 | 今の段（`Phase`）で次にすること |
 | `SettingNotes(model, settings, op)` | 両方 | 速さが機種の外、flow がない機種で RTS/CTS 以外、7 ビットとカナ |
 
 `Phase` は `NotConnected`、`NoFile`、`Ready`、`Sending`、`Sent`、`Waiting`、`Received` です。画面（`MainForm.CurrentPhase`）が今の段を決め、`Guide` の文をそのまま出します。文を直すときは `Guide.cs` だけを直し、テスト（各機種と各することで、キーの名前と Format の項目が入っているか）を動かします。
@@ -139,12 +140,13 @@ public interface ISioLink : IDisposable
 
 ## 13.7 テスト
 
-`tests/G850Transfer.Tests` は 2 つに分かれます。
+`tests/G850Transfer.Tests` は 3 つに分かれます。
 
 | 部分 | 確かめること |
 |---|---|
 | 単体（`Program.cs`） | Intel HEX の読み書き、`MachineImage`（`.asm` の `END`、開始番地の行を送らない、`.txt` の中身での判定）、BASIC の変換、設定とワークエリアの往復、`Sender` と `TextCollector`、各機種の手順の文 |
 | エミュレータ（`EndToEnd.cs`） | 7 機種の ROM で（どちらの 2 択で送るかは `PocketModel.Find(機種の名前)` で決める）、最初の設定、`MON` → `USER` → `R`（`.asm`）→ `G` → `W` → `CALL`、TEXT の `Load` → `Save` で同じバイト → `Basic←text` → `RUN`、`Text←basic` → `Save` |
+| z88dk（`Z88dk.cs`） | テストの中の C のプログラムを `zcc +g800` で作り、その `.ihx` を PC-G850V の ROM のモニタの `R` に送り、`G` で動かして結果のバイトを見る。`zcc`（`G850_ZCC`、なければ PATH）がなければ飛ばす |
 
 エミュレータの部分は、`g850core.dll`（`G850_CORE`、なければ隣の `Emulator/app`）と ROM（`G850_ROM_DIR`、PC-E220 は `G850_E220_ROM`）がないと飛ばします。キーの押し方と画面の文字の読み方（ROM の字の形と照らす）は `g850dbg` から写したものです。期待値は自分で書いたプログラムとバイト列だけで、ROM の中身は入れていません。
 

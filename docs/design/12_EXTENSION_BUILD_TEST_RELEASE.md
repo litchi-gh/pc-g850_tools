@@ -8,7 +8,7 @@
 
 - 何を入れれば、何を作れるか
 - コンパイル、`g850dbg` のビルド、テストのコマンド
-- 67 組 257 件のテストが何を守っているか、エミュレータや SDCC、z88dk がないと何が飛ぶか
+- 69 組 280 件のテストが何を守っているか、エミュレータや SDCC、z88dk がないと何が飛ぶか
 - 直したときに動かすもの
 - 版の番号、VSIX の中身、配る前にすること
 
@@ -71,13 +71,13 @@ node --test "out/test/**/*.test.js"
 
 `npm test` は、コンパイルしてから同じことをします。テストは Node.js の `node:test` で、VS Code を起動しません。`vscode` を読み込むモジュールのテストは、偽の `vscode`（`src/test/fakeVscode.ts`）を使います。
 
-手元では 67 組 257 件のうち 254 件が通り、3 件を飛ばしました（PC-E220 の ROM がない 2 件と、リポジトリの隣に `mole.c` がない 1 件）。z88dk の `zcc` がなかったので、`zcc` を使う 3 組（C: built with zcc、C: the debug adapter、z88dk (zcc +g800)）は組ごと飛び、件数に入っていません。かかったのは約 70 秒です（2026-12-04 は約 71 秒、12-05 は約 68 秒。実験）。
+手元では 69 組 280 件のうち 277 件が通り、3 件を飛ばしました（PC-E220 の ROM がない 2 件と、リポジトリの隣に `mole.c` がない 1 件）。z88dk の `zcc` がなかったので、`zcc` を使う 3 組（C: built with zcc、C: the debug adapter、z88dk (zcc +g800)）は組ごと飛び、件数に入っていません。かかったのは約 65 秒です（2026-12-30。実験）。
 
 ### 何が何を守っているか
 
 | ファイル | 組（件数） | 守っているもの |
 |---|---|---|
-| `asm.test.ts` | Z80 encoder（5）、Z80 assembler（8）、instruction table（1）、assembly editing（3） | 命令の符号化、パス、疑似命令、命令の表のすべての形、候補と説明 |
+| `asm.test.ts` | Z80 encoder（5）、Z80 assembler（9）、instruction table（1）、assembly editing（3） | 命令の符号化、パス、疑似命令、命令の表のすべての形、候補と説明 |
 | `asmCheck.test.ts` | checks in the source that includes a file（5）、checks of an open file in the workspace (checkAsm)（3） | INCLUDE されるファイルを、INCLUDE しているソースの中で調べる（[7.2](07_VSCODE_EXTENSION.md#72-診断)） |
 | `completion.test.ts` | assembly completion（5） | 命令と疑似命令の表が符号化の表と同じ、候補のレジスタはアセンブラが受け付けるものだけ（`ADD IX,` に `IY` を出さないなど）、候補を出す所と出さない所 |
 | `definition.test.ts` | assembly definitions（6） | ラベル、`EQU`、`INCLUDE` の定義へ移動、コメントや文字列や数の中は見ない、すぐ上のコメントの行を説明にする、`inc/` の全部の名前（PC-G850 用と、PC-E200 / E220・PC-G815 用）、`examples` の名前がアセンブラと同じ |
@@ -88,25 +88,26 @@ node --test "out/test/**/*.test.js"
 | `rom.test.ts` | g850.inc（6）、snippets（1） | `g850.inc` の読み取り、全部の名前でアセンブルできる、スニペットがアセンブルできる |
 | `include.test.ts` | include files（4） | `g850.inc` が `Assembler/include` と同じ、機種ごとの INCLUDE ファイルが一緒にアセンブルできる、エミュレータでの描画、文字、キー、時間、音、乱数（[10.10](10_EXTENSION_INCLUDE_FILES.md#1010-確かめ方)） |
 | `machineInc.test.ts` | e200.inc and g815.inc（2 と、ROM ごとに 2）、the machine told by the INCLUDE（6） | `e200.inc`・`g815.inc` が `Assembler/include` と同じ、名前と番地が `g850.inc` と食い違わない、PC-E200・PC-E220・PC-G815 の ROM で名前とルーチンを動かす（[10.12](10_EXTENSION_INCLUDE_FILES.md#1012-pc-e200--e220-と-pc-g815)）。INCLUDE から機種を決める、両方ならエラー、ROM を中身で選ぶ、ないときの知らせ、`--rom` が先 |
-| `basic.test.ts` | keywords（4）、syntax check（4）、BASIC editing（4） | キーワードと符号（ROM の表とも比べる）、文法チェック、候補 |
+| `basic.test.ts` | keywords（4）、syntax check（4）、BASIC editing（4）、basic numbers and errors（2） | キーワードと符号（ROM の表とも比べる）、文法チェック、候補、数の書き方と間違いの知らせ |
 | `linter.test.ts` | PC-G850 linter（9） | 文法チェック。省略形（`P.`）と `LINE`・`PSET`・`PRESET` の引数を本体と同じに読む。本体で動くことを確かめたプログラムを通す、本体にない文字（文字列とコメントは警告、ほかはエラー）、`examples` と `Samples` の BASIC |
 | `basicHelp.test.ts` | BASIC completion and hover（7） | キーワードの説明と種類、ない機種、候補を出す所、変数と行の一覧、マウスの下の語 |
 | `basicEmulator.test.ts` | BASIC programs in the machine's form（3。省略形を、本体で打ったときと同じバイトにする）、pausing a BASIC program（3）、changing BASIC variables（1）、BASIC debugging on …（ROM ごとに 1）、the keywords of the ROMs（2） | 中間コード、行で止める、一時停止、変数の読み書き |
-| `basicDap.test.ts` | BASIC debug adapter (DAP)（1）、…, at the first line（1） | BASIC のアダプターを DAP のメッセージで動かす |
-| `dap.test.ts` | debug adapter (DAP)（3） | ASM のアダプター。起動、入口で止まる、ステップ、ブレークポイント、`direct`、アセンブルの失敗 |
-| `emulator.test.ts` | emulator (g850dbg)（15） | `g850dbg` のコマンド、`CALL`、ステップオーバー、状態ファイル、テストのファイル |
+| `basicDap.test.ts` | BASIC debug adapter (DAP)（1）、…, at the first line（2） | BASIC のアダプターを DAP のメッセージで動かす |
+| `dap.test.ts` | debug adapter (DAP)（4） | ASM のアダプター。起動、入口で止まる、ステップ、ブレークポイント、`direct`、アセンブルの失敗、Intel HEX をそのまま動かす |
+| `emulator.test.ts` | emulator (g850dbg)（20） | `g850dbg` のコマンド、`CALL`、ステップオーバー、状態ファイル、テストのファイル |
 | `builtinAsm.test.ts` | the built-in assembler's sources（4）、the built-in assembler on the ROM（5） | 本体の内蔵アセンブラの書式の読み方。サンプルごとに、本体のアセンブラが書いたバイトと PC で組んだバイトが同じ、本体の間違いの行（[7.12](07_VSCODE_EXTENSION.md#712-本体のアセンブラ)） |
 | `builtinAsmDap.test.ts` | debug adapter with the built-in assembler（2） | 行番号の付いたソースのブレークポイントとステップ、本体の間違いで起動を止める |
-| `builtinC.test.ts` | choosing the compiler of a .c（3）、files for the built-in C（8）、the built-in C on the ROM（4） | コンパイラの決め方、本体の C に入れるファイルの形（文字、名前、行番号）、ROM での実行と間違いの行（[7.11](07_VSCODE_EXTENSION.md#711-本体の-c)） |
-| `cDebug.test.ts` | C: zcc's output read（1）、C: built with zcc、C: the debug adapter | `zcc` の出力と `.map` の読み方。`zcc` があれば、sccz80 と sdcc でビルドし、デバッグアダプターで止まる、進む、値を見る（[9.5](09_DEBUGGER.md#95-c)）。`zcc` がないと後ろの 2 組を飛ばす |
+| `builtinC.test.ts` | choosing the compiler of a .c（3）、files for the built-in C（10）、the built-in C on the ROM（4） | コンパイラの決め方、本体の C に入れるファイルの形（文字、名前、行番号）、ROM での実行と間違いの行（[7.11](07_VSCODE_EXTENSION.md#711-本体の-c)） |
+| `cDebug.test.ts` | C: zcc's output read（5）、C: built with zcc、C: the debug adapter | `zcc` の出力と `.map` の読み方。`zcc` があれば、sccz80 と sdcc でビルドし、デバッグアダプターで止まる、進む、値を見る（[9.5](09_DEBUGGER.md#95-c)）。`zcc` がないと後ろの 2 組を飛ばす |
 | `z88dk.test.ts` | Intel HEX as machine code（1）、Intel HEX on the emulator（1）、z88dk (zcc +g800) | Intel HEX の読み方と、`g850 run`・`g850 test` で動かすこと。`zcc` があれば z88dk の `.ihx`。`zcc` がないと最後の組を飛ばす |
 | `cli.test.ts` | command line（12。`--start-record` も）、command line with the emulator（4） | `g850` のすべての命令、`.cmd` の括弧と終了コード、利用者のファイルを消さない、`g850asm` と同じファイル |
 | `lcd.test.ts`、`spr.test.ts` | LCD picture files（4）、sprite files（4） | `.lcd`、`.pixels`、`.spr` の読み書き |
 | `lcdEdit.test.ts` | LCD picture editing（4）、the page of the dot editor（3） | 保存、同じ名前のもう 1 つのファイル、元に戻す。ドットエディタのページのボタンと要素が `media/lcd.js` とそろっている |
+| `afterimage.test.ts` | LCD afterimage (media/afterimage.js)（4） | パネルの液晶の残像（`media/afterimage.js`）。点いていた割合の濃さが PC-G850VS で測ったものに合う、濃さの段階、濃くなる速さと薄くなる速さ（見やすい残像と実機に近い残像）、行き着いたら止まる |
 | `appearance.test.ts` | appearance of the machine（4） | パネルの本体の外観の決め方、設定の一覧、外観ごとのキーの名前が `g850dbg` の名前と合う、系統ごとの幅と表示シンボル（[7.5](07_VSCODE_EXTENSION.md#75-エミュレータのパネル)） |
 | `noRom.test.ts` | the machine without a ROM（4） | 実機の ROM がなくても（その場で回るだけの 22 頁の ROM）、`g850dbg` とコアで機械語を呼び、止め、逆アセンブルし、状態を保存できる。コアでないファイル、大きさの違う ROM を断る |
 | `samples.test.ts` | examples and samples（5） | `examples/` とリポジトリの `Samples/` がアセンブルでき、LF で、C のソースも UTF-8 と LF で、テストのファイルの指すものがあり、`g850 lint` を通り、テスト 99 件以上が ROM で通る（`Samples/Assembler/E200`、`G815` はその機種の ROM で。ROM がなければ数えない） |
-| `sdas.test.ts` | sdas: which syntax a source is in（1）、sdas: the extension's assembler（5）、… read back（4）、sdas include files（1）、sdas samples（1）、sdas: parity with sdasz80 and sdldz80（4）、sdas: g850 with SDCC（2）、sdas: the debug adapter（2） | SDCC の sdasz80 の書式。書式の決め方、拡張の中のアセンブラ、リストとメッセージの読み方、`inc/sdas` が作り直したものと同じ、sdasz80 と同じバイトと行、`g850 run`・`g850 test`・デバッガー。SDCC がないと後ろの 3 組を飛ばす（[14 章](14_SDAS.md)） |
+| `sdas.test.ts` | sdas: which syntax a source is in（1）、sdas: the extension's assembler（8）、… read back（4）、sdas include files（1）、sdas samples（1）、sdas: parity with sdasz80 and sdldz80（4）、sdas: g850 with SDCC（2）、sdas: the debug adapter（2） | SDCC の sdasz80 の書式。書式の決め方、拡張の中のアセンブラ、リストとメッセージの読み方、`inc/sdas` が作り直したものと同じ、sdasz80 と同じバイトと行、`g850 run`・`g850 test`・デバッガー。SDCC がないと後ろの 3 組を飛ばす（[14 章](14_SDAS.md)） |
 | `project.test.ts` | new programs（4）、new programs in the emulator（6） | テンプレートがアセンブルでき、`g850asm` と同じバイトで、エミュレータで動く |
 | `setup.test.ts` | setup check（8） | 探す順番、エミュレータのフォルダの中身、ROM の大きさ、ランタイムの一覧 |
 | `skill.test.ts` | skill（5） | スキルの頭、リンク先が実在する、`guide` の出力（`references/` の全部）、置くときに変えたファイルを残す、`g850 setup` がホームに入口を置く |
@@ -147,7 +148,7 @@ node --test out/test/basicEmulator.test.js
 | `src/c/`、`src/emu/builtinC.ts`、`src/debug/builtinCAdapter.ts` | `builtinC.test.ts`、`cDebug.test.ts`、`z88dk.test.ts`（z88dk の部分は `zcc` があるとき） |
 | `examples/`、リポジトリの `Samples/` | `samples.test.ts`、`definition.test.ts`、`linter.test.ts` |
 | `skills/` | `skill.test.ts`（リンク先が実在するか） |
-| `media/` | `lcdEdit.test.ts`（ドットエディタのページ）、`appearance.test.ts`（`pocket.js`）。ほかはテストがないので、開発ホストで開いて目で確かめる |
+| `media/` | `lcdEdit.test.ts`（ドットエディタのページ）、`appearance.test.ts`（`pocket.js`）、`afterimage.test.ts`（`afterimage.js`）。ほかはテストがないので、開発ホストで開いて目で確かめる |
 
 迷ったら全部動かしてください。50〜80 秒です。
 
@@ -243,7 +244,7 @@ VSIX の中に、エミュレータのコア、ROM、.NET のランタイム、`
 | 覚えること | 内容 |
 |---|---|
 | ビルド | `npm install` → `tsc -p .` → `npm run build:server` |
-| テスト | `node --test "out/test/**/*.test.js"`。67 組 257 件（2026-12-04。PC-E220 の ROM、`zcc`、`mole.c` がなく 3 件と z88dk の 3 組が飛んだ）、約 70 秒 |
+| テスト | `node --test "out/test/**/*.test.js"`。69 組 280 件（2026-12-30。PC-E220 の ROM、`zcc`、`mole.c` がなく 3 件と z88dk の 3 組が飛んだ）、約 65 秒 |
 | エミュレータ | `places.ts` の環境変数か、リポジトリの隣の `Emulator`。なければ飛ばす |
 | 版 | `package.json` の `version` と `CHANGELOG.md` |
 | VSIX | `npm run package`。コア、ROM、ランタイムは入らない。npm のパッケージは `npm run package:npm` |

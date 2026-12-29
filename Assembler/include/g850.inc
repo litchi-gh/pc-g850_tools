@@ -130,7 +130,7 @@ SIOBUFINIT   EQU $BD18  ; → 8F36h。受信のバッファ（7B00h）と 78ECh 
 CMTLDPRG     EQU $BD1B  ; → 頁 1 の E90Bh。カセットからプログラムを読む（CLOAD の本体）
 CMTVFPRG     EQU $BD21  ; → 頁 1 の E971h。カセットのプログラムとメモリを比べる
 CMTSVPRG     EQU $BD27  ; → 頁 1 の EAEDh。カセットへプログラムを書く（CSAVE の本体）
-OFF          EQU $BD2D  ; → 頁 1 の 9502h（頁 1 を選んで）h。電源を切る
+OFF          EQU $BD2D  ; → 9502h（頁 1 を選んでから）。電源を切る
                         ;   出 戻らない
 IND31OFF     EQU $BD33  ; → 94F2h。7903h の bit 1 を消してインジケータを描き直す
 OFFCHK       EQU $BD36  ; → 8E78h。OFF キーの列を調べる（Z = 0 で押されている）
@@ -193,14 +193,14 @@ PLINEFLUSH   EQU $BE05  ; → AFFCh。印字の行バッファ（7938h）に残�
 ERRDISP      EQU $BE08  ; → A7CEh。ERROR nn（と行番号）を表示する
 HEXSEND      EQU $BE0B  ; → 頁 14 の CEA7h。DE〜HL を Intel HEX で 11 ピンへ送る
 HEXRECV      EQU $BE11  ; → 頁 14 の CF7Ah。Intel HEX を 11 ピンから受けてメモリへ書く
-USINGRND     EQU $BE17  ; → 頁 2 の AAB8h（頁 2 を選んで）h。R0 を USING の小数部の桁数に丸める
+USINGRND     EQU $BE17  ; → AAB8h（頁 2 を選んでから）。R0 を USING の小数部の桁数に丸める
 TEXTEDIT     EQU $BE1D  ; → 頁 15 の C5FCh。TEXT エディタに入る
 EDITKEY3     EQU $BE23  ; → 95D6h。頁 1 を選んで EDITKEY（B626h）を呼び、頁 3 に戻す
 BASFLGCLR    EQU $BE26  ; → ADC6h。BASIC の実行の状態のビットをまとめて消す
 PLINECLR     EQU $BE29  ; → B01Ch。印字の行バッファ（7938h）を空白にして数えを 0 にする
 MODEKEY      EQU $BE2C  ; → 9A83h。A のモードのキーのコードで各モードへ移る
 GETCHAR3     EQU $BE2F  ; → 95E0h。頁 1 を選んで GETCHAR（B490h）を呼び、頁 3 に戻す
-APOFF        EQU $BE32  ; → 頁 1 の 94FBh（頁 1 を選んで）h。自動電源オフで電源を切る
+APOFF        EQU $BE32  ; → 94FBh（頁 1 を選んでから）。自動電源オフで電源を切る
 PROMPT       EQU $BE38  ; → A967h。入力の行を空にし、次の行の左端に > を出す
 FMTVAL       EQU $BE3B  ; → 頁 2 の EF25h。R0 を PRINT の形の文字にして 7D00h の行バッファへ書く
 CLR7D00      EQU $BE41  ; → 94E4h。7D00h〜7DFFh を 0Dh で埋める
@@ -230,7 +230,7 @@ EDPUTLN      EQU $BE6B  ; → B889h。入力の行の続きを、字下げしな
 FINDLINE     EQU $BE6E  ; → 頁 2 の EABEh。R0 の行番号かラベルの行を探す
                         ;   入 R0、7F36h の bit 1（1 で先頭から）
                         ;   出 FINDLNUM と同じ
-PNPTOGGLE    EQU $BE74  ; → 頁 1 の A1E6h（頁 1 を選んで）h。P↔NP（印字にも出す）を切り替える
+PNPTOGGLE    EQU $BE74  ; → A1E6h（頁 1 を選んでから）。P↔NP（印字にも出す）を切り替える
 FADDP        EQU $BE7A  ; → 頁 2 の C005h。R0 = R0 + R1（覚える形どうしの足し算）
                         ;   入 R0、R1（覚える形）
                         ;   出 R0

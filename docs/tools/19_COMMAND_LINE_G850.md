@@ -23,7 +23,7 @@
 ```text
 g850: PC-G850 シリーズのプログラムを、書く、確かめる、動かす
 
-  g850 asm FILE.asm [-o FILE] [-f bin|hex] [--start-record] [-l LISTING] [-s SYMBOLS] [--org ADDRESS] [--fill N] [-I FOLDER] [-D NAME=VALUE] [--syntax auto|builtin|g850asm]
+  g850 asm FILE.asm [-o FILE] [-f bin|hex] [--start-record] [-l LISTING] [-s SYMBOLS] [--org ADDRESS] [--fill N] [-I FOLDER] [-D NAME=VALUE] [--syntax auto|builtin|g850asm|sdas]
   g850 dis FILE [-f raw|hex|rom] [--org ADDRESS] [--page N] [-o FILE.asm] [--force] [--no-labels] [--no-addresses] [--no-bytes]
   g850 lint FILE|FOLDER...
   g850 test FILE|FOLDER... [--only NAME] [--zcc ZCC] [--sdcc FOLDER] [--compiler auto|builtin|z88dk] [--assembler builtin|g850asm] [--syntax auto|builtin|g850asm|sdas]

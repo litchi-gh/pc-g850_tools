@@ -262,6 +262,7 @@ bad.bas:2:9: warning G850040: 参照先の行番号 50 がありません。
 | `type` | 文字を打つ（`type`） |
 | `control` | 実行、一時停止、リセット、速さ、画面の文字のコピー、起動、デバッグ画面 |
 | `inspect`、`watches`、`set` | 変数とウォッチの一覧を読む、書き換える（`src/emu/inspector.ts`） |
+| `ready`、`lcd` | ページの準備ができた、液晶の残像（なし、見やすい、実機に近い）を選んだ。選んだものを `g850dbg` の `lcd` で伝える（`src/emu/panel.ts`） |
 
 拡張からは `frame`（画面）、`state`（題、実行中か、止まった理由）、`inspection` を送ります。デバッグ中の一時停止はデバッガーを通します（BASIC では次の行の始めで止める。[9.4](09_DEBUGGER.md#94-basic)）。
 

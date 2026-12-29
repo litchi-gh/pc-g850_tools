@@ -17,7 +17,7 @@ English: [see below](#english).
 | `*.g850test.json` の自動テスト（Windows） | [テスト](https://github.com/litchi-gh/pc-g850_tools/blob/main/docs/tools/18_TESTS.md) |
 | 画面の絵 `.lcd` とキャラクタ `.spr` のドットエディタ | [テンプレートとドット絵](https://github.com/litchi-gh/pc-g850_tools/blob/main/docs/tools/17_VSCODE_EXTENSION.md#178-テンプレートとドット絵) |
 | テンプレート、INCLUDE ファイル（`g850.inc`、`hardware.inc`、`keycode.inc`、`screen.inc`、`sprite.inc`、`text.inc`、`screen_part.inc`、`pad.inc`、`game.inc`、`random.inc`。PC-E200 / E220 用の `e200.inc` と `*_e200.inc`、PC-G815 用の `g815.inc` と `*_g815.inc`。`e200.inc`・`g815.inc` を INCLUDE すると、その機種の ROM で動く） | [INCLUDE ファイル](https://github.com/litchi-gh/pc-g850_tools/blob/main/docs/tools/26_INCLUDE_FILES.md)、[ゲームを作る](https://github.com/litchi-gh/pc-g850_tools/blob/main/docs/tools/28_GAME.md) |
-| サンプル（講座の例、レシピ集、INCLUDE ファイルのデモ、PC-E200 / E220 と PC-G815 の例、BASIC。テスト付き） | [サンプル](https://github.com/litchi-gh/pc-g850_tools/blob/main/docs/tools/27_SAMPLES.md) |
+| サンプル（講座の例、レシピ集、INCLUDE ファイルのデモ、PC-E200 / E220 と PC-G815 の例、本体のアセンブラの書式、sdasz80 の書式、BASIC、C。テスト付き） | [サンプル](https://github.com/litchi-gh/pc-g850_tools/blob/main/docs/tools/27_SAMPLES.md) |
 | 実機用の BIN と、実機で打つ `MON`・`USER`・`CALL` | [実機へ送る](https://github.com/litchi-gh/pc-g850_tools/blob/main/docs/tools/11_TRANSFER.md) |
 | ターミナルと AI アシスタントから使うコマンド `g850` | [コマンド g850 と AI](https://github.com/litchi-gh/pc-g850_tools/blob/main/docs/tools/19_COMMAND_LINE_G850.md) |
 
