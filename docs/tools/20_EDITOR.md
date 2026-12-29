@@ -220,7 +220,7 @@ sdasz80 の書式のソースでは、SDCC の `sdasz80` と `sdldz80` で組ん
     "editor.rulers": [32, 80]
   },
   "files.encoding": "utf8",
-  "files.associations": { "*.z80": "pc-g850-asm", "*.g850": "pc-g850-basic" }
+  "files.associations": { "*.z80": "pc-g850-asm" }
 }
 ```
 

@@ -31,7 +31,7 @@
 | メモリの値が −128〜255 の数の配列でも文字列でもない | バイトにできない |
 | `assembler` が `builtin`、`g850asm` 以外。BASIC、C、Intel HEX のテストの `assembler` | アセンブリのソースにしか使えない |
 
-`program` が `.bas`、`.basic`、`.g850` で終われば BASIC（`BASIC_FILE`）、`.c` なら C（本体の C か z88dk。`C_FILE`）、`.hex`、`.ihx` なら Intel HEX の機械語（`HEX_FILE`）、それ以外は ASM です（sdasz80 の書式のソースは SDCC で組む。[14 章](14_SDAS.md)）。テストの前に、ASM はアセンブルし、C はビルドし、BASIC は文法チェック（行番号と飛び先も調べる）をして、エラーがあればどのテストも動かさずに失敗にします（`testTarget`）。本体の C のプログラムでは、テストに書けるのは `type`、`keys`、`memory`、`maxCycles` と、`expect` の `screen`、`picture`、`memory`、`state`、`error` だけです。
+`program` が `.bas`、`.basic` で終われば BASIC（`BASIC_FILE`）、`.c` なら C（本体の C か z88dk。`C_FILE`）、`.hex`、`.ihx` なら Intel HEX の機械語（`HEX_FILE`）、それ以外は ASM です（sdasz80 の書式のソースは SDCC で組む。[14 章](14_SDAS.md)）。テストの前に、ASM はアセンブルし、C はビルドし、BASIC は文法チェック（行番号と飛び先も調べる）をして、エラーがあればどのテストも動かさずに失敗にします（`testTarget`）。本体の C のプログラムでは、テストに書けるのは `type`、`keys`、`memory`、`maxCycles` と、`expect` の `screen`、`picture`、`memory`、`state`、`error` だけです。
 
 ## 11.2 1 つのファイルの流れ
 

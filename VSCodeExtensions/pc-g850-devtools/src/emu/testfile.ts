@@ -169,7 +169,7 @@ export function testLine(text: string, name: string): number {
 /** What is tested: an assembled (or built, for C) program, or the source of a BASIC program. */
 export interface BasicTarget { readonly file: string; readonly source: string; readonly errors: readonly string[] }
 export type TestTarget = Program | BasicTarget | BuiltinCTarget;
-export const BASIC_FILE = /\.(?:bas|basic|g850)$/i;
+export const BASIC_FILE = /\.(?:bas|basic)$/i;
 
 /**
  * A program to be tested, by its file name; its mistakes are in `errors`. A C file is for the built-in C or for

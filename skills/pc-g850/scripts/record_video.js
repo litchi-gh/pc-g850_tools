@@ -292,7 +292,7 @@ function render(bg) {
   console.error(`ツール ${tools}\nROM ${config.rom}`);
 
   const source = fs.readFileSync(programFile, "utf8");
-  const isBasic = /\.(bas|basic|g850)$/i.test(programFile);
+  const isBasic = /\.(bas|basic)$/i.test(programFile);
   const client = await startMachine(config, s => console.error(s));
   const HZ = client.info.cpuHz;
   if (client.info.height !== H) throw new Error(`この形は液晶が 144×48 の機種（PC-G850 系）だけです（${client.info.family} は 144×${client.info.height}）。`);

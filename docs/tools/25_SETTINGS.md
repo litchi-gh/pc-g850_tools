@@ -159,7 +159,7 @@
 | `type` | 両方 | − | `"pc-g850"` |
 | `request` | 両方 | − | `"launch"` |
 | `name` | 両方 | − | 一覧に出る名前 |
-| `program` | 両方 | `${file}` | 動かすファイル（必須）。`.bas`、`.basic`、`.g850` なら BASIC、`.c` なら C（`compiler` で決めた方。z88dk は [31 章](31_C_DEBUG.md)、本体の C は [32 章](32_BUILTIN_C.md)）、ほかは ASM |
+| `program` | 両方 | `${file}` | 動かすファイル（必須）。`.bas`、`.basic` なら BASIC、`.c` なら C（`compiler` で決めた方。z88dk は [31 章](31_C_DEBUG.md)、本体の C は [32 章](32_BUILTIN_C.md)）、ほかは ASM |
 | `stopOnEntry` | 両方 | `false` | 入口（BASIC は最初の行）で止まる |
 | `rom` | 両方 | INCLUDE から決めた機種の ROM か、設定 `pcG850.romPath` | ROM のファイル。書けば INCLUDE より先に使う |
 | `state` | 両方 | なし | 起動の代わりに読み込む、エミュレータの状態ファイル（`*.g850state`） |

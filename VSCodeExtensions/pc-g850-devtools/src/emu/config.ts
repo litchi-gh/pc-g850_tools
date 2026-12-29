@@ -195,7 +195,7 @@ export function sdasOptions(resource: vscode.Uri): { sdcc?: string; includeDirec
 
 /** Whether a source is in sdasz80's syntax (the setting pcG850.asm.syntax, `given` from launch.json, else judged from it). */
 export function isSdasSource(file: string, text: string, given?: string): boolean {
-  if (/\.(?:c|hex|ihx|bas|basic|g850)$/i.test(file)) return false;
+  if (/\.(?:c|hex|ihx|bas|basic)$/i.test(file)) return false;
   const setting = given ?? vscode.workspace.getConfiguration("pcG850.asm", vscode.Uri.file(file)).get<string>("syntax", "auto");
   return chooseSyntax(text, setting, file).syntax === "sdas";
 }

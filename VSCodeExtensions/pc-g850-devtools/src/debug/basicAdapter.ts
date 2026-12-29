@@ -324,5 +324,5 @@ export class BasicDebugAdapter implements vscode.DebugAdapter {
 
 /** Whether a debug configuration's program is BASIC (by its file name). */
 export function isBasicProgram(program: unknown): boolean {
-  return typeof program === "string" && /\.(bas|basic|g850)$/i.test(program);
+  return typeof program === "string" && /\.(bas|basic)$/i.test(program);
 }

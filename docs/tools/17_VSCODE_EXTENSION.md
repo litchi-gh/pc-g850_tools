@@ -319,7 +319,7 @@ SDCC の sdasz80 の書式のソース（`.s`）は、1 の代わりに SDCC の
 |---|---|
 | `type` | `pc-g850` |
 | `request` | `launch` |
-| `program` | ソース。`.bas`（`.basic`、`.g850` も）なら BASIC、`.c` なら C、ほかは ASM |
+| `program` | ソース。`.bas`（`.basic` も）なら BASIC、`.c` なら C、ほかは ASM |
 | `entry` | （ASM）始めるラベルか番地（`&H100` など） |
 | `mode` | （ASM）`basic`（既定。BASIC のプロンプトで `CALL` を打つ）か `direct`（戻り先を積んで直接飛ぶ） |
 | `registers` | （ASM、`direct`）呼ぶ前のレジスタ。例 `{"A": 3, "HL": "&H7000", "CY": 1}` |

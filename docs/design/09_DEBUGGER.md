@@ -34,7 +34,7 @@ flowchart LR
 
 | `program` の拡張子 | アダプター | スレッドの名前 |
 |---|---|---|
-| `.bas`、`.basic`、`.g850` | `BasicDebugAdapter` | `BASIC` |
+| `.bas`、`.basic` | `BasicDebugAdapter` | `BASIC` |
 | `.c` で、コンパイラが本体の C（`builtin`） | `BuiltinCDebugAdapter`（実行だけ。7.11） | `本体の C` |
 | `.c` で、コンパイラが z88dk | `G850DebugAdapter`（`zcc` でビルドしてから。9.5） | `Z80` |
 | `.s` など sdasz80 の書式のソース | `G850DebugAdapter`（SDCC の `sdasz80`・`sdldz80` で組んでから。[14 章](14_SDAS.md)） | `Z80` |
